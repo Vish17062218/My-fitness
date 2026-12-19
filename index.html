@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ViswaFit">
+<title>ViswaFit Tracker</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-alt: #283548;
+    --accent: #38bdf8;
+    --accent-green: #22c55e;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+  header { background: var(--card); padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+  header span { font-size: 0.78rem; color: var(--muted); }
+  .container { padding: 16px; max-width: 600px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: var(--accent); font-weight: 600; }
+  .badge.green { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); }
+  .badge.amber { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+  .day-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+  .day-tab { flex: 1; min-width: 62px; padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 0.8rem; font-weight: 600; text-align: center; cursor: pointer; }
+  .day-tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .ex-row { background: var(--card-alt); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .ex-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .ex-name { font-weight: 600; font-size: 0.95rem; }
+  .ex-target { font-size: 0.78rem; color: var(--muted); }
+  .yt-btn { font-size: 0.75rem; color: #f87171; text-decoration: none; border: 1px solid rgba(248, 113, 113, 0.4); padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+  .input-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 8px; align-items: center; }
+  input, select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 8px; font-size: 0.9rem; width: 100%; }
+  button.btn { background: var(--accent); color: #0f172a; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+  button.btn-green { background: var(--accent-green); color: #0f172a; }
+  button.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  button.btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+  .prev-log { font-size: 0.76rem; color: var(--accent-green); margin-top: 6px; }
+  .timer-bar { background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .timer-display { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .timer-btns { display: flex; gap: 6px; }
+  .checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-green); }
+  .macro-bar { display: flex; justify-content: space-between; text-align: center; gap: 8px; margin-top: 8px; }
+  .macro-box { flex: 1; background: var(--card-alt); padding: 10px 6px; border-radius: 8px; }
+  .macro-val { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+  .macro-lbl { font-size: 0.72rem; color: var(--muted); }
+  .meas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .meas-grid label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; }
+  .history-item { font-size: 0.82rem; padding: 8px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+  canvas { width: 100%; height: 180px; background: var(--card-alt); border-radius: 8px; margin-top: 10px; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 4px 18px; z-index: 30; }
+  nav button { background: none; border: none; color: var(--muted); font-size: 0.75rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+  nav button.active { color: var(--accent); }
+  .small-note { font-size: 0.75rem; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+  .yt-edit-row { display: flex; gap: 6px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ViswaFit Recomp</h1>
+    <span>73–74 kg Goal • Planet Fitness 5-Day</span>
+  </div>
+  <span id="todayDate"></span>
+</header>
+
+<div class="container">
+
+  <!-- WORKOUT TAB -->
+  <div id="tab-workout" class="section active">
+    <div class="timer-bar">
+      <div>
+        <div style="font-size:0.72rem;color:var(--muted);">REST TIMER (BACKGROUND SAFE)</div>
+        <div class="timer-display" id="timerDisplay">01:30</div>
+      </div>
+      <div class="timer-btns">
+        <button class="btn btn-sm btn-outline" onclick="startTimer(60)">60s</button>
+        <button class="btn btn-sm btn-outline" onclick="startTimer(90)">90s</button>
+        <button class="btn btn-sm btn-outline" onclick="startTimer(120)">2m</button>
+        <button class="btn btn-sm" style="background:var(--accent-red);color:#fff;" onclick="stopTimer()">Stop</button>
+      </div>
+    </div>
+
+    <div class="day-tabs" id="dayTabs"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Pre-Workout Warmup (5–7 min)</span>
+        <span class="badge">Mobility</span>
+      </div>
+      <div id="warmupList" class="small-note"></div>
+    </div>
+
+    <div id="exerciseList"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Post-Workout Stretch (5 min)</span>
+        <span class="badge green">Recovery</span>
+      </div>
+      <div id="stretchList" class="small-note"></div>
+    </div>
+  </div>
+
+  <!-- DIET TAB -->
+  <div id="tab-diet" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Daily Recomp Targets</span>
+        <span class="badge green" id="dietStreak">Today</span>
+      </div>
+      <div class="macro-bar">
+        <div class="macro-box"><div class="macro-val">2,350</div><div class="macro-lbl">Calories</div></div>
+        <div class="macro-box"><div class="macro-val">160g</div><div class="macro-lbl">Protein</div></div>
+        <div class="macro-box"><div class="macro-val">1 Scoop</div><div class="macro-lbl">Whey Limit</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Cook-Once, Eat-Twice Checklist</span>
+        <button class="btn btn-sm btn-outline" onclick="resetDietChecklist()">Reset Day</button>
+      </div>
+      <div id="mealChecklist"></div>
+      <div class="small-note">Prep lunch & dinner proteins (chicken, salmon, or lean goat) once in the afternoon to save time.</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS & MEASUREMENTS TAB -->
+  <div id="tab-progress" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Log Weekly Measurements</span>
+        <span class="badge amber">Every 1–2 Wks</span>
+      </div>
+      <div class="meas-grid">
+        <div><label>Weight (kg)</label><input type="number" step="0.1" id="mWeight" placeholder="73.5"></div>
+        <div><label>Shoulders (in)</label><input type="number" step="0.1" id="mShoulders" placeholder="46.5"></div>
+        <div><label>Chest (in)</label><input type="number" step="0.1" id="mChest" placeholder="40.0"></div>
+        <div><label>Waist / Abs (in)</label><input type="number" step="0.1" id="mWaist" placeholder="31.5"></div>
+        <div><label>Arms (in)</label><input type="number" step="0.1" id="mArms" placeholder="14.5"></div>
+        <div><label>Thighs / Quads (in)</label><input type="number" step="0.1" id="mLegs" placeholder="22.5"></div>
+      </div>
+      <button class="btn btn-green" style="width:100%;margin-top:12px;" onclick="saveMeasurement()">Save Measurements</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Progress Trend</span>
+        <select id="chartMetric" style="width:auto;padding:4px 8px;font-size:0.8rem;" onchange="renderChart()">
+          <option value="shoulders">Shoulders (in)</option>
+          <option value="waist">Waist (in)</option>
+          <option value="weight">Weight (kg)</option>
+          <option value="legs">Legs (in)</option>
+          <option value="arms">Arms (in)</option>
+        </select>
+      </div>
+      <canvas id="progressCanvas"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Measurement History</span></div>
+      <div id="measHistory"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS / BACKUP TAB -->
+  <div id="tab-settings" class="section">
+    <div class="card">
+      <div class="card-title"><span>Customize YouTube Form Links</span></div>
+      <div class="small-note" style="margin-bottom:10px;">Tap any exercise below to paste your preferred YouTube tutorial link.</div>
+      <select id="ytExerciseSelect" onchange="loadYtInput()"></select>
+      <div class="yt-edit-row">
+        <input type="url" id="ytUrlInput" placeholder="https://youtube.com/...">
+        <button class="btn" onclick="saveYtLink()">Save</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Backup & Restore Data</span></div>
+      <div class="small-note" style="margin-bottom:10px;">Export your workout logs and measurements so you never lose data when updating HTML files.</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="exportData()">Copy Backup JSON</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="importData()">Restore JSON</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <button class="active" onclick="switchTab('workout', this)">🏋️<span>Workout</span></button>
+  <button onclick="switchTab('diet', this)">🍛<span>Diet</span></button>
+  <button onclick="switchTab('progress', this)">📏<span>Progress</span></button>
+  <button onclick="switchTab('settings', this)">⚙️<span>Settings</span></button>
+</nav>
+
+<script>
+const PLAN = [
+  {
+    day: "Day 1",
+    focus: "Shoulders (Width) + Chest",
+    warmup: "5 min incline treadmill walk + 2x15 band/cable internal & external rotations + arm circles",
+    stretch: "Doorway pec stretch (2x30s) + cross-body rear delt stretch (2x30s)",
+    exercises: [
+      { id: "d1_1", name: "Dumbbell Lateral Raises", sets: "4 x 12–15", note: "Lead with elbows, control descent" },
+      { id: "d1_2", name: "Seated DB or Smith Shoulder Press", sets: "4 x 8–10", note: "Progressive overload priority" },
+      { id: "d1_3", name: "Smith Machine Incline Bench Press", sets: "3 x 8–10", note: "Upper chest focus" },
+      { id: "d1_4", name: "Cable Lateral Raises (Single Arm)", sets: "3 x 12–15", note: "Constant tension on side delts" },
+      { id: "d1_5", name: "Pec Deck / Machine Chest Fly", sets: "3 x 12–15", note: "Full stretch and squeeze" },
+      { id: "d1_6", name: "Reverse Pec Deck (Rear Delts)", sets: "3 x 12–15", note: "3D shoulder cap balance" }
+    ]
+  },
+  {
+    day: "Day 2",
+    focus: "Legs (Quad Focus) + Abs",
+    warmup: "5 min stationary bike + 15 bodyweight squats + 10 walking lunges/leg",
+    stretch: "Couch/quad stretch (2x30s) + hamstring fold (2x30s) + calf wall stretch",
+    exercises: [
+      { id: "d2_1", name: "Smith Machine Squat or Hack Squat", sets: "4 x 8–10", note: "Feet slightly forward for quads" },
+      { id: "d2_2", name: "45° Leg Press", sets: "4 x 10–12", note: "Mid-low foot placement" },
+      { id: "d2_3", name: "Seated Leg Extension", sets: "3 x 12–15", note: "1s pause at top" },
+      { id: "d2_4", name: "Seated or Lying Leg Curl", sets: "3 x 10–12", note: "Hamstring balance" },
+      { id: "d2_5", name: "Standing/Leg Press Calf Raises", sets: "4 x 12–15", note: "Full stretch at bottom" },
+      { id: "d2_6", name: "Cable Crunch + Hanging Knee Raise", sets: "3 x 12–15", note: "Weighted abs for six-pack depth" }
+    ]
+  },
+  {
+    day: "Day 3",
+    focus: "Back + Rear Delts",
+    warmup: "5 min rower + 2x15 scapular pull-ups/lat pulldowns + thoracic rotations",
+    stretch: "Child's pose lat stretch (2x30s) + doorway bicep/shoulder stretch",
+    exercises: [
+      { id: "d3_1", name: "Wide-Grip Lat Pulldown", sets: "4 x 8–12", note: "V-taper width" },
+      { id: "d3_2", name: "Chest-Supported Machine Row", sets: "4 x 8–10", note: "Upper back thickness" },
+      { id: "d3_3", name: "Seated Cable Row (Neutral Grip)", sets: "3 x 10–12", note: "Drive elbows to hips" },
+      { id: "d3_4", name: "Straight-Arm Cable Pulldown", sets: "3 x 12–15", note: "Isolate lats" },
+      { id: "d3_5", name: "Cable Face Pulls", sets: "4 x 15", note: "Rear delts & rotator cuff health" }
+    ]
+  },
+  {
+    day: "Day 4",
+    focus: "Shoulders (Volume) + Arms",
+    warmup: "5 min elliptical + light DB front/lateral raises (2x15) + wrist/elbow circles",
+    stretch: "Overhead tricep stretch (2x30s) + forearm wall stretch (2x30s)",
+    exercises: [
+      { id: "d4_1", name: "Machine Lateral Raise", sets: "4 x 12–15", note: "Push close to failure" },
+      { id: "d4_2", name: "Dumbbell Arnold Press", sets: "3 x 10–12", note: "Smooth rotation" },
+      { id: "d4_3", name: "Incline Dumbbell Bicep Curl", sets: "3 x 10–12", note: "Long head bicep stretch" },
+      { id: "d4_4", name: "Cable Rope Tricep Pushdown", sets: "3 x 10–12", note: "Lock elbows at sides" },
+      { id: "d4_5", name: "EZ-Bar or Cable Hammer Curls", sets: "3 x 10–12", note: "Brachialis & forearm thickness" },
+      { id: "d4_6", name: "Overhead Cable Tricep Extension", sets: "3 x 12–15", note: "Long head tricep mass" }
+    ]
+  },
+  {
+    day: "Day 5",
+    focus: "Lower Body (Posterior) + Upper Chest + Abs",
+    warmup: "5 min incline walk + 2x12 glute bridges + leg swings",
+    stretch: "Pigeon glute stretch (2x30s) + cobra ab stretch (2x30s)",
+    exercises: [
+      { id: "d5_1", name: "Smith Machine Romanian Deadlift", sets: "4 x 8–10", note: "Hinge hips back, feel hamstrings" },
+      { id: "d5_2", name: "Bulgarian Split Squats (DB)", sets: "3 x 10/leg", note: "Quad & glute builder" },
+      { id: "d5_3", name: "Incline Dumbbell Chest Press", sets: "3 x 10–12", note: "Upper shelf chest" },
+      { id: "d5_4", name: "Dumbbell Lateral Raise Drop Set", sets: "3 x 12 + 10", note: "Final weekly side-delt pump" },
+      { id: "d5_5", name: "Ab Crunch Machine + Plank", sets: "3 x 15 + 45s", note: "Core stability & definition" }
+    ]
+  }
+];
+
+const MEALS = [
+  { id: "m1", title: "Breakfast (American / Quick)", desc: "Eggs or sausage sandwich / oats with peanut butter, milk, Greek yogurt, or rotated fruit (banana, apple, orange, melon)." },
+  { id: "m2", title: "Post-Workout / Snack (1 Scoop Limit)", desc: "1 scoop chocolate whey protein + water/milk + handful of nuts or fruit." },
+  { id: "m3", title: "Afternoon Cook-Once Prep", desc: "Cook 2 portions of lean protein (chicken breast/thighs, salmon, or lean goat) + veggies + toor dal." },
+  { id: "m4", title: "Lunch (Indian Recomp)", desc: "Portion 1 of chicken/salmon/goat + rice or roti + vegetables + whole milk curd." },
+  { id: "m5", title: "Dinner (Eat-Twice)", desc: "Portion 2 of afternoon protein (or low-cal sauce chicken roti wrap) + veggies + whole milk curd." }
+];
+
+let state = JSON.parse(localStorage.getItem("viswafit_v2") || "{}");
+if (!state.logs) state.logs = {};
+if (!state.measurements) state.measurements = [];
+if (!state.ytLinks) state.ytLinks = {};
+if (!state.mealsDone) state.mealsDone = {};
+let currentDayIdx = 0;
+let timerInterval = null;
+
+function saveState() {
+  localStorage.setItem("viswafit_v2", JSON.stringify(state));
+}
+
+function init() {
+  document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  renderDayTabs();
+  renderWorkoutDay(0);
+  renderMeals();
+  renderMeasurements();
+  populateYtSelect();
+  resumeTimerIfRunning();
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (tab === "progress") renderChart();
+}
+
+function renderDayTabs() {
+  const container = document.getElementById("dayTabs");
+  container.innerHTML = PLAN.map((d, i) => `
+    <div class="day-tab ${i === currentDayIdx ? 'active' : ''}" onclick="renderWorkoutDay(${i})">
+      ${d.day}
+    </div>
+  `).join("");
+}
+
+function renderWorkoutDay(idx) {
+  currentDayIdx = idx;
+  renderDayTabs();
+  const dayObj = PLAN[idx];
+  document.getElementById("warmupList").textContent = dayObj.warmup;
+  document.getElementById("stretchList").textContent = dayObj.stretch;
+
+  const list = document.getElementById("exerciseList");
+  list.innerHTML = `<div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:10px;">${dayObj.day}: ${dayObj.focus}</div>` +
+    dayObj.exercises.map(ex => {
+      const history = state.logs[ex.id] || [];
+      const last = history[history.length - 1];
+      const ytUrl = state.ytLinks[ex.id] || `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + " proper form")}`;
+      return `
+        <div class="ex-row">
+          <div class="ex-header">
+            <div>
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-target">${ex.sets} • ${ex.note}</div>
+            </div>
+            <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ Form</a>
+          </div>
+          ${last ? `<div class="prev-log">Last (${last.date}): ${last.weight} lbs × ${last.reps} reps</div>` : `<div class="small-note">No log yet — log today's top set:</div>`}
+          <div class="input-grid">
+            <input type="number" step="0.5" id="w_${ex.id}" placeholder="lbs" value="${last ? last.weight : ''}">
+            <input type="number" id="r_${ex.id}" placeholder="reps" value="${last ? last.reps : ''}">
+            <button class="btn btn-sm" onclick="logSet('${ex.id}')">Log</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+}
+
+function logSet(exId) {
+  const w = document.getElementById("w_" + exId).value;
+  const r = document.getElementById("r_" + exId).value;
+  if (!w || !r) return;
+  if (!state.logs[exId]) state.logs[exId] = [];
+  const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  state.logs[exId].push({ date: today, weight: parseFloat(w), reps: parseInt(r) });
+  saveState();
+  renderWorkoutDay(currentDayIdx);
+  startTimer(90);
+}
+
+// Timestamp-based background-safe rest timer
+function startTimer(seconds) {
+  const endTime = Date.now() + seconds * 1000;
+  localStorage.setItem("viswafit_timer_end", endTime.toString());
+  runTimerLoop();
+}
+
+function stopTimer() {
+  localStorage.removeItem("viswafit_timer_end");
+  clearInterval(timerInterval);
+  document.getElementById("timerDisplay").textContent = "01:30";
+  document.getElementById("timerDisplay").style.color = "var(--accent)";
+}
+
+function resumeTimerIfRunning() {
+  if (localStorage.getItem("viswafit_timer_end")) runTimerLoop();
+}
+
+function runTimerLoop() {
+  clearInterval(timerInterval);
+  const update = () => {
+    const end = parseInt(localStorage.getItem("viswafit_timer_end") || "0");
+    if (!end) return;
+    const rem = Math.ceil((end - Date.now()) / 1000);
+    const disp = document.getElementById("timerDisplay");
+    if (rem <= 0) {
+      disp.textContent = "GO! 00:00";
+      disp.style.color = "var(--accent-green)";
+      localStorage.removeItem("viswafit_timer_end");
+      clearInterval(timerInterval);
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      return;
+    }
+    disp.style.color = "var(--accent)";
+    const m = String(Math.floor(rem / 60)).padStart(2, "0");
+    const s = String(rem % 60).padStart(2, "0");
+    disp.textContent = `${m}:${s}`;
+  };
+  update();
+  timerInterval = setInterval(update, 500);
+}
+
+function renderMeals() {
+  const todayKey = new Date().toISOString().slice(0, 10);
+  if (state.mealsDate !== todayKey) {
+    state.mealsDate = todayKey;
+    state.mealsDone = {};
+    saveState();
+  }
+  const container = document.getElementById("mealChecklist");
+  container.innerHTML = MEALS.map(m => `
+    <label class="checklist-item">
+      <input type="checkbox" ${state.mealsDone[m.id] ? 'checked' : ''} onchange="toggleMeal('${m.id}', this.checked)">
+      <div>
+        <div style="font-weight:600;font-size:0.9rem;">${m.title}</div>
+        <div class="small-note" style="margin-top:2px;">${m.desc}</div>
+      </div>
+    </label>
+  `).join("");
+}
+
+function toggleMeal(id, checked) {
+  state.mealsDone[id] = checked;
+  saveState();
+}
+
+function resetDietChecklist() {
+  state.mealsDone = {};
+  saveState();
+  renderMeals();
+}
+
+function saveMeasurement() {
+  const entry = {
+    date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    weight: parseFloat(document.getElementById("mWeight").value) || null,
+    shoulders: parseFloat(document.getElementById("mShoulders").value) || null,
+    chest: parseFloat(document.getElementById("mChest").value) || null,
+    waist: parseFloat(document.getElementById("mWaist").value) || null,
+    arms: parseFloat(document.getElementById("mArms").value) || null,
+    legs: parseFloat(document.getElementById("mLegs").value) || null
+  };
+  if (!entry.weight && !entry.shoulders && !entry.waist) return;
+  state.measurements.push(entry);
+  saveState();
+  renderMeasurements();
+  renderChart();
+}
+
+function renderMeasurements() {
+  const hist = document.getElementById("measHistory");
+  if (!state.measurements.length) {
+    hist.innerHTML = `<div class="small-note">No measurements logged yet.</div>`;
+    return;
+  }
+  hist.innerHTML = [...state.measurements].reverse().map(m => `
+    <div class="history-item">
+      <span><strong>${m.date}</strong> • ${m.weight ? m.weight + 'kg' : '-'}</span>
+      <span style="color:var(--muted);">Sh: ${m.shoulders || '-'} | W: ${m.waist || '-'} | L: ${m.legs || '-'}</span>
+    </div>
+  `).join("");
+}
+
+function renderChart() {
+  const canvas = document.getElementById("progressCanvas");
+  const ctx = canvas.getContext("2d");
+  const metric = document.getElementById("chartMetric").value;
+  const pts = state.measurements.filter(m => m[metric] !== null);
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = 360;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (pts.length < 2) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "24px sans-serif";
+    ctx.fillText("Log at least 2 entries to view trend chart", 30, 180);
+    return;
+  }
+
+  const vals = pts.map(p => p[metric]);
+  const min = Math.min(...vals) - 0.5;
+  const max = Math.max(...vals) + 0.5;
+  const pad = 40;
+  const w = canvas.width - pad * 2;
+  const h = canvas.height - pad * 2;
+
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const x = pad + (i / (pts.length - 1)) * w;
+    const y = pad + h - ((p[metric] - min) / (max - min)) * h;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  pts.forEach((p, i) => {
+    const x = pad + (i / (pts.length - 1)) * w;
+    const y = pad + h - ((p[metric] - min) / (max - min)) * h;
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "20px sans-serif";
+    ctx.fillText(p[metric], x - 15, y - 15);
+  });
+}
+
+function populateYtSelect() {
+  const sel = document.getElementById("ytExerciseSelect");
+  PLAN.forEach(d => {
+    d.exercises.forEach(ex => {
+      const opt = document.createElement("option");
+      opt.value = ex.id;
+      opt.textContent = `${d.day}: ${ex.name}`;
+      sel.appendChild(opt);
+    });
+  });
+  loadYtInput();
+}
+
+function loadYtInput() {
+  const id = document.getElementById("ytExerciseSelect").value;
+  document.getElementById("ytUrlInput").value = state.ytLinks[id] || "";
+}
+
+function saveYtLink() {
+  const id = document.getElementById("ytExerciseSelect").value;
+  const url = document.getElementById("ytUrlInput").value.trim();
+  if (url) state.ytLinks[id] = url;
+  else delete state.ytLinks[id];
+  saveState();
+  renderWorkoutDay(currentDayIdx);
+}
+
+function exportData() {
+  const json = JSON.stringify(state);
+  navigator.clipboard.writeText(json).then(() => alert("Backup JSON copied to clipboard!"));
+}
+
+function importData() {
+  const json = prompt("Paste your backup JSON:");
+  if (!json) return;
+  try {
+    state = JSON.parse(json);
+    saveState();
+    init();
+    alert("Data restored!");
+  } catch (e) {
+    alert("Invalid JSON format.");
+  }
+}
+
+init();
+</script>
+</body>
+</html>

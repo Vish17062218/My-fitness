@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ViswaFit">
 <title>ViswaFit Tracker v6</title>
-/* Instant Action Toast Pill */
+<style>
+  /* Instant Action Toast Pill */
   .toast-pill {
     position: fixed;
     bottom: 84px;
@@ -29,7 +30,6 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
-<style>
   :root {
     --bg: #05070a;
     --card: #0f141f;
@@ -528,6 +528,19 @@
     display: flex;
     gap: 6px;
     margin-top: 8px;
+  }
+    /* Consistent Glossy & Tactile Press Effect for All Buttons & Tabs */
+  button.btn, .day-tab, nav button {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  button.btn:active, .day-tab:active, nav button:active {
+    transform: scale(0.94);
+    filter: brightness(1.18);
+  }
+  nav button.active {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(56, 189, 248, 0.25);
   }
 </style>
 </head>

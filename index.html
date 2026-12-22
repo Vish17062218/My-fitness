@@ -21,54 +21,6 @@
     --border: #334155;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    /* Fitbod / Everfit Smooth UI Polish */
-  header, nav {
-    background: rgba(30, 41, 59, 0.78);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-  .ex-row, .card, .meal-slot {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
-    transition: transform 0.15s ease, border-color 0.2s ease;
-  }
-  .ex-row.completed-card {
-    border: 1px solid rgba(34, 197, 94, 0.45);
-    background: linear-gradient(145deg, rgba(34, 197, 94, 0.08), var(--card-alt));
-  }
-  button, .day-tab {
-    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
-  }
-  button:active, .day-tab:active {
-    transform: scale(0.96);
-  }
-  .prog-wrap {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 11px 14px;
-    margin-bottom: 14px;
-  }
-  .prog-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.78rem;
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-  .prog-track {
-    height: 8px;
-    background: var(--bg);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-  .prog-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent), var(--accent-green));
-    border-radius: 999px;
-    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
   body { background: var(--bg); color: var(--text); padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
   header { background: var(--card); padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
   header h1 { font-size: 1.2rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 6px; }
@@ -146,6 +98,54 @@
   nav button.active { color: var(--accent); }
   .small-note { font-size: 0.76rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
   .yt-edit-row { display: flex; gap: 6px; margin-top: 6px; }
+
+  /* Fitbod / Everfit Smooth UI Polish */
+  header, nav {
+    background: rgba(30, 41, 59, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .ex-row, .card, .meal-slot {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+  .ex-row.completed-card {
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    background: linear-gradient(145deg, rgba(34, 197, 94, 0.08), var(--card-alt));
+  }
+  button, .day-tab {
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+  }
+  button:active, .day-tab:active {
+    transform: scale(0.96);
+  }
+  .prog-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+  }
+  .prog-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .prog-track {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-green));
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 </style>
 </head>
 <body>

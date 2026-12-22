@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ViswaFit">
+<title>ViswaFit Tracker v6</title>
+<style>
+  /* Instant Action Toast Pill */
+  .toast-pill {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(16, 185, 129, 0.94);
+    color: #05070a;
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 9px 18px;
+    border-radius: 999px;
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .toast-pill.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  :root {
+    --bg: #05070a;
+    --card: #0f141f;
+    --card-alt: #161d2c;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-red: #f43f5e;
+    --text: #f8fafc;
+    --muted: #8b9bb4;
+    --border: rgba(255, 255, 255, 0.08);
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.14), transparent 45%), var(--bg);
+    color: var(--text);
+    padding-bottom: 105px;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100vh;
+  }
+  header {
+    background: rgba(5, 7, 10, 0.72);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 {
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    background: linear-gradient(135deg, #ffffff 25%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  header span.sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+    letter-spacing: 0.01em;
+  }
+  .container {
+    padding: 16px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .section {
+    display: none;
+  }
+  .section.active {
+    display: block;
+    animation: fadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card, .meal-slot {
+    background: linear-gradient(180deg, rgba(22, 29, 44, 0.9), rgba(15, 20, 31, 0.95));
+    border: 1px solid var(--border);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .card-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .badge {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    -webkit-text-fill-color: var(--accent);
+  }
+  .badge.green {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.3);
+    color: var(--accent-green);
+    -webkit-text-fill-color: var(--accent-green);
+  }
+  .badge.amber {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: var(--accent-amber);
+    -webkit-text-fill-color: var(--accent-amber);
+  }
+  .day-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .day-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .day-tab {
+    flex: 1;
+    min-width: 66px;
+    padding: 10px 8px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .day-tab.active {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+  }
+  .prog-wrap {
+    background: linear-gradient(180deg, rgba(22, 29, 44, 0.92), rgba(15, 20, 31, 0.96));
+    border: 1px solid var(--border);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  }
+  .prog-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .prog-track {
+    height: 9px;
+    background: rgba(5, 7, 10, 0.8);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #10b981);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ex-row {
+    background: linear-gradient(180deg, rgba(22, 29, 44, 0.95), rgba(15, 20, 31, 0.98));
+    border: 1px solid var(--border);
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    transition: all 0.22s ease;
+  }
+  .ex-row.completed-card {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: linear-gradient(160deg, rgba(16, 185, 129, 0.11), rgba(15, 20, 31, 0.98));
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.12);
+  }
+  .ex-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .ex-name {
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+  }
+  .ex-target {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .yt-btn {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #fb7185;
+    background: rgba(244, 63, 94, 0.1);
+    text-decoration: none;
+    border: 1px solid rgba(244, 63, 94, 0.28);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  input, select {
+    background: rgba(5, 7, 10, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    width: 100%;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ex-row input {
+    text-align: center;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  }
+  button.btn {
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #ffffff;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.28);
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  }
+  button.btn:active, .day-tab:active {
+    transform: scale(0.96);
+  }
+  button.btn-green {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+  }
+  button.btn-outline {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+    box-shadow: none;
+  }
+  button.btn-sm {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    border-radius: 11px;
+  }
+  .prev-log {
+    font-size: 0.76rem;
+    color: var(--accent-green);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .timer-bar {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(15, 20, 31, 0.96));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  }
+  .timer-display {
+    font-size: 1.65rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .timer-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .macro-bar {
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .macro-box {
+    flex: 1;
+    background: rgba(5, 7, 10, 0.65);
+    border: 1px solid var(--border);
+    padding: 12px 6px;
+    border-radius: 14px;
+  }
+  .macro-val {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .macro-lbl {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .meal-slot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .meal-slot-title {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .meal-slot-title input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent-green);
+  }
+  .dropdown-label {
+    font-size: 0.74rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .select-wrap {
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .meal-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(5, 7, 10, 0.9);
+    border: 1.5px solid rgba(56, 189, 248, 0.6);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 12px 38px 12px 14px;
+    border-radius: 12px;
+    width: 100%;
+    cursor: pointer;
+  }
+  .select-arrow {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  .gram-list {
+    list-style: none;
+    margin-top: 6px;
+    background: rgba(5, 7, 10, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+  .gram-list li {
+    font-size: 0.83rem;
+    color: #e2e8f0;
+    padding: 6px 0;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+  }
+  .gram-list li:last-child {
+    border-bottom: none;
+  }
+  .gram-qty {
+    font-weight: 700;
+    color: var(--accent-amber);
+    white-space: nowrap;
+    margin-left: 8px;
+  }
+  .warn-banner {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    font-size: 0.76rem;
+    padding: 10px 12px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .meas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .meas-grid label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .history-item {
+    font-size: 0.82rem;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  canvas {
+    width: 100%;
+    height: 180px;
+    background: rgba(5, 7, 10, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-top: 10px;
+  }
+  /* Floating iOS Frosted Glass Dock */
+  nav {
+    position: fixed;
+    bottom: 14px;
+    left: 14px;
+    right: 14px;
+    max-width: 572px;
+    margin: 0 auto;
+    background: rgba(15, 20, 31, 0.82);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 26px;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 6px;
+    z-index: 30;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 12px;
+    border-radius: 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  nav button.active {
+    color: #ffffff;
+    background: rgba(56, 189, 248, 0.18);
+  }
+  .small-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+  .yt-edit-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+    /* Consistent Glossy & Tactile Press Effect for All Buttons & Tabs */
+  button.btn, .day-tab, nav button {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  button.btn:active, .day-tab:active, nav button:active {
+    transform: scale(0.94);
+    filter: brightness(1.18);
+  }
+  nav button.active {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(56, 189, 248, 0.25);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ViswaFit Recomp <span class="badge green">v6</span></h1>
+    <span class="sub">73–74 kg Goal • Planet Fitness 5-Day</span>
+  </div>
+  <span id="todayDate" style="font-size:0.8rem;color:var(--muted);"></span>
+</header>
+
+<div class="container">
+
+  <!-- WORKOUT TAB -->
+  <div id="tab-workout" class="section active">
+    <div class="timer-bar">
+      <div>
+        <div style="font-size:0.72rem;color:var(--muted);font-weight:700;letter-spacing:0.04em;">PLANK &amp; HOLD TIMER</div>
+        <div class="timer-display" id="timerDisplay">00:45</div>
+      </div>
+      <div class="timer-btns">
+        <button class="btn btn-sm btn-outline" onclick="startTimer(45)">45s</button>
+        <button class="btn btn-sm btn-outline" onclick="startTimer(60)">60s</button>
+        <button class="btn btn-sm btn-outline" onclick="startTimer(90)">90s</button>
+        <button class="btn btn-sm btn-outline" onclick="startStopwatch()">+Up</button>
+        <button class="btn btn-sm" style="background:var(--accent-red);color:#fff;" onclick="stopTimer()">Stop</button>
+      </div>
+    </div>
+
+    <div class="day-tabs" id="dayTabs"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Pre-Workout Warmup (5–7 min)</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <a id="warmupYtBtn" class="yt-btn" href="#" target="_blank" rel="noopener">▶ Video</a>
+          <span class="badge">Mobility</span>
+        </div>
+      </div>
+      <div id="warmupList" class="small-note"></div>
+    </div>
+
+    <div id="exerciseList"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Post-Workout Stretch (5 min)</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <a id="stretchYtBtn" class="yt-btn" href="#" target="_blank" rel="noopener">▶ Video</a>
+          <span class="badge green">Recovery</span>
+        </div>
+      </div>
+      <div id="stretchList" class="small-note"></div>
+    </div>
+  </div>  
+
+  <!-- DIET TAB -->
+  <div id="tab-diet" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Daily Recomp Macros (Live)</span>
+        <button class="btn btn-sm btn-outline" onclick="resetDietChecklist()">Reset Day</button>
+      </div>
+      <div class="macro-bar">
+        <div class="macro-box"><div class="macro-val" id="liveKcal">2,350 kcal</div><div class="macro-lbl">Target: ~2,350</div></div>
+        <div class="macro-box"><div class="macro-val" id="liveProt">162g</div><div class="macro-lbl">Target: 160g</div></div>
+        <div class="macro-box"><div class="macro-val" id="liveWhey">1 / 1 Scoop</div><div class="macro-lbl">Whey Max</div></div>
+      </div>
+      <div class="small-note" style="margin-top:8px;">Tap any blue dropdown box below to pick your meal option (including the Breakfast Protein Shake option).</div>
+    </div>
+
+    <div id="wheyWarning" class="warn-banner">
+      ⚠️ <strong>1-Scoop Whey Limit Reminder:</strong> You selected a whey shake for both Breakfast and Post-Workout. Keep total chocolate whey to 1 scoop (32g) daily by choosing a food-based breakfast or skipping the mid-day whey scoop.
+    </div>
+
+    <div id="mealSlotsContainer">
+
+      <!-- SLOT 1: BREAKFAST -->
+      <div class="meal-slot">
+        <div class="meal-slot-header">
+          <label class="meal-slot-title">
+            <input type="checkbox" id="chk_breakfast" onchange="toggleMeal('breakfast', this.checked)">
+            <span>1. Breakfast (American &amp; Shake Options)</span>
+          </label>
+          <span class="badge green" id="macro_breakfast">560 kcal • 32g P</span>
+        </div>
+        <label class="dropdown-label" for="sel_breakfast">Tap to switch Breakfast option (5 Options):</label>
+        <div class="select-wrap">
+          <select id="sel_breakfast" class="meal-select" onchange="changeMealOption('breakfast', this.value)">
+            <option value="bf_1">Option A: Peanut Butter Oats + 3 Eggs</option>
+            <option value="bf_2">Option B: Egg &amp; Chicken Sausage Sandwich</option>
+            <option value="bf_3">Option C: Greek Yogurt Power Bowl</option>
+            <option value="bf_4">Option D: Protein Pancakes + Hash Browns</option>
+            <option value="bf_5">Option E: Chocolate Whey Protein Shake + Oats &amp; PB</option>
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <ul class="gram-list" id="list_breakfast">
+          <li><span>Rolled Oats (dry weight)</span><span class="gram-qty">60g</span></li>
+          <li><span>Whole Milk (for oats)</span><span class="gram-qty">200ml</span></li>
+          <li><span>Natural Peanut Butter</span><span class="gram-qty">15g (1 tbsp)</span></li>
+          <li><span>Whole Eggs (boiled/scrambled)</span><span class="gram-qty">3 large (150g)</span></li>
+          <li><span>Rotated Fruit (Banana/Apple/Orange)</span><span class="gram-qty">120–150g</span></li>
+        </ul>
+      </div>
+
+      <!-- SLOT 2: SHAKE / SNACK -->
+      <div class="meal-slot">
+        <div class="meal-slot-header">
+          <label class="meal-slot-title">
+            <input type="checkbox" id="chk_snack" onchange="toggleMeal('snack', this.checked)">
+            <span>2. Post-Workout / Mid-Day Shake</span>
+          </label>
+          <span class="badge green" id="macro_snack">330 kcal • 32g P</span>
+        </div>
+        <label class="dropdown-label" for="sel_snack">Tap to switch Shake / Snack option (3 Options):</label>
+        <div class="select-wrap">
+          <select id="sel_snack" class="meal-select" onchange="changeMealOption('snack', this.value)">
+            <option value="sn_1">Option A: Chocolate Whey + Milk + Fruit</option>
+            <option value="sn_2">Option B: Chocolate Whey + Water + Almonds</option>
+            <option value="sn_3">Option C: Whole Food Snack (Eggs + Nuts — if Whey used at Breakfast)</option>
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <ul class="gram-list" id="list_snack">
+          <li><span>Chocolate Whey Protein (1 Scoop Max)</span><span class="gram-qty">32g (1 scoop)</span></li>
+          <li><span>Whole or 2% Milk</span><span class="gram-qty">250ml</span></li>
+          <li><span>Banana or Apple</span><span class="gram-qty">120g</span></li>
+        </ul>
+      </div>
+
+      <!-- SLOT 3: LUNCH -->
+      <div class="meal-slot">
+        <div class="meal-slot-header">
+          <label class="meal-slot-title">
+            <input type="checkbox" id="chk_lunch" onchange="toggleMeal('lunch', this.checked)">
+            <span>3. Lunch (Indian Recomp — Cook Once)</span>
+          </label>
+          <span class="badge green" id="macro_lunch">730 kcal • 50g P</span>
+        </div>
+        <label class="dropdown-label" for="sel_lunch">Tap to switch Lunch option (3 Options):</label>
+        <div class="select-wrap">
+          <select id="sel_lunch" class="meal-select" onchange="changeMealOption('lunch', this.value)">
+            <option value="lu_1">Option A: Chicken Curry + Rice + Dal + Curd</option>
+            <option value="lu_2">Option B: Salmon Masala + 2 Rotis + Dal + Curd</option>
+            <option value="lu_3">Option C: Lean Goat Curry + Rice + Curd</option>
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <ul class="gram-list" id="list_lunch">
+          <li><span>Chicken Breast/Thigh (raw: 170g / cooked)</span><span class="gram-qty">125g cooked</span></li>
+          <li><span>Cooked White/Basmati Rice (raw: 65g)</span><span class="gram-qty">180g cooked</span></li>
+          <li><span>Cooked Toor Dal (raw: 40g)</span><span class="gram-qty">120g cooked</span></li>
+          <li><span>Mixed Vegetables (sabzi/stir-fry)</span><span class="gram-qty">150g</span></li>
+          <li><span>Whole Milk Curd (Dahi)</span><span class="gram-qty">150g</span></li>
+          <li><span>Cooking Oil / Ghee</span><span class="gram-qty">8g (1.5 tsp)</span></li>
+        </ul>
+      </div>
+
+      <!-- SLOT 4: DINNER -->
+      <div class="meal-slot">
+        <div class="meal-slot-header">
+          <label class="meal-slot-title">
+            <input type="checkbox" id="chk_dinner" onchange="toggleMeal('dinner', this.checked)">
+            <span>4. Dinner (Eat-Twice / Wrap Options)</span>
+          </label>
+          <span class="badge green" id="macro_dinner">710 kcal • 48g P</span>
+        </div>
+        <label class="dropdown-label" for="sel_dinner">Tap to switch Dinner option (3 Options):</label>
+        <div class="select-wrap">
+          <select id="sel_dinner" class="meal-select" onchange="changeMealOption('dinner', this.value)">
+            <option value="dn_1">Option A: Chicken Roti Wrap (Low-Cal Sauce)</option>
+            <option value="dn_2">Option B: Chicken / Goat + 2 Rotis + Dal + Curd</option>
+            <option value="dn_3">Option C: Salmon + Light Rice + Veggies + Curd</option>
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <ul class="gram-list" id="list_dinner">
+          <li><span>Cooked Chicken (from afternoon prep)</span><span class="gram-qty">130g cooked</span></li>
+          <li><span>Whole Wheat Roti / Tortilla (2 medium)</span><span class="gram-qty">85g</span></li>
+          <li><span>Low-Cal Sauce (Mint chutney / Greek yogurt garlic / hot sauce)</span><span class="gram-qty">30g (2 tbsp)</span></li>
+          <li><span>Onions, Bell Peppers &amp; Mixed Veggies</span><span class="gram-qty">150g</span></li>
+          <li><span>Whole Milk Curd (Dahi)</span><span class="gram-qty">150g</span></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Afternoon Cook-Once Batch Prep Guide</span>
+        <span class="badge amber">Save Time</span>
+      </div>
+      <div class="small-note">
+        • <strong>Chicken Batch:</strong> Cook 320–360g raw chicken breast/thighs once in the afternoon → split into 160–180g raw (120–130g cooked) for Lunch &amp; Dinner.<br>
+        • <strong>Salmon / Goat Batch:</strong> Cook 300–340g raw once → split evenly across Lunch &amp; Dinner.<br>
+        • <strong>Dal &amp; Veggies:</strong> Boil 80g raw toor dal (makes ~240g cooked) + 300g mixed vegetables → split 120g cooked dal + 150g veggies per meal.<br>
+        • <strong>Fruit Rotation:</strong> Rotate 1 medium banana (120g), 1 medium apple (150g), 1 orange (140g), or 200g watermelon/cantaloupe daily.
+      </div>
+    </div>
+  </div>
+
+  <!-- RECIPES TAB -->
+  <div id="tab-recipes" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Indian Recomp Recipe Guide</span>
+        <span class="badge green">Macro Matched</span>
+      </div>
+      <div class="small-note" style="margin-bottom:10px;">Select any Lunch or Dinner option from your diet plan to view 2–3 tasty ways to cook your exact gram portions.</div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <button class="btn btn-sm btn-outline" style="flex:1;" onclick="jumpToSelectedMeal('breakfast')">🍳 Today's Breakfast</button>
+        <button class="btn btn-sm btn-outline" style="flex:1;" onclick="jumpToSelectedMeal('lunch')">🍛 Today's Lunch</button>
+        <button class="btn btn-sm btn-outline" style="flex:1;" onclick="jumpToSelectedMeal('dinner')">🌯 Today's Dinner</button>
+      </div>
+      <label class="dropdown-label" for="sel_recipe_meal">Tap to choose Meal Option (6 Options):</label>
+      <div class="select-wrap">
+        <select id="sel_recipe_meal" class="meal-select" onchange="renderRecipes(this.value)">
+          <option value="bf_1">Breakfast Option A: Peanut Butter Oats + 3 Eggs</option>
+          <option value="bf_2">Breakfast Option B: Egg &amp; Chicken Sausage Sandwich</option>
+          <option value="bf_3">Breakfast Option C: Greek Yogurt Power Bowl</option>
+          <option value="bf_4">Breakfast Option D: Protein Pancakes + Hash Browns</option>
+          <option value="bf_5">Breakfast Option E: Chocolate Whey Shake + Oats &amp; PB</option>
+          <option value="lu_1">Lunch Option A: Chicken Curry + Rice + Dal + Curd</option>
+          <option value="lu_2">Lunch Option B: Salmon Masala + Rotis + Dal + Curd</option>
+          <option value="lu_3">Lunch Option C: Lean Goat Curry + Rice + Curd</option>
+          <option value="dn_1">Dinner Option A: Chicken Roti Wrap (Low-Cal Sauce)</option>
+          <option value="dn_2">Dinner Option B: Chicken / Goat + Rotis + Dal + Curd</option>
+          <option value="dn_3">Dinner Option C: Salmon + Light Rice + Veggies + Curd</option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+    </div>
+    <div id="recipeCardsContainer"></div>
+  </div>
+
+  <!-- PROGRESS & MEASUREMENTS TAB -->
+  <div id="tab-progress" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Log Weekly Measurements</span>
+        <span class="badge amber">Every 1–2 Wks</span>
+      </div>
+      <div class="meas-grid">
+        <div><label>Weight (kg)</label><input type="number" step="0.1" id="mWeight" placeholder="73.5"></div>
+        <div><label>Shoulders (in)</label><input type="number" step="0.1" id="mShoulders" placeholder="46.5"></div>
+        <div><label>Chest (in)</label><input type="number" step="0.1" id="mChest" placeholder="40.0"></div>
+        <div><label>Waist / Abs (in)</label><input type="number" step="0.1" id="mWaist" placeholder="31.5"></div>
+        <div><label>Arms (in)</label><input type="number" step="0.1" id="mArms" placeholder="14.5"></div>
+        <div><label>Thighs / Quads (in)</label><input type="number" step="0.1" id="mLegs" placeholder="22.5"></div>
+      </div>
+      <button class="btn btn-green" style="width:100%;margin-top:12px;" onclick="saveMeasurement()">Save Measurements</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Progress Trend</span>
+        <select id="chartMetric" style="width:auto;padding:4px 8px;font-size:0.8rem;" onchange="renderChart()">
+          <option value="shoulders">Shoulders (in)</option>
+          <option value="waist">Waist (in)</option>
+          <option value="weight">Weight (kg)</option>
+          <option value="legs">Legs (in)</option>
+          <option value="arms">Arms (in)</option>
+        </select>
+      </div>
+      <canvas id="progressCanvas"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Measurement History</span></div>
+      <div id="measHistory"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS / BACKUP TAB -->
+  <div id="tab-settings" class="section">
+    <div class="card">
+      <div class="card-title"><span>Customize YouTube Form Links</span></div>
+      <div class="small-note" style="margin-bottom:10px;">Select any exercise below to paste your preferred YouTube tutorial link.</div>
+      <select id="ytExerciseSelect" onchange="loadYtInput()"></select>
+      <div class="yt-edit-row">
+        <input type="url" id="ytUrlInput" placeholder="https://youtube.com/...">
+        <button class="btn" onclick="saveYtLink()">Save</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Backup &amp; Restore Data</span></div>
+      <div class="small-note" style="margin-bottom:10px;">Export your workout logs and measurements so you never lose data when updating HTML files.</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="exportData()">Copy Backup JSON</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="importData()">Restore JSON</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <button class="active" onclick="switchTab('workout', this)">🏋️<span>Workout</span></button>
+  <button onclick="switchTab('diet', this)">🍛<span>Diet</span></button>
+  <button onclick="switchTab('recipes', this)">👨‍🍳<span>Recipes</span></button>
+  <button onclick="switchTab('progress', this)">📏<span>Progress</span></button>
+  <button onclick="switchTab('settings', this)">⚙️<span>Settings</span></button>
+</nav>
+
+<script>
+const PLAN = [
+  {
+    day: "Day 1",
+    focus: "Shoulders (Width) + Chest",
+    warmup: "5 min incline treadmill walk + 2x15 band/cable internal & external rotations + arm circles",
+    stretch: "Doorway pec stretch (2x30s) + cross-body rear delt stretch (2x30s)",
+    exercises: [
+      { id: "d1_1", name: "Dumbbell Lateral Raises", sets: "4 x 12–15", note: "Lead with elbows, control descent" },
+      { id: "d1_2", name: "Seated DB or Smith Shoulder Press", sets: "4 x 8–10", note: "Progressive overload priority" },
+      { id: "d1_3", name: "Smith Machine Incline Bench Press", sets: "3 x 8–10", note: "Upper chest focus" },
+      { id: "d1_flat_db", name: "Flat Dumbbell Bench Press", sets: "3 x 8–12", note: "Full pec stretch at bottom, press strong" },
+      { id: "d1_4", name: "Cable Lateral Raises (Single Arm)", sets: "3 x 12–15", note: "Constant tension on side delts" },
+      { id: "d1_5", name: "Pec Deck / Machine Chest Fly", sets: "3 x 12–15", note: "Full stretch and squeeze" },
+      { id: "d1_6", name: "Reverse Pec Deck (Rear Delts)", sets: "3 x 12–15", note: "3D shoulder cap balance" },
+      { id: "d1_tri", name: "Cable Rope Tricep Pushdown", sets: "3 x 10–12", note: "Lock elbows at sides, flare rope at bottom" }
+
+    ]
+  },
+  {
+    day: "Day 2",
+    focus: "Legs (Quad Focus) + Abs",
+    warmup: "5 min stationary bike + 15 bodyweight squats + 10 walking lunges/leg",
+    stretch: "Couch/quad stretch (2x30s) + hamstring fold (2x30s) + calf wall stretch",
+    exercises: [
+      { id: "d2_1", name: "Smith Machine Squat or Hack Squat", sets: "4 x 8–10", note: "Feet slightly forward for quads" },
+      { id: "d2_2", name: "45° Leg Press", sets: "4 x 10–12", note: "Mid-low foot placement" },
+      { id: "d2_3", name: "Seated Leg Extension", sets: "3 x 12–15", note: "1s pause at top" },
+      { id: "d2_4", name: "Seated or Lying Leg Curl", sets: "3 x 10–12", note: "Hamstring balance" },
+      { id: "d2_adduct", name: "Seated Hip Adduction Machine", sets: "3 x 12–15", note: "Inner thigh sweep & squat stability, 1s squeeze" },
+      { id: "d2_abduct", name: "Seated Hip Abduction Machine", sets: "3 x 12–15", note: "Upper/side glute shelf, lean slightly forward" },
+      { id: "d2_5", name: "Standing/Leg Press Calf Raises", sets: "4 x 12–15", note: "Full stretch at bottom" },
+      { id: "d2_6", name: "Cable Crunch + Hanging Knee Raise", sets: "3 x 12–15", note: "Weighted abs for six-pack depth" }
+    ]
+  },
+  {
+    day: "Day 3",
+    focus: "Back + Rear Delts",
+    warmup: "5 min rower + 2x15 scapular pull-ups/lat pulldowns + thoracic rotations",
+    stretch: "Child's pose lat stretch (2x30s) + doorway bicep/shoulder stretch",
+    exercises: [
+      { id: "d3_1", name: "Wide-Grip Lat Pulldown", sets: "4 x 8–12", note: "V-taper width" },
+      { id: "d3_2", name: "Chest-Supported Machine Row", sets: "4 x 8–10", note: "Upper back thickness" },
+      { id: "d3_3", name: "Seated Cable Row (Neutral Grip)", sets: "3 x 10–12", note: "Drive elbows to hips" },
+      { id: "d3_4", name: "Straight-Arm Cable Pulldown", sets: "3 x 12–15", note: "Isolate lats" },
+      { id: "d3_single_row", name: "Single-Arm Dumbbell Row (Bench Supported)", sets: "3 x 10–12/arm", note: "Brace hand on bench, pull dumbbell toward hip for deep lat stretch" },
+      { id: "d3_5", name: "Cable Face Pulls", sets: "4 x 15", note: "Rear delts & rotator cuff health" },
+      { id: "d3_shrugs", name: "Dumbbell or Smith Machine Shrugs", sets: "3 x 12–15", note: "Elevate straight up toward ears, 2s pause at top, no rolling" },
+      { id: "d3_arm", name: "Standing Cable Bicep Curl (Straight or EZ-Bar)", sets: "3 x 10–12", note: "Keep elbows pinned at sides, 2s controlled negative" }
+    ]
+  },
+  {
+    day: "Day 4",
+    focus: "Shoulders (Volume) + Arms",
+    warmup: "5 min elliptical + light DB front/lateral raises (2x15) + wrist/elbow circles",
+    stretch: "Overhead tricep stretch (2x30s) + forearm wall stretch (2x30s)",
+    exercises: [
+      { id: "d4_1", name: "Machine Lateral Raise", sets: "4 x 12–15", note: "Push close to failure" },
+      { id: "d4_2", name: "Dumbbell Arnold Press", sets: "3 x 10–12", note: "Smooth rotation" },
+      { id: "d4_inc_db", name: "Incline Dumbbell Bench Press", sets: "3 x 8–12", note: "30° incline • Upper chest thickness" },
+      { id: "d4_low_fly", name: "Low-to-High Cable Chest Fly", sets: "3 x 12–15", note: "Sweep up & together for upper/inner pecs" },
+      { id: "d4_3", name: "Incline Dumbbell Bicep Curl", sets: "3 x 10–12", note: "Long head bicep stretch" },
+      { id: "d4_4", name: "Cable Rope Tricep Pushdown", sets: "3 x 10–12", note: "Lock elbows at sides" },
+      { id: "d4_5", name: "EZ-Bar or Cable Hammer Curls", sets: "3 x 10–12", note: "Brachialis & forearm thickness" },
+      { id: "d4_6", name: "Overhead Cable Tricep Extension", sets: "3 x 12–15", note: "Long head tricep mass" },
+      { id: "d4_forearm", name: "Cable Reverse Curl + Wrist Curl Superset", sets: "3 x 12–15", note: "Thickens forearms & grip strength" }
+
+    ]
+  },
+  {
+    day: "Day 5",
+    focus: "Lower Body (Posterior) + Upper Chest + Abs",
+    warmup: "5 min incline walk + 2x12 glute bridges + leg swings",
+    stretch: "Pigeon glute stretch (2x30s) + cobra ab stretch (2x30s)",
+    exercises: [
+      { id: "d5_1", name: "Smith Machine Romanian Deadlift", sets: "4 x 8–10", note: "Hinge hips back, feel hamstrings" },
+      { id: "d5_2", name: "Bulgarian Split Squats (DB)", sets: "3 x 10/leg", note: "Quad & glute builder" },
+      { id: "d5_3", name: "Incline Dumbbell Chest Press", sets: "3 x 10–12", note: "Upper shelf chest" },
+      { id: "d5_4", name: "Dumbbell Lateral Raise Drop Set", sets: "3 x 12 + 10", note: "Final weekly side-delt pump" },
+      { id: "d5_5", name: "Ab Crunch Machine + Plank", sets: "3 x 15 + 45s", note: "Core stability & definition" },
+      { id: "d5_thrust", name: "Smith Machine or Barbell Hip Thrust", sets: "4 x 8–12", note: "Tuck chin, drive through heels, 1s glute lockout at top" },
+      { id: "d5_6", name: "Cable Face Pulls or Rear Delt Fly", sets: "3 x 15", note: "3D shoulder cap & posture balance" },
+      { id: "d5_7", name: "Standing Calf Raises + Barbell/Cable Curl Superset", sets: "3 x 12–15", note: "Lower leg & extra arm pump" }
+    ]
+  },
+  {
+    day: "Day 6",
+    focus: "Zone 2 Cardio + Core Conditioning",
+    warmup: "5 min easy walk + dynamic hip & ankle mobility",
+    stretch: "Hip flexor stretch (2x30s) + hamstring & calf stretch (2x30s)",
+    exercises: [
+      { id: "d6_1", name: "Incline Treadmill Walk or StairMaster", sets: "30–40 min", note: "Zone 2 pace (125–140 BPM) • Fat burn without leg fatigue" },
+      { id: "d6_2", name: "Hanging Leg Raises + Side Planks", sets: "3 x 12–15 + 30s/side", note: "Lower abs & oblique definition" }
+    ]
+  },
+  {
+    day: "Day 7",
+    focus: "Active Recovery + Light Cardio",
+    warmup: "5 min gentle stationary bike + shoulder dislocations",
+    stretch: "Full-body foam roll & static stretching (10–15 min)",
+    exercises: [
+      { id: "d7_1", name: "Easy Stationary Bike or Outdoor Walk", sets: "20–30 min", note: "Light blood flow for muscle recovery" }
+    ]
+  }
+];
+
+const MEAL_DATA = {
+  bf_1: {
+    slot: "breakfast", kcal: 560, protein: 32, whey: 0,
+    items: [
+      { food: "Rolled Oats (dry weight)", qty: "60g" },
+      { food: "Whole Milk (for oats)", qty: "200ml" },
+      { food: "Natural Peanut Butter", qty: "15g (1 tbsp)" },
+      { food: "Whole Eggs (boiled/scrambled)", qty: "3 large (150g)" },
+      { food: "Rotated Fruit (Banana/Apple/Orange)", qty: "120–150g" }
+    ]
+  },
+  bf_2: {
+    slot: "breakfast", kcal: 540, protein: 36, whey: 0,
+    items: [
+      { food: "Whole Wheat Bread / English Muffin", qty: "2 slices (80g)" },
+      { food: "Whole Eggs", qty: "2 large (100g)" },
+      { food: "Chicken Sausage Patty/Links", qty: "85g (2 links)" },
+      { food: "Low-Fat Cheese Slice (optional)", qty: "20g (1 slice)" },
+      { food: "Orange or Melon", qty: "150g" }
+    ]
+  },
+  bf_3: {
+    slot: "breakfast", kcal: 510, protein: 34, whey: 0,
+    items: [
+      { food: "Plain Non-Fat / Low-Fat Greek Yogurt", qty: "250g" },
+      { food: "Peanut Butter or Mixed Nuts", qty: "20g" },
+      { food: "Rotated Fruit (Banana/Melon/Apple)", qty: "150g" },
+      { food: "Honey or Granola topper", qty: "25g" }
+    ]
+  },
+  bf_4: {
+    slot: "breakfast", kcal: 580, protein: 30, whey: 0,
+    items: [
+      { food: "Oat / Whole Wheat Pancake Mix (dry)", qty: "75g" },
+      { food: "Egg Whites + 1 Whole Egg", qty: "100g + 50g" },
+      { food: "Baked/Air-Fried Hash Browns", qty: "100g" },
+      { food: "Whole Milk", qty: "150ml" }
+    ]
+  },
+  bf_5: {
+    slot: "breakfast", kcal: 570, protein: 38, whey: 1,
+    items: [
+      { food: "Chocolate Whey Protein (1 Scoop Max)", qty: "32g (1 scoop)" },
+      { food: "Whole or 2% Milk", qty: "250ml" },
+      { food: "Rolled Oats (blended or soaked)", qty: "50g" },
+      { food: "Natural Peanut Butter", qty: "15g (1 tbsp)" },
+      { food: "Banana (fresh or frozen)", qty: "120g (1 medium)" }
+    ]
+  },
+  sn_1: {
+    slot: "snack", kcal: 330, protein: 32, whey: 1,
+    items: [
+      { food: "Chocolate Whey Protein (1 Scoop Max)", qty: "32g (1 scoop)" },
+      { food: "Whole or 2% Milk", qty: "250ml" },
+      { food: "Banana or Apple", qty: "120g" }
+    ]
+  },
+  sn_2: {
+    slot: "snack", kcal: 280, protein: 28, whey: 1,
+    items: [
+      { food: "Chocolate Whey Protein (1 Scoop Max)", qty: "32g (1 scoop)" },
+      { food: "Chilled Water", qty: "300ml" },
+      { food: "Almonds / Walnuts (skin & hair health)", qty: "20g (~15 nuts)" }
+    ]
+  },
+  sn_3: {
+    slot: "snack", kcal: 310, protein: 24, whey: 0,
+    items: [
+      { food: "Boiled Whole Eggs", qty: "2 large (100g)" },
+      { food: "Plain Greek Yogurt or Milk", qty: "150g / 200ml" },
+      { food: "Almonds / Walnuts", qty: "15g" }
+    ]
+  },
+  lu_1: {
+    slot: "lunch", kcal: 730, protein: 50, whey: 0,
+    items: [
+      { food: "Chicken Breast/Thigh (raw: 170g / cooked)", qty: "125g cooked" },
+      { food: "Cooked White/Basmati Rice (raw: 65g)", qty: "180g cooked" },
+      { food: "Cooked Toor Dal (raw: 40g)", qty: "120g cooked" },
+      { food: "Mixed Vegetables (sabzi/stir-fry)", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" },
+      { food: "Cooking Oil / Ghee", qty: "8g (1.5 tsp)" }
+    ]
+  },
+  lu_2: {
+    slot: "lunch", kcal: 750, protein: 48, whey: 0,
+    items: [
+      { food: "Atlantic Salmon Fillet (raw: 160g / cooked)", qty: "125g cooked" },
+      { food: "Whole Wheat Roti / Chapati (2 medium)", qty: "80g (2 rotis)" },
+      { food: "Cooked Toor Dal", qty: "100g cooked" },
+      { food: "Mixed Vegetables", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" }
+    ]
+  },
+  lu_3: {
+    slot: "lunch", kcal: 740, protein: 47, whey: 0,
+    items: [
+      { food: "Lean Goat Meat (raw: 170g / cooked)", qty: "120g cooked" },
+      { food: "Cooked Rice (raw: 60g)", qty: "170g cooked" },
+      { food: "Mixed Vegetables", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" },
+      { food: "Cooking Oil / Ghee", qty: "7g (1.5 tsp)" }
+    ]
+  },
+  dn_1: {
+    slot: "dinner", kcal: 710, protein: 48, whey: 0,
+    items: [
+      { food: "Cooked Chicken (from afternoon prep)", qty: "130g cooked" },
+      { food: "Whole Wheat Roti / Tortilla (2 medium)", qty: "85g" },
+      { food: "Low-Cal Sauce (Mint chutney / Greek yogurt garlic / hot sauce)", qty: "30g (2 tbsp)" },
+      { food: "Onions, Bell Peppers & Mixed Veggies", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" }
+    ]
+  },
+  dn_2: {
+    slot: "dinner", kcal: 720, protein: 49, whey: 0,
+    items: [
+      { food: "Cooked Chicken or Lean Goat (portion 2)", qty: "125g cooked" },
+      { food: "Whole Wheat Roti / Chapati (2 medium)", qty: "80g (2 rotis)" },
+      { food: "Cooked Toor Dal (portion 2)", qty: "120g cooked" },
+      { food: "Mixed Vegetables", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" }
+    ]
+  },
+  dn_3: {
+    slot: "dinner", kcal: 720, protein: 46, whey: 0,
+    items: [
+      { food: "Cooked Salmon (portion 2)", qty: "125g cooked" },
+      { food: "Cooked Rice", qty: "150g cooked" },
+      { food: "Mixed Vegetables", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" }
+    ]
+  }
+};
+
+function safeGetStorage() {
+  try {
+    return JSON.parse(localStorage.getItem("viswafit_v6") || localStorage.getItem("viswafit_v5") || localStorage.getItem("viswafit_v4") || localStorage.getItem("viswafit_v3") || localStorage.getItem("viswafit_v2") || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+let state = safeGetStorage();
+if (!state.logs) state.logs = {};
+if (!state.measurements) state.measurements = [];
+if (!state.ytLinks) state.ytLinks = {};
+if (!state.mealsDone) state.mealsDone = {};
+if (!state.selectedMeals) state.selectedMeals = { breakfast: "bf_1", snack: "sn_1", lunch: "lu_1", dinner: "dn_1" };
+
+let currentDayIdx = 0;
+let timerInterval = null;
+
+function saveState() {
+  try {
+    localStorage.setItem("viswafit_v6", JSON.stringify(state));
+  } catch (e) {}
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  let el = document.getElementById("viswaToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "viswaToast";
+    el.className = "toast-pill";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+  
+function init() {
+  document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  renderDayTabs();
+  renderWorkoutDay(0);
+  syncDietUI();
+  renderRecipes("bf_1");
+  renderMeasurements();
+  populateYtSelect();
+  resumeTimerIfRunning();
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (tab === "progress") renderChart();
+  if (tab === "recipes") {
+    const hr = new Date().getHours();
+    jumpToSelectedMeal(hr < 11 ? "breakfast" : hr < 16 ? "lunch" : "dinner");
+  }
+}
+
+function renderDayTabs() {
+  const container = document.getElementById("dayTabs");
+  container.innerHTML = PLAN.map((d, i) => `
+    <div class="day-tab ${i === currentDayIdx ? 'active' : ''}" onclick="renderWorkoutDay(${i})">
+      ${d.day}
+    </div>
+  `).join("");
+}
+
+function getSmartCoach(ex, history, today) {
+  const past = history.filter(h => h.date !== today);
+  const todaySets = history.filter(h => h.date === today);
+  const calc1RM = s => s.weight * (1 + s.reps / 30);
+
+  const bestPast1RM = past.length ? Math.max(...past.map(calc1RM)) : 0;
+  const bestToday1RM = todaySets.length ? Math.max(...todaySets.map(calc1RM)) : 0;
+  const isNewPR = bestToday1RM > 0 && bestPast1RM > 0 && bestToday1RM > bestPast1RM;
+
+  if (!past.length) {
+    return { pill: "", sugW: "", sugR: "", isNewPR: false, best1RM: Math.round(bestToday1RM) };
+  }
+
+  const lastDate = past[past.length - 1].date;
+  const lastSession = past.filter(h => h.date === lastDate);
+  const maxPastW = Math.max(...lastSession.map(s => s.weight));
+  const minPastR = Math.min(...lastSession.map(s => s.reps));
+  const maxPastR = Math.max(...lastSession.map(s => s.reps));
+
+  const rangeMatch = ex.sets.match(/(\d+)[–-](\d+)/);
+  const minRep = rangeMatch ? parseInt(rangeMatch[1], 10) : 8;
+  const maxRep = rangeMatch ? parseInt(rangeMatch[2], 10) : 12;
+
+  const isBigLift = /smith|leg press|hack|squat|rdl|pulldown|row|thrust/i.test(ex.name);
+  const step = isBigLift ? 10 : 5;
+
+  let pill = "";
+  let sugW = maxPastW;
+  let sugR = Math.min(maxRep, maxPastR + 1);
+
+  if (minPastR >= maxRep && lastSession.length >= 2) {
+    sugW = maxPastW + step;
+    sugR = minRep;
+    pill = `<span class="badge" style="margin-top:6px;display:inline-block;">⬆ Ready to Bump: ${sugW} lbs × ${sugR}</span>`;
+  } else {
+    pill = `<span class="badge amber" style="margin-top:6px;display:inline-block;">🎯 Target: ${maxPastW} lbs × ${sugR} reps</span>`;
+  }
+
+  return {
+    pill,
+    sugW,
+    sugR,
+    isNewPR,
+    best1RM: Math.round(Math.max(bestPast1RM, bestToday1RM))
+  };
+}
+
+function renderRecoveryPanel() {
+  const container = document.getElementById("dayTabs");
+  if (!container) return;
+
+    const muscles = [
+    { name: "Shoulders", days: new Array(0, 3, 4), hours: 48 },
+    { name: "Chest", days: new Array(0, 3, 4), hours: 60 },
+    { name: "Back", days: new Array(2), hours: 72 },
+    { name: "Arms", days: new Array(0, 2, 3), hours: 48 },
+    { name: "Quads", days: new Array(1, 4), hours: 72 },
+    { name: "Glutes", days: new Array(1, 4), hours: 72 },
+    { name: "Hamstrings", days: new Array(1, 4), hours: 72 },
+    { name: "Abs / Core", days: new Array(1, 4, 5), hours: 42 }
+  ];
+
+  const trainedAt = state.muscleTrainedAt || {};
+  const now = Date.now();
+
+  const itemsHtml = muscles.map(m => {
+    let lastTs = 0;
+    m.days.forEach(dIdx => {
+      if (trainedAt[dIdx] && trainedAt[dIdx] > lastTs) lastTs = trainedAt[dIdx];
+    });
+
+    let pct = 100;
+    if (lastTs > 0) {
+      const elapsedHrs = (now - lastTs) / (1000 * 60 * 60);
+      pct = Math.min(100, Math.max(15, Math.round((elapsedHrs / m.hours) * 100)));
+    }
+
+    const barColor = pct >= 90 ? "var(--accent-green)" : (pct >= 60 ? "var(--accent-amber)" : "var(--accent-red)");
+    return `
+      <div style="background:rgba(5,7,10,0.65);border:1px solid var(--border);border-radius:10px;padding:7px 9px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.72rem;font-weight:700;margin-bottom:4px;">
+          <span style="color:#e2e8f0;">${m.name}</span>
+          <span style="color:${barColor};">${pct}%</span>
+        </div>
+        <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:999px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:${barColor};border-radius:999px;transition:width 0.4s ease;"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  let panel = document.getElementById("recoveryPanel");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "recoveryPanel";
+    panel.className = "card";
+    panel.style.padding = "12px 14px";
+    container.parentNode.insertBefore(panel, container);
+  }
+
+  panel.innerHTML = `
+    <div class="card-title" style="margin-bottom:8px;">
+      <span style="font-size:0.9rem;">Muscle Recovery Readiness</span>
+      <span class="badge green">Live Sync</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;">
+      ${itemsHtml}
+    </div>
+  `;
+}
+
+function renderWorkoutDay(idx) {
+  currentDayIdx = idx;
+  renderDayTabs();
+  renderRecoveryPanel();
+  const dayObj = PLAN[idx];
+  document.getElementById("warmupList").textContent = dayObj.warmup;
+  document.getElementById("stretchList").textContent = dayObj.stretch;
+  const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+  let totalDaySets = 0;
+  let completedDaySets = 0;
+
+  const cardsHtml = dayObj.exercises.map(ex => {
+    const history = state.logs[ex.id] || [];
+    const setCount = parseInt((ex.sets.match(/^(\d+)/) || [0, 3])[1], 10) || 3;
+    const ytUrl = state.ytLinks[ex.id] || ("https://youtube.com" + encodeURIComponent(ex.name + " proper form"));
+    const coach = getSmartCoach(ex, history, today);
+    let savedInCard = 0;
+
+    let rowsHtml = "";
+    for (let s = 1; s <= setCount; s++) {
+      totalDaySets++;
+      const setLogs = history.filter(h => (h.set || 1) === s);
+      const todayEntry = setLogs.find(h => h.date === today);
+      if (todayEntry) {
+        savedInCard++;
+        completedDaySets++;
+      }
+      const prevEntry = [...setLogs].reverse().find(h => h.date !== today) || setLogs[setLogs.length - 1];
+      const preW = todayEntry ? todayEntry.weight : (coach.sugW !== "" ? coach.sugW : (prevEntry ? prevEntry.weight : ""));
+      const preR = todayEntry ? todayEntry.reps : (coach.sugR !== "" ? coach.sugR : (prevEntry ? prevEntry.reps : ""));
+      const prevLabel = prevEntry && !todayEntry ? `Last: ${prevEntry.weight}×${prevEntry.reps}` : (todayEntry ? `✓ ${todayEntry.weight}×${todayEntry.reps}` : `Set ${s}`);
+
+      rowsHtml += `
+        <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:8px;margin-top:6px;align-items:center;">
+          <span style="font-size:0.75rem;color:${todayEntry ? 'var(--accent-green)' : 'var(--muted)'};font-weight:600;">${prevLabel}</span>
+          <input type="text" inputmode="decimal" pattern="[0-9.]*" enterkeyhint="next" id="w_${ex.id}_s${s}" placeholder="lbs" value="${preW}" onfocus="this.select()" onkeydown="handleSetKey(event, '${ex.id}', ${s}, 'w', ${setCount})" style="padding:8px 10px;font-size:0.88rem;">
+          <input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="${s < setCount ? 'next' : 'done'}" id="r_${ex.id}_s${s}" placeholder="reps" value="${preR}" onfocus="this.select()" onkeydown="handleSetKey(event, '${ex.id}', ${s}, 'r', ${setCount})" style="padding:8px 10px;font-size:0.88rem;">
+        </div>
+      `;
+    }
+
+    const allDone = savedInCard === setCount;
+    const prBadge = coach.isNewPR ? `<span class="badge amber" style="margin-left:6px;">🏆 NEW PR!</span>` : (coach.best1RM > 0 ? `<span style="font-size:0.7rem;color:var(--muted);margin-left:6px;">Est 1RM: ${coach.best1RM} lbs</span>` : ``);
+
+    return `
+      <div class="ex-row ${allDone ? 'completed-card' : ''}">
+        <div class="ex-header">
+          <div>
+            <div class="ex-name">${ex.name}${prBadge}</div>
+            <div class="ex-target">${ex.sets} • ${ex.note}</div>
+            ${coach.pill}
+          </div>
+          <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ Form</a>
+        </div>
+        ${rowsHtml}
+        <button class="btn btn-sm ${savedInCard > 0 ? 'btn-green' : ''}" style="width:100%;margin-top:10px;padding:9px;" onclick="logAllSets('${ex.id}', ${setCount})">
+          ${allDone ? '✓ Completed (' + savedInCard + '/' + setCount + ' Sets)' : (savedInCard > 0 ? '✓ Update All Sets' : 'Save All Sets')}
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  const pct = totalDaySets > 0 ? Math.round((completedDaySets / totalDaySets) * 100) : 0;
+  const progressBarHtml = `
+    <div class="prog-wrap">
+      <div class="prog-head">
+        <span style="color:var(--accent);">${dayObj.day}: ${dayObj.focus}</span>
+        <span style="color:${pct === 100 ? 'var(--accent-green)' : 'var(--muted)'};">${completedDaySets} / ${totalDaySets} Sets (${pct}%)</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>
+    </div>
+  `;
+
+  document.getElementById("exerciseList").innerHTML = progressBarHtml + cardsHtml;
+}
+
+
+function logAllSets(exId, totalSets) {
+  if (!state.logs[exId]) state.logs[exId] = [];
+  const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  let savedCount = 0;
+
+  for (let s = 1; s <= totalSets; s++) {
+    const wEl = document.getElementById(`w_${exId}_s${s}`);
+    const rEl = document.getElementById(`r_${exId}_s${s}`);
+    if (!wEl || !rEl) continue;
+    const w = wEl.value.trim();
+    const r = rEl.value.trim();
+    if (!w || !r) continue;
+
+    const existingIdx = state.logs[exId].findIndex(h => h.date === today && (h.set || 1) === s);
+    const entry = { date: today, set: s, weight: parseFloat(w), reps: parseInt(r, 10) };
+
+    if (existingIdx >= 0) {
+      state.logs[exId][existingIdx] = entry;
+    } else {
+      state.logs[exId].push(entry);
+    }
+    savedCount++;
+  }
+
+  if (savedCount > 0) {
+    if (!state.muscleTrainedAt) state.muscleTrainedAt = {};
+    state.muscleTrainedAt[currentDayIdx] = Date.now();
+    saveState();
+    renderWorkoutDay(currentDayIdx);
+    showToast(`✓ Saved ${savedCount} set${savedCount > 1 ? "s" : ""}!`);
+    if (navigator.vibrate) navigator.vibrate(25);
+  }
+}
+
+function handleSetKey(e, exId, setNum, field, totalSets) {
+  if (e.key === "Enter" || e.keyCode === 13) {
+    e.preventDefault();
+    if (field === "w") {
+      const nextReps = document.getElementById(`r_${exId}_s${setNum}`);
+      if (nextReps) nextReps.focus();
+    } else if (field === "r") {
+      if (setNum < totalSets) {
+        const nextWeight = document.getElementById(`w_${exId}_s${setNum + 1}`);
+        if (nextWeight) nextWeight.focus();
+      } else {
+        logAllSets(exId, totalSets);
+      }
+    }
+  }
+}
+
+function startTimer(seconds) {
+  try { localStorage.removeItem("viswafit_sw_start"); } catch (e) {}
+  const endTime = Date.now() + seconds * 1000;
+  try { localStorage.setItem("viswafit_timer_end", endTime.toString()); } catch (e) {}
+  runTimerLoop();
+}
+
+function startStopwatch() {
+  try { localStorage.removeItem("viswafit_timer_end"); } catch (e) {}
+  const startTime = Date.now();
+  try { localStorage.setItem("viswafit_sw_start", startTime.toString()); } catch (e) {}
+  runTimerLoop();
+}
+
+function stopTimer() {
+  try {
+    localStorage.removeItem("viswafit_timer_end");
+    localStorage.removeItem("viswafit_sw_start");
+  } catch (e) {}
+  clearInterval(timerInterval);
+  const disp = document.getElementById("timerDisplay");
+  disp.textContent = "00:45";
+  disp.style.color = "var(--accent)";
+}
+
+function resumeTimerIfRunning() {
+  try {
+    if (localStorage.getItem("viswafit_timer_end") || localStorage.getItem("viswafit_sw_start")) {
+      runTimerLoop();
+    }
+  } catch (e) {}
+}
+
+function runTimerLoop() {
+  clearInterval(timerInterval);
+  const update = () => {
+    let end = 0;
+    let swStart = 0;
+    try {
+      end = parseInt(localStorage.getItem("viswafit_timer_end") || "0", 10);
+      swStart = parseInt(localStorage.getItem("viswafit_sw_start") || "0", 10);
+    } catch (e) {}
+
+    const disp = document.getElementById("timerDisplay");
+    if (swStart > 0) {
+      const elapsed = Math.floor((Date.now() - swStart) / 1000);
+      disp.style.color = "var(--accent-green)";
+      const m = String(Math.floor(elapsed / 60)).padStart(2, "0");
+      const s = String(elapsed % 60).padStart(2, "0");
+      disp.textContent = `${m}:${s}`;
+      return;
+    }
+
+    if (!end) return;
+    const rem = Math.ceil((end - Date.now()) / 1000);
+    if (rem <= 0) {
+      disp.textContent = "DONE! 00:00";
+      disp.style.color = "var(--accent-green)";
+      try { localStorage.removeItem("viswafit_timer_end"); } catch (e) {}
+      clearInterval(timerInterval);
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      return;
+    }
+    disp.style.color = "var(--accent)";
+    const m = String(Math.floor(rem / 60)).padStart(2, "0");
+    const s = String(rem % 60).padStart(2, "0");
+    disp.textContent = `${m}:${s}`;
+  };
+  update();
+  timerInterval = setInterval(update, 500);
+}
+
+function syncDietUI() {
+  const todayKey = new Date().toISOString().slice(0, 10);
+  if (state.mealsDate !== todayKey) {
+    state.mealsDate = todayKey;
+    state.mealsDone = {};
+    saveState();
+  }
+
+  const slots = ["breakfast", "snack", "lunch", "dinner"];
+  let totalKcal = 0;
+  let totalProt = 0;
+  let totalWhey = 0;
+
+  slots.forEach(slot => {
+    const selEl = document.getElementById("sel_" + slot);
+    const chkEl = document.getElementById("chk_" + slot);
+    const macroEl = document.getElementById("macro_" + slot);
+    const listEl = document.getElementById("list_" + slot);
+
+    const optId = state.selectedMeals[slot] || selEl.value;
+    if (selEl) selEl.value = optId;
+    if (chkEl) chkEl.checked = !!state.mealsDone[slot];
+
+    const data = MEAL_DATA[optId];
+    if (data) {
+      totalKcal += data.kcal;
+      totalProt += data.protein;
+      totalWhey += (data.whey || 0);
+      if (macroEl) macroEl.textContent = `${data.kcal} kcal • ${data.protein}g P`;
+      if (listEl) {
+        listEl.innerHTML = data.items.map(it => `<li><span>${it.food}</span><span class="gram-qty">${it.qty}</span></li>`).join("");
+      }
+    }
+  });
+
+  document.getElementById("liveKcal").textContent = `${totalKcal.toLocaleString()} kcal`;
+  document.getElementById("liveProt").textContent = `${totalProt}g`;
+  const wheyEl = document.getElementById("liveWhey");
+  wheyEl.textContent = `${totalWhey} / 1 Scoop`;
+  wheyEl.style.color = totalWhey > 1 ? "var(--accent-amber)" : "var(--accent)";
+  document.getElementById("wheyWarning").style.display = totalWhey > 1 ? "block" : "none";
+}
+
+function changeMealOption(slotId, optionId) {
+  state.selectedMeals[slotId] = optionId;
+  if (optionId === "bf_5" && (state.selectedMeals.snack === "sn_1" || state.selectedMeals.snack === "sn_2")) {
+    state.selectedMeals.snack = "sn_3";
+  }
+  saveState();
+  syncDietUI();
+}
+
+function toggleMeal(slotId, checked) {
+  state.mealsDone[slotId] = checked;
+  saveState();
+}
+
+function resetDietChecklist() {
+  state.mealsDone = {};
+  saveState();
+  syncDietUI();
+}
+
+function saveMeasurement() {
+  const entry = {
+    date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    weight: parseFloat(document.getElementById("mWeight").value) || null,
+    shoulders: parseFloat(document.getElementById("mShoulders").value) || null,
+    chest: parseFloat(document.getElementById("mChest").value) || null,
+    waist: parseFloat(document.getElementById("mWaist").value) || null,
+    arms: parseFloat(document.getElementById("mArms").value) || null,
+    legs: parseFloat(document.getElementById("mLegs").value) || null
+  };
+  if (!entry.weight && !entry.shoulders && !entry.waist) return;
+  state.measurements.push(entry);
+  saveState();
+  renderMeasurements();
+  renderChart();
+  showToast("✓ Measurements Saved!");
+}
+
+function renderMeasurements() {
+  const hist = document.getElementById("measHistory");
+  const titleEl = hist && hist.previousElementSibling;
+  if (titleEl) {
+    titleEl.innerHTML = `<span>Measurement History</span>${state.measurements.length ? `<span class="badge">${state.measurements.length} Entries</span>` : ``}`;
+  }
+
+  if (!state.measurements.length) {
+    hist.innerHTML = `<div class="small-note">No measurements logged yet.</div>`;
+    renderSmartInsights();
+    return;
+  }
+
+  hist.innerHTML = state.measurements
+    .map((m, idx) => ({ m, idx }))
+    .reverse()
+    .map(({ m, idx }) => `
+      <div class="history-item" style="align-items:center;gap:8px;">
+        <div style="flex:1;">
+          <div><strong>${m.date}</strong> • ${m.weight ? m.weight + 'kg' : '-'}</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">Sh: ${m.shoulders || '-'} | Ch: ${m.chest || '-'} | W: ${m.waist || '-'} | L: ${m.legs || '-'} | A: ${m.arms || '-'}</div>
+        </div>
+        <button class="btn btn-sm btn-outline" aria-label="Delete entry" style="color:var(--accent-red);border-color:rgba(244,63,94,0.3);background:rgba(244,63,94,0.08);padding:6px 8px;display:inline-flex;align-items:center;justify-content:center;" onclick="deleteMeasurementAt(${idx})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+        </button>
+      </div>
+    `).join("");
+
+  renderSmartInsights();
+}
+
+function deleteMeasurementAt(index) {
+  if (index < 0 || index >= state.measurements.length) return;
+  state.measurements.splice(index, 1);
+  saveState();
+  renderMeasurements();
+  renderChart();
+}
+
+function renderSmartInsights() {
+  const progTab = document.getElementById("tab-progress");
+  if (!progTab) return;
+
+  // Ensure Chest is available in the chart dropdown
+  const chartSel = document.getElementById("chartMetric");
+  if (chartSel && !Array.from(chartSel.options).some(o => o.value === "chest")) {
+    const opt = document.createElement("option");
+    opt.value = "chest";
+    opt.textContent = "Chest (in)";
+    chartSel.insertBefore(opt, chartSel.options[1] || null);
+  }
+
+  // Calculate total logged sets & tonnage across all exercises
+  let totalSets = 0;
+  let totalVolume = 0;
+  const logKeys = Object.keys(state.logs || {});
+  logKeys.forEach(exId => {
+    const arr = state.logs[exId] || new Array();
+    arr.forEach(entry => {
+      totalSets += 1;
+      totalVolume += (entry.weight || 0) * (entry.reps || 0);
+    });
+  });
+
+  // Analyze body recomposition trend from saved measurements
+  const meas = state.measurements || new Array();
+  let verdict = "Log at least 2 bi-weekly measurements (Weight, Shoulders, Chest, Waist, Arms, Legs) to unlock live recomp coaching.";
+  let badgeText = "Awaiting Data";
+  let badgeClass = "badge";
+
+  if (meas.length >= 2) {
+    const first = meas[0];
+    const latest = meas[meas.length - 1];
+    const dWeight = (latest.weight && first.weight) ? +(latest.weight - first.weight).toFixed(1) : 0;
+    const dWaist = (latest.waist && first.waist) ? +(latest.waist - first.waist).toFixed(2) : 0;
+    const dShoulders = (latest.shoulders && first.shoulders) ? +(latest.shoulders - first.shoulders).toFixed(2) : 0;
+    const dChest = (latest.chest && first.chest) ? +(latest.chest - first.chest).toFixed(2) : 0;
+    const dLegs = (latest.legs && first.legs) ? +(latest.legs - first.legs).toFixed(2) : 0;
+    const dArms = (latest.arms && first.arms) ? +(latest.arms - first.arms).toFixed(2) : 0;
+    const maxGain = Math.max(dShoulders, dChest, dLegs, dArms);
+
+    if (dWaist <= -0.25 && maxGain > 0) {
+      badgeText = "Textbook Recomp";
+      badgeClass = "badge green";
+      verdict = `🔥 Lean muscle gain in progress: Waist is down ${Math.abs(dWaist)}" while upper/lower muscle measurements are up +${maxGain}". Keep calories at ~2,350 kcal.`;
+    } else if (latest.weight && latest.weight > 74.8 && dWaist > 0.25) {
+      badgeText = "Tighten Intake";
+      badgeClass = "badge amber";
+      verdict = `⚠️ Weight is ${latest.weight} kg (+${dWeight} kg) and waist ticked up +${dWaist}". Trim ~150 kcal of rice/oats on Days 6–7 while keeping protein at 160g.`;
+    } else if (latest.weight && latest.weight < 72.2) {
+      badgeText = "Fuel Up";
+      badgeClass = "badge amber";
+      verdict = `⚡ Weight dipped to ${latest.weight} kg (${dWeight} kg). Add ~150 kcal (extra 40g cooked rice or 1 banana + 10g PB) so strength keeps climbing.`;
+    } else {
+      badgeText = "On Track";
+      badgeClass = "badge green";
+      verdict = `✅ Holding steady around ${latest.weight || "73–74"} kg (Δ ${dWeight >= 0 ? "+" + dWeight : dWeight} kg). Keep pushing double progression on your lifts.`;
+    }
+  }
+
+  let card = document.getElementById("smartRecompCard");
+  if (!card) {
+    card = document.createElement("div");
+    card.id = "smartRecompCard";
+    card.className = "card";
+    progTab.insertBefore(card, progTab.firstChild);
+  }
+
+  card.innerHTML = `
+    <div class="card-title">
+      <span>Smart Recomp &amp; Volume Coach</span>
+      <span class="${badgeClass}">${badgeText}</span>
+    </div>
+    <div class="macro-bar" style="margin-bottom:10px;">
+      <div class="macro-box">
+        <div class="macro-val">${totalSets}</div>
+        <div class="macro-lbl">Total Sets Logged</div>
+      </div>
+      <div class="macro-box">
+        <div class="macro-val">${totalVolume >= 1000 ? (totalVolume / 1000).toFixed(1) + "k" : totalVolume} lbs</div>
+        <div class="macro-lbl">Total Tonnage</div>
+      </div>
+      <div class="macro-box">
+        <div class="macro-val">${meas.length}</div>
+        <div class="macro-lbl">Check-Ins</div>
+      </div>
+    </div>
+    <div class="small-note" style="color:#e2e8f0;">${verdict}</div>
+  `;
+}
+
+function renderChart() {
+  const canvas = document.getElementById("progressCanvas");
+  const ctx = canvas.getContext("2d");
+  const metric = document.getElementById("chartMetric").value;
+  const pts = state.measurements.filter(m => m[metric] !== null);
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = 360;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (pts.length < 2) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "24px sans-serif";
+    ctx.fillText("Log at least 2 entries to view trend chart", 30, 180);
+    return;
+  }
+
+  const vals = pts.map(p => p[metric]);
+  const min = Math.min(...vals) - 0.5;
+  const max = Math.max(...vals) + 0.5;
+  const pad = 40;
+  const w = canvas.width - pad * 2;
+  const h = canvas.height - pad * 2;
+
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const x = pad + (i / (pts.length - 1)) * w;
+    const y = pad + h - ((p[metric] - min) / (max - min)) * h;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  pts.forEach((p, i) => {
+    const x = pad + (i / (pts.length - 1)) * w;
+    const y = pad + h - ((p[metric] - min) / (max - min)) * h;
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "20px sans-serif";
+    ctx.fillText(p[metric], x - 15, y - 15);
+  });
+}
+
+function populateYtSelect() {
+  const sel = document.getElementById("ytExerciseSelect");
+  PLAN.forEach((d, idx) => {
+    const wOpt = document.createElement("option");
+    wOpt.value = "warmup_" + idx;
+    wOpt.textContent = `${d.day}: Pre-Workout Warmup`;
+    sel.appendChild(wOpt);
+
+    d.exercises.forEach(ex => {
+      const opt = document.createElement("option");
+      opt.value = ex.id;
+      opt.textContent = `${d.day}: ${ex.name}`;
+      sel.appendChild(opt);
+    });
+
+    const sOpt = document.createElement("option");
+    sOpt.value = "stretch_" + idx;
+    sOpt.textContent = `${d.day}: Post-Workout Stretch`;
+    sel.appendChild(sOpt);
+  });
+  loadYtInput();
+}
+
+function loadYtInput() {
+  const id = document.getElementById("ytExerciseSelect").value;
+  document.getElementById("ytUrlInput").value = state.ytLinks[id] || "";
+}
+
+function saveYtLink() {
+  const id = document.getElementById("ytExerciseSelect").value;
+  const url = document.getElementById("ytUrlInput").value.trim();
+  if (url) state.ytLinks[id] = url;
+  else delete state.ytLinks[id];
+  saveState();
+  renderWorkoutDay(currentDayIdx);
+  showToast("✓ YouTube Link Saved!");
+}
+
+function exportData() {
+  const json = JSON.stringify(state);
+  navigator.clipboard.writeText(json).then(() => alert("Backup JSON copied to clipboard!"));
+}
+
+function importData() {
+  const json = prompt("Paste your backup JSON:");
+  if (!json) return;
+  try {
+    state = JSON.parse(json);
+    saveState();
+    init();
+    alert("Data restored!");
+  } catch (e) {
+    alert("Invalid JSON format.");
+  }
+}
+const RECIPES_DATA = {
+    bf_1: [
+    {
+      title: "1. Warm Cinnamon PB Banana Oats + Masala Scrambled Eggs",
+      time: "10 min",
+      ingredients: "60g rolled oats, 200ml whole milk, 15g natural peanut butter, 120g sliced banana, pinch of cinnamon, 3 whole eggs (150g), chopped onion/chili/coriander.",
+      steps: "1. Simmer 60g oats in 200ml milk for 4 min until creamy; stir in 15g peanut butter, cinnamon, and sliced banana. 2. Whisk 3 eggs with diced onion, green chili, turmeric, and salt; scramble in a non-stick pan for 2–3 min and serve alongside."
+    },
+    {
+      title: "2. Chilled Overnight PB & Apple Oats + Hard-Boiled Eggs",
+      time: "5 min (Prep Night Before)",
+      ingredients: "60g rolled oats, 200ml milk, 15g peanut butter, 150g diced apple, 3 boiled eggs (150g), pinch of chaat masala or black pepper.",
+      steps: "1. Mix oats, milk, peanut butter, and diced apple in a jar the night before and refrigerate. 2. In the morning, top with remaining apple slices and eat alongside 3 peeled hard-boiled eggs seasoned with pepper."
+    }
+  ],
+  bf_2: [
+    {
+      title: "1. Crispy Chicken Sausage & Melted Egg Breakfast Toast",
+      time: "10 min",
+      ingredients: "2 slices whole wheat bread/English muffin (80g), 2 whole eggs (100g), 85g chicken sausage links/patty, 20g low-fat cheese slice, 150g orange wedges.",
+      steps: "1. Slice chicken sausage lengthwise and sear in a non-stick skillet 3 min until browned; push aside and cook 2 eggs over-medium or scrambled. 2. Toast bread, layer sausage, eggs, and 1 slice low-fat cheese to melt, and serve with fresh orange."
+    },
+    {
+      title: "2. Spicy Indian-Style Anda & Chicken Sausage Bhurji Roll",
+      time: "12 min",
+      ingredients: "2 whole wheat bread slices (80g), 2 eggs, 85g diced chicken sausage, 20g cheese, 1/4 tsp cumin & garam masala, 150g melon.",
+      steps: "1. Sauté diced chicken sausage with cumin and garam masala for 2 min; pour in beaten eggs and scramble soft. 2. Spoon onto toasted bread with melted cheese and pair with chilled melon."
+    }
+  ],
+  bf_3: [
+    {
+      title: "1. Crunchy Honey-Nut & Banana Greek Yogurt Parfait",
+      time: "5 min",
+      ingredients: "250g plain Greek yogurt, 20g crushed almonds/walnuts (or peanut butter), 150g sliced banana/apple, 25g granola or honey drizzle.",
+      steps: "1. Spoon 250g chilled Greek yogurt into a bowl and swirl in peanut butter or honey. 2. Top with sliced fruit, crushed nuts, and 25g crunchy granola right before eating."
+    },
+    {
+      title: "2. Cinnamon Apple Pie Yogurt Bowl",
+      time: "7 min",
+      ingredients: "250g plain Greek yogurt, 150g diced apple, 20g walnuts/peanut butter, 25g granola, 1/2 tsp cinnamon.",
+      steps: "1. Microwave diced apple with a sprinkle of cinnamon and 1 tbsp water for 60–90 sec until warm and tender. 2. Spoon warm apples over cold Greek yogurt and top with walnuts and granola."
+    }
+  ],
+  bf_4: [
+    {
+      title: "1. Fluffy High-Protein Oat Pancakes + Crispy Air-Fried Hash Browns",
+      time: "15 min",
+      ingredients: "75g oat/whole wheat pancake mix, 100g egg whites + 1 whole egg, 150ml whole milk, 100g shredded hash browns.",
+      steps: "1. Air-fry or bake 100g hash browns at 400°F (200°C) for 12 min until golden. 2. Whisk pancake mix, egg whites, whole egg, and milk into a thick batter; cook 3–4 pancakes on a non-stick griddle 2 min per side."
+    },
+    {
+      title: "2. Banana Cinnamon Protein Waffle / Griddle Cakes",
+      time: "15 min",
+      ingredients: "75g dry pancake mix, 100g egg whites + 1 whole egg, 150ml milk, 100g hash browns, pinch of vanilla & cinnamon.",
+      steps: "1. Fold vanilla and cinnamon into the pancake/egg batter and cook on a waffle iron or non-stick pan until crisp. 2. Serve hot with crispy hash browns on the side."
+    }
+  ],
+  bf_5: [
+    {
+      title: "1. Thick Chocolate PB Banana & Almond Smoothie (Hair/Skin Boost)",
+      time: "5 min",
+      ingredients: "32g chocolate whey (1 scoop max), 250ml cold milk, 50g rolled oats, 120g frozen banana, 7g peanut butter + 6 almonds (7g) + 30g blueberries.",
+      steps: "1. Blend 50g dry oats and 6 almonds first for 10 sec into a fine powder so the shake is silky smooth. 2. Add cold milk, frozen banana, blueberries, 7g PB, and 1 scoop chocolate whey; blend 30 sec and serve immediately."
+    },
+    {
+      title: "2. Creamy Chocolate-Avocado & Mango Power Shake",
+      time: "5 min",
+      ingredients: "32g chocolate whey (1 scoop max), 250ml milk, 50g rolled oats, 1/4 ripe avocado (38g), 30g mango chunks, 90g banana, ice cubes.",
+      steps: "1. Blend oats and milk for 10 sec. 2. Add 1/4 avocado (swap out peanut butter on avocado days to keep calories locked), mango, banana, ice, and 1 scoop chocolate whey; blend until thick and mousse-like."
+    }
+  ],
+  lu_1: [
+    {
+      title: "1. Dhaba-Style Pepper Chicken & Tadka Dal",
+      time: "25 min (Batch)",
+      ingredients: "170g raw chicken, 8g oil/ghee, 1 tsp ginger-garlic paste, 1 tsp crushed black pepper, 1/2 tsp turmeric, 1 tsp garam masala, 40g raw toor dal, 65g raw rice, 150g curd.",
+      steps: "1. Marinate chicken with ginger-garlic, turmeric, pepper, and salt for 10 min. 2. Sear in 1 tsp oil on high heat for 4 min, add 1/4 cup water + garam masala, and simmer covered 12 min. 3. Pressure-cook toor dal with turmeric and cumin tempering. Serve with 180g cooked rice, sautéed veggies, and 150g chilled curd."
+    },
+    {
+      title: "2. Hyderabadi Hariyali (Green) Chicken Curry",
+      time: "25 min (Batch)",
+      ingredients: "170g raw chicken, handful coriander & mint leaves, 1 green chili, 2 tbsp curd (taken from your 150g curd portion), 1 tsp coriander powder, 8g oil.",
+      steps: "1. Blend coriander, mint, green chili, ginger-garlic, and 2 tbsp curd into a smooth green paste. 2. Sauté chicken in 8g oil for 3 min, pour in green paste + coriander powder, and simmer 12–15 min until tender. 3. Plate with 180g cooked rice, 120g dal, veggies, and remaining curd."
+    },
+    {
+      title: "3. Chettinad Roast Chicken + Jeera Rice",
+      time: "30 min (Batch)",
+      ingredients: "170g raw chicken, 1/2 sliced onion, 1/2 chopped tomato, 1 tsp fennel seeds, 1 tsp chili powder, curry leaves, 8g oil.",
+      steps: "1. Temper fennel seeds and curry leaves in oil; sauté onions and tomatoes until soft. 2. Add chicken, chili powder, and salt; roast on medium heat 15 min until gravy thickens. 3. Serve with cumin-tempered basmati rice (180g cooked), dal, veggies, and curd."
+    }
+  ],
+  lu_2: [
+    {
+      title: "1. Malabar Tawa-Seared Salmon Masala",
+      time: "18 min",
+      ingredients: "160g raw salmon fillet, 1/2 tsp Kashmiri chili powder, 1/4 tsp turmeric, 1/2 tsp black pepper, lemon juice, curry leaves, 1 tsp oil.",
+      steps: "1. Rub salmon with chili powder, turmeric, pepper, lemon juice, and salt; rest 10 min. 2. Pan-sear skin-side down on medium heat 4 min, flip and cook 3 min with curry leaves. 3. Serve with 2 whole wheat rotis, 100g dal, veggies, and 150g curd."
+    },
+    {
+      title: "2. Tandoori Baked Salmon & Methi Dal",
+      time: "20 min",
+      ingredients: "160g raw salmon, 2 tbsp curd, 1 tsp tandoori masala, 1/2 tsp kasuri methi (dried fenugreek), ginger-garlic paste.",
+      steps: "1. Coat salmon in spiced curd + kasuri methi marinade. 2. Air-fry or bake at 400°F (200°C) for 10–12 min until flaky. 3. Pair with 2 soft rotis, dal, stir-fried veggies, and chilled curd."
+    }
+  ],
+  lu_3: [
+    {
+      title: "1. Homestyle Pressure-Cooker Mutton Sukka",
+      time: "35 min (Batch)",
+      ingredients: "170g lean goat meat, 1 small onion, 1/2 tomato, 1 tsp ginger-garlic paste, 1 tsp meat masala, 1/2 tsp black pepper, 7g oil/ghee.",
+      steps: "1. Sauté onions and ginger-garlic in 7g oil/ghee; add lean goat pieces, meat masala, tomato, and 1/2 cup water. 2. Pressure cook for 4–5 whistles until tender, then simmer uncovered 5 min to thicken. 3. Serve with 170g cooked rice, 150g veggies, and 150g curd."
+    },
+    {
+      title: "2. Andhra Gongura / Pepper Goat Curry",
+      time: "35 min (Batch)",
+      ingredients: "170g lean goat meat, 1 tsp crushed pepper, 1/2 tsp cumin powder, curry leaves, green chili, 7g oil.",
+      steps: "1. Pressure cook goat with turmeric, ginger-garlic, and salt until tender. 2. Finish in a pan with 7g oil, curry leaves, cumin, and cracked black pepper for 5 min. 3. Serve with rice, sautéed veggies, and curd."
+    }
+  ],
+  dn_1: [
+    {
+      title: "1. Street-Style Chicken Tikka Kathi Roll",
+      time: "12 min",
+      ingredients: "130g cooked chicken (from afternoon batch), 2 whole wheat rotis (85g), 30g mint-coriander Greek yogurt chutney, 150g sliced onions & bell peppers.",
+      steps: "1. Toss pre-cooked chicken strips with sliced onions, bell peppers, and a pinch of chaat masala in a hot pan for 3 min. 2. Warm 2 rotis, spread 30g mint-yogurt chutney, load chicken and veggies, and roll tight. 3. Serve with 150g curd on the side."
+    },
+    {
+      title: "2. Peri-Peri / Garlic Yogurt Chicken Shawarma Wrap",
+      time: "10 min",
+      ingredients: "130g cooked chicken, 2 whole wheat rotis, 30g garlic-lemon Greek yogurt sauce + hot sauce, 150g crunchy cabbage/onion/pepper mix.",
+      steps: "1. Reheat sliced chicken in a dry skillet with 1 tsp peri-peri or paprika seasoning. 2. Layer rotis with garlic yogurt sauce, hot sauce, spiced chicken, and crunchy veggies. 3. Roll and toast 1 min per side; pair with 150g curd."
+    },
+    {
+      title: "3. Achari Chicken & Crunch Veggie Roti Wrap",
+      time: "10 min",
+      ingredients: "130g cooked chicken, 2 rotis, 1 tsp pickle masala (achari spice) mixed into 30g curd/yogurt, 150g sautéed peppers & onions.",
+      steps: "1. Warm chicken with a splash of water and 1 tsp achari spice mix. 2. Spread spiced yogurt sauce over 2 warm rotis, top with chicken and veggies, and roll up. 3. Serve alongside remaining curd."
+    }
+  ],
+  dn_2: [
+    {
+      title: "1. Garlic-Ginger Chicken Bhuna + Phulka Rotis",
+      time: "12 min",
+      ingredients: "125g cooked chicken/goat (portion 2), 2 whole wheat rotis (80g), 120g cooked dal, 150g veggies, 150g curd.",
+      steps: "1. Reheat portion 2 of your afternoon chicken/goat in a pan with extra chopped garlic, ginger juliennes, and fresh coriander for 4 min. 2. Warm dal and 2 rotis; plate with veggies and 150g curd."
+    },
+    {
+      title: "2. Kadai Chicken & Palak/Veggie Stir-Fry",
+      time: "15 min",
+      ingredients: "125g cooked chicken, 150g bell peppers/spinach/mixed veggies, 1/2 tsp crushed coriander & cumin seeds, 2 rotis, 120g dal, 150g curd.",
+      steps: "1. Toss veggies in a hot non-stick pan with crushed coriander-cumin seeds; fold in pre-cooked chicken until hot. 2. Serve with 2 rotis, warmed dal, and curd."
+    }
+  ],
+  dn_3: [
+    {
+      title: "1. Lemon-Herb Garlic Salmon Bowl",
+      time: "12 min",
+      ingredients: "125g cooked salmon (portion 2), 150g cooked rice, 150g steamed/sautéed broccoli & beans, 150g curd.",
+      steps: "1. Warm salmon gently in a covered non-stick pan with lemon juice, garlic powder, and black pepper for 3 min so it stays moist. 2. Serve over 150g warm rice with veggies and 150g curd."
+    },
+    {
+      title: "2. Bengali Mustard (Kasundi) Salmon + Rice",
+      time: "12 min",
+      ingredients: "125g cooked salmon, 1 tsp mustard paste/powder, 1/4 tsp turmeric, 150g cooked rice, 150g veggies, 150g curd.",
+      steps: "1. Simmer 1 tsp mustard paste + turmeric with 2 tbsp water in a skillet; warm salmon pieces in the sauce for 3 min. 2. Plate with rice, sautéed veggies, and curd."
+    }
+  ]
+};
+
+function renderRecipes(mealKey) {
+  const container = document.getElementById("recipeCardsContainer");
+  const list = RECIPES_DATA[mealKey] || [];
+  container.innerHTML = list.map(r => `
+    <div class="card">
+      <div class="card-title">
+        <span>${r.title}</span>
+        <span class="badge amber">${r.time}</span>
+      </div>
+      <div class="small-note" style="color:#e2e8f0;margin-bottom:6px;"><strong>Exact Ingredients:</strong> ${r.ingredients}</div>
+      <div class="small-note"><strong>Quick Steps:</strong> ${r.steps}</div>
+    </div>
+  `).join("");
+}
+
+function jumpToSelectedMeal(slot) {
+  const chosenId = (state.selectedMeals && state.selectedMeals[slot]) || (slot === "breakfast" ? "bf_1" : slot === "lunch" ? "lu_1" : "dn_1");
+  const sel = document.getElementById("sel_recipe_meal");
+  if (sel) sel.value = chosenId;
+  renderRecipes(chosenId);
+}
+
+init();
+</script>
+</body>
+</html>

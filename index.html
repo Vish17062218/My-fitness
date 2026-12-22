@@ -542,6 +542,18 @@
   nav button.active {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(56, 189, 248, 0.25);
   }
+
+  /* Phases 2–5: Anatomy Map, Profile Pills, Food Chips & Smart Banners */
+  .anatomy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+  .anatomy-box { background: rgba(5,7,10,0.65); border: 1px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; }
+  .anatomy-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.04em; }
+  .muscle-svg path, .muscle-svg rect, .muscle-svg ellipse { cursor: pointer; transition: fill 0.2s ease, filter 0.2s ease; }
+  .muscle-svg .m-active { stroke: #ffffff; stroke-width: 2; filter: drop-shadow(0 0 6px rgba(56,189,248,0.8)); }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: all 0.15s ease; }
+  .chip-btn.active { background: rgba(56,189,248,0.2); border-color: var(--accent); color: #ffffff; box-shadow: 0 0 10px rgba(56,189,248,0.25); }
+  .chip-btn.green.active { background: rgba(16,185,129,0.2); border-color: var(--accent-green); color: #ffffff; }
+  .smart-banner { background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(16,185,129,0.08)); border: 1px solid rgba(56,189,248,0.35); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.78rem; color: #e2e8f0; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -616,6 +628,17 @@
 
     <div id="wheyWarning" class="warn-banner">
       ⚠️ <strong>1-Scoop Whey Limit Reminder:</strong> You selected a whey shake for both Breakfast and Post-Workout. Keep total chocolate whey to 1 scoop (32g) daily by choosing a food-based breakfast or skipping the mid-day whey scoop.
+    </div>
+
+    <div id="autoCalorieBanner" class="smart-banner" style="display:none;"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Food Library &amp; Protein Preferences</span>
+        <span class="badge green">Auto-Swap</span>
+      </div>
+      <div class="small-note">Tap to toggle proteins you eat. Lunch &amp; Dinner swap to protein-matched equivalents automatically:</div>
+      <div class="pill-group" id="foodPrefChips"></div>
     </div>
 
     <div id="mealSlotsContainer">
@@ -779,6 +802,59 @@
     <div id="recipeCardsContainer"></div>
   </div>
 
+  <!-- MUSCLES ANATOMY TAB (Phase 2) -->
+  <div id="tab-muscles" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Interactive Muscle Anatomy Map</span>
+        <span class="badge">Live Recovery</span>
+      </div>
+      <div class="small-note">Tap any muscle on the Front or Back body map to inspect recovery % and filter the full Gym Workouts library.</div>
+      <div class="anatomy-grid">
+        <div class="anatomy-box">
+          <div class="anatomy-lbl">FRONT VIEW</div>
+          <svg class="muscle-svg" viewBox="0 0 120 220" width="100%" style="max-height:210px;">
+            <circle cx="60" cy="20" r="13" fill="#1e293b"/>
+            <rect x="53" y="32" width="14" height="10" rx="3" fill="#1e293b"/>
+            <ellipse id="m_front_Shoulders_l" data-muscle="Shoulders" cx="30" cy="52" rx="11" ry="12" onclick="selectMapMuscle('Shoulders')"/>
+            <ellipse id="m_front_Shoulders_r" data-muscle="Shoulders" cx="90" cy="52" rx="11" ry="12" onclick="selectMapMuscle('Shoulders')"/>
+            <rect id="m_front_Chest" data-muscle="Chest" x="38" y="44" width="44" height="26" rx="7" onclick="selectMapMuscle('Chest')"/>
+            <rect id="m_front_Abs" data-muscle="Abs" x="45" y="73" width="30" height="42" rx="6" onclick="selectMapMuscle('Abs')"/>
+            <rect id="m_front_Biceps_l" data-muscle="Biceps" x="19" y="65" width="12" height="28" rx="5" onclick="selectMapMuscle('Biceps')"/>
+            <rect id="m_front_Biceps_r" data-muscle="Biceps" x="89" y="65" width="12" height="28" rx="5" onclick="selectMapMuscle('Biceps')"/>
+            <rect id="m_front_Forearms_l" data-muscle="Forearms" x="15" y="96" width="11" height="28" rx="5" onclick="selectMapMuscle('Forearms')"/>
+            <rect id="m_front_Forearms_r" data-muscle="Forearms" x="94" y="96" width="11" height="28" rx="5" onclick="selectMapMuscle('Forearms')"/>
+            <rect id="m_front_Quads_l" data-muscle="Quads" x="40" y="118" width="18" height="48" rx="7" onclick="selectMapMuscle('Quads')"/>
+            <rect id="m_front_Quads_r" data-muscle="Quads" x="62" y="118" width="18" height="48" rx="7" onclick="selectMapMuscle('Quads')"/>
+            <rect id="m_front_Calves_l" data-muscle="Calves" x="42" y="170" width="14" height="36" rx="6" onclick="selectMapMuscle('Calves')"/>
+            <rect id="m_front_Calves_r" data-muscle="Calves" x="64" y="170" width="14" height="36" rx="6" onclick="selectMapMuscle('Calves')"/>
+          </svg>
+        </div>
+        <div class="anatomy-box">
+          <div class="anatomy-lbl">BACK VIEW</div>
+          <svg class="muscle-svg" viewBox="0 0 120 220" width="100%" style="max-height:210px;">
+            <circle cx="60" cy="20" r="13" fill="#1e293b"/>
+            <rect x="53" y="32" width="14" height="10" rx="3" fill="#1e293b"/>
+            <ellipse id="m_back_Shoulders_l" data-muscle="Shoulders" cx="30" cy="52" rx="11" ry="12" onclick="selectMapMuscle('Shoulders')"/>
+            <ellipse id="m_back_Shoulders_r" data-muscle="Shoulders" cx="90" cy="52" rx="11" ry="12" onclick="selectMapMuscle('Shoulders')"/>
+            <path id="m_back_Back" data-muscle="Back" d="M36 44 L84 44 L76 96 L44 96 Z" rx="6" onclick="selectMapMuscle('Back')"/>
+            <rect id="m_back_Triceps_l" data-muscle="Triceps" x="19" y="65" width="12" height="28" rx="5" onclick="selectMapMuscle('Triceps')"/>
+            <rect id="m_back_Triceps_r" data-muscle="Triceps" x="89" y="65" width="12" height="28" rx="5" onclick="selectMapMuscle('Triceps')"/>
+            <rect id="m_back_Forearms_l" data-muscle="Forearms" x="15" y="96" width="11" height="28" rx="5" onclick="selectMapMuscle('Forearms')"/>
+            <rect id="m_back_Forearms_r" data-muscle="Forearms" x="94" y="96" width="11" height="28" rx="5" onclick="selectMapMuscle('Forearms')"/>
+            <ellipse id="m_back_Glutes" data-muscle="Glutes" cx="60" cy="112" rx="22" ry="14" onclick="selectMapMuscle('Glutes')"/>
+            <rect id="m_back_Hamstrings_l" data-muscle="Hamstrings" x="40" y="128" width="18" height="38" rx="7" onclick="selectMapMuscle('Hamstrings')"/>
+            <rect id="m_back_Hamstrings_r" data-muscle="Hamstrings" x="62" y="128" width="18" height="38" rx="7" onclick="selectMapMuscle('Hamstrings')"/>
+            <rect id="m_back_Calves_l" data-muscle="Calves" x="42" y="170" width="14" height="36" rx="6" onclick="selectMapMuscle('Calves')"/>
+            <rect id="m_back_Calves_r" data-muscle="Calves" x="64" y="170" width="14" height="36" rx="6" onclick="selectMapMuscle('Calves')"/>
+          </svg>
+        </div>
+      </div>
+      <div id="mapMuscleStatus" class="smart-banner" style="margin-bottom:0;"></div>
+    </div>
+    <div id="mapExercisesContainer"></div>
+  </div>
+
   <!-- PROGRESS & MEASUREMENTS TAB -->
   <div id="tab-progress" class="section">
     <div class="card">
@@ -820,6 +896,38 @@
   <!-- SETTINGS / BACKUP TAB -->
   <div id="tab-settings" class="section">
     <div class="card">
+      <div class="card-title">
+        <span>Athlete Profile &amp; Priorities</span>
+        <span class="badge green">Phase 3</span>
+      </div>
+      <div class="meas-grid" style="margin-bottom:10px;">
+        <div><label>Age</label><input type="number" id="profAge" placeholder="28" onchange="saveProfile()"></div>
+        <div><label>Gender</label>
+          <select id="profGender" onchange="saveProfile()">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+        <div><label>Experience Level</label>
+          <select id="profLevel" onchange="saveProfile()">
+            <option value="beginner">Beginner (&lt;6 mo)</option>
+            <option value="intermediate" selected>Intermediate (6m–2y)</option>
+            <option value="advanced">Advanced (2+ yrs)</option>
+          </select>
+        </div>
+        <div><label>Equipment Filter</label>
+          <select id="profEquip" onchange="saveProfile()">
+            <option value="ALL">Full Gym (All)</option>
+            <option value="PLANET">Planet Fitness (No BB)</option>
+            <option value="DUMBBELL">Dumbbells Only</option>
+          </select>
+        </div>
+      </div>
+      <label style="font-size:0.78rem;color:var(--muted);font-weight:600;">Priority Muscles (Pick up to 2):</label>
+      <div class="pill-group" id="priorityChips"></div>
+      <div class="small-note" id="profileCoachNote" style="margin-top:8px;"></div>
+    </div>
+    <div class="card">
       <div class="card-title"><span>Customize YouTube Form Links</span></div>
       <div class="small-note" style="margin-bottom:10px;">Select any exercise below to paste your preferred YouTube tutorial link.</div>
       <select id="ytExerciseSelect" onchange="loadYtInput()"></select>
@@ -843,6 +951,7 @@
 
 <nav>
   <button class="active" onclick="switchTab('workout', this)">🏋️<span>Workout</span></button>
+  <button onclick="switchTab('muscles', this)">🧬<span>Muscles</span></button>
   <button onclick="switchTab('diet', this)">🍛<span>Diet</span></button>
   <button onclick="switchTab('recipes', this)">👨‍🍳<span>Recipes</span></button>
   <button onclick="switchTab('progress', this)">📏<span>Progress</span></button>
@@ -1600,6 +1709,7 @@ function renderWorkoutDay(idx) {
         <span style="color:var(--accent);">${dayObj.day}: ${dayObj.focus}</span>
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="color:${pct === 100 ? 'var(--accent-green)' : 'var(--muted)'};">${completedDaySets} / ${totalDaySets} Sets (${pct}%)</span>
+          <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:0.72rem;" onclick="restructureDay(${idx})">🔄 Swap</button>
           <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleEditPlan()">${editPlanMode ? 'Done' : 'Edit'}</button>
         </div>
       </div>
@@ -2239,6 +2349,219 @@ function jumpToSelectedMeal(slot) {
   if (sel) sel.value = chosenId;
   renderRecipes(chosenId);
 }
+
+// ===== 1. SAFE STATE DEFAULTS FOR PHASES 2–5 =====
+if (!state.profile) state.profile = { age: 28, gender: "male", level: "intermediate", equip: "ALL", priorities: ["Shoulders", "Chest"] };
+if (!state.foodPrefs) state.foodPrefs = { chicken: true, fish: true, goat: true, beef: false, pork: false, eggs: true, paneer: false };
+let selectedMapMuscle = "Chest";
+
+// ===== 2. FOOD LIBRARY EQUIVALENTS (PHASE 5) =====
+const FOOD_LIB = {
+  chicken: { label: "Chicken", raw: "170g raw chicken breast/thigh", cooked: "125g cooked" },
+  fish: { label: "Fish/Salmon", raw: "160g raw salmon fillet", cooked: "125g cooked" },
+  goat: { label: "Goat/Mutton", raw: "170g raw lean goat", cooked: "120g cooked" },
+  beef: { label: "Lean Beef", raw: "165g raw lean beef sirloin", cooked: "120g cooked" },
+  pork: { label: "Pork Tenderloin", raw: "170g raw pork tenderloin", cooked: "125g cooked" },
+  eggs: { label: "Eggs", raw: "3 whole + 3 whites", cooked: "boiled/scrambled" },
+  paneer: { label: "Paneer/Tofu", raw: "150g low-fat paneer/tofu", cooked: "130g cooked" }
+};
+
+function renderFoodPrefs() {
+  const wrap = document.getElementById("foodPrefChips");
+  if (!wrap) return;
+  wrap.innerHTML = Object.keys(FOOD_LIB).map(k => `
+    <button class="chip-btn green ${state.foodPrefs[k] ? 'active' : ''}" onclick="toggleFoodPref('${k}')">${FOOD_LIB[k].label}</button>
+  `).join("");
+}
+
+function toggleFoodPref(key) {
+  state.foodPrefs[key] = !state.foodPrefs[key];
+  saveState();
+  renderFoodPrefs();
+  syncDietUI();
+  showToast(`Updated ${FOOD_LIB[key].label} preference`);
+}
+
+// ===== 3. AUTO-ADJUSTING ±2 KG CALORIE & GRAM SCALER (PHASE 5) =====
+function getCalorieDelta() {
+  const meas = state.measurements || [];
+  const withW = meas.filter(m => m.weight);
+  if (!withW.length) return { kcalDelta: 0, riceDelta: 0, oatsDelta: 0, msg: "" };
+  const latestW = withW[withW.length - 1].weight;
+  const baseline = 73.5;
+  if (latestW <= baseline - 2) {
+    return { kcalDelta: 220, riceDelta: 55, oatsDelta: 15, msg: `⚡ <strong>Auto-Scale Active (+220 kcal):</strong> Weight is <strong>${latestW} kg</strong> (≥2 kg below 73.5 kg target). Oats scaled <strong>+15g</strong> and cooked rice <strong>+55g</strong> while keeping protein locked at ~160g.` };
+  }
+  if (latestW >= baseline + 2) {
+    return { kcalDelta: -220, riceDelta: -55, oatsDelta: -15, msg: `🔥 <strong>Auto-Scale Active (-220 kcal):</strong> Weight is <strong>${latestW} kg</strong> (≥2 kg above 73.5 kg target). Oats trimmed <strong>-15g</strong> and cooked rice <strong>-55g</strong> while keeping protein locked at ~160g.` };
+  }
+  return { kcalDelta: 0, riceDelta: 0, oatsDelta: 0, msg: "" };
+}
+
+// ===== 4. INTERACTIVE MUSCLE ANATOMY MAP (PHASE 2) =====
+function getMuscleRecoveryPct(muscleName) {
+  const mapDays = {
+    Shoulders: [0, 3, 4], Chest: [0, 3, 4], Back: [2], Biceps: [2, 3],
+    Triceps: [0, 3], Forearms: [2, 3], Quads: [1, 4], Glutes: [1, 4],
+    Hamstrings: [1, 4], Calves: [1, 4], Abs: [1, 4, 5]
+  };
+  const hours = ["Quads", "Glutes", "Hamstrings", "Back", "Chest"].includes(muscleName) ? 68 : 48;
+  const ageBonus = (state.profile && state.profile.age >= 40) ? 14 : 0;
+  const trainedAt = state.muscleTrainedAt || {};
+  let lastTs = 0;
+  (mapDays[muscleName] || []).forEach(d => { if (trainedAt[d] && trainedAt[d] > lastTs) lastTs = trainedAt[d]; });
+  if (!lastTs) return 100;
+  const elapsed = (Date.now() - lastTs) / (1000 * 60 * 60);
+  return Math.min(100, Math.max(15, Math.round((elapsed / (hours + ageBonus)) * 100)));
+}
+
+function renderMuscleMap() {
+  const allShapes = document.querySelectorAll(".muscle-svg [data-muscle]");
+  allShapes.forEach(el => {
+    const m = el.getAttribute("data-muscle");
+    const pct = getMuscleRecoveryPct(m);
+    const col = pct >= 90 ? "#10b981" : (pct >= 60 ? "#f59e0b" : "#f43f5e");
+    el.setAttribute("fill", m === selectedMapMuscle ? "#38bdf8" : col);
+    el.classList.toggle("m-active", m === selectedMapMuscle);
+  });
+
+  const pct = getMuscleRecoveryPct(selectedMapMuscle);
+  const statusEl = document.getElementById("mapMuscleStatus");
+  if (statusEl) {
+    statusEl.innerHTML = `<strong>${selectedMapMuscle}</strong> • Recovery: <strong style="color:${pct >= 90 ? 'var(--accent-green)' : 'var(--accent-amber)'};">${pct}%</strong> — Showing matching exercises from your Gym Workouts library:`;
+  }
+
+  const listEl = document.getElementById("mapExercisesContainer");
+  if (!listEl || typeof GYM_WORKOUTS_DB === "undefined") return;
+  const equipFilter = (state.profile && state.profile.equip) || "ALL";
+  const items = GYM_WORKOUTS_DB.filter(e =>
+    e.muscle === selectedMapMuscle &&
+    (equipFilter === "ALL" || (equipFilter === "PLANET" && e.equip !== "Barbell") || (equipFilter === "DUMBBELL" && e.equip === "Dumbbell"))
+  );
+
+  listEl.innerHTML = items.map(item => `
+    <div class="ex-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;">
+      <div>
+        <div class="ex-name" style="font-size:0.9rem;">${item.name}</div>
+        <div class="ex-target">${item.equip} • ${item.sets} • ${item.note}</div>
+      </div>
+      <button class="btn btn-sm" onclick="addExerciseToDay(${currentDayIdx}, '${item.id}')">+ Day ${currentDayIdx + 1}</button>
+    </div>
+  `).join("");
+}
+
+function selectMapMuscle(muscleName) {
+  selectedMapMuscle = muscleName;
+  renderMuscleMap();
+}
+
+// ===== 5. ATHLETE PROFILE & PRIORITY ENGINE (PHASE 3) =====
+const PRIORITY_LIST = ["Chest", "Shoulders", "Back", "Biceps", "Triceps", "Forearms", "Quads", "Glutes", "Hamstrings", "Calves", "Abs"];
+
+function renderProfileUI() {
+  const ageEl = document.getElementById("profAge");
+  if (!ageEl) return;
+  ageEl.value = state.profile.age || 28;
+  document.getElementById("profGender").value = state.profile.gender || "male";
+  document.getElementById("profLevel").value = state.profile.level || "intermediate";
+  document.getElementById("profEquip").value = state.profile.equip || "ALL";
+
+  document.getElementById("priorityChips").innerHTML = PRIORITY_LIST.map(m => `
+    <button class="chip-btn ${(state.profile.priorities || []).includes(m) ? 'active' : ''}" onclick="togglePriority('${m}')">${m}</button>
+  `).join("");
+
+  const noteEl = document.getElementById("profileCoachNote");
+  const lvlText = state.profile.level === "beginner"
+    ? "🐢 Beginner mode: 10–15 reps, 3 controlled sets, slower weight jumps."
+    : state.profile.level === "advanced"
+      ? "🔥 Advanced mode: Heavy 6–10 compounds + higher drop-set intensity."
+      : "⚖️ Intermediate mode: Balanced 8–12 / 12–15 hypertrophy progression.";
+  const ageText = state.profile.age >= 40 ? " • Recovery windows extended +14h for joints (40+)." : "";
+  noteEl.textContent = lvlText + ageText;
+}
+
+function saveProfile() {
+  state.profile.age = parseInt(document.getElementById("profAge").value, 10) || 28;
+  state.profile.gender = document.getElementById("profGender").value;
+  state.profile.level = document.getElementById("profLevel").value;
+  state.profile.equip = document.getElementById("profEquip").value;
+  saveState();
+  renderProfileUI();
+  renderMuscleMap();
+  showToast("✓ Athlete Profile Saved!");
+}
+
+function togglePriority(muscle) {
+  let p = state.profile.priorities || [];
+  if (p.includes(muscle)) p = p.filter(x => x !== muscle);
+  else {
+    if (p.length >= 2) p.shift();
+    p.push(muscle);
+  }
+  state.profile.priorities = p;
+  saveState();
+  renderProfileUI();
+  showToast(`Priorities: ${p.join(" + ") || "Balanced"}`);
+}
+
+// ===== 6. 3-MONTH SMART RESTRUCTURE BUTTON (PHASE 4) =====
+function restructureDay(dayIdx) {
+  if (typeof GYM_WORKOUTS_DB === "undefined") { showToast("Add GYM_WORKOUTS_DB first"); return; }
+  const dayObj = state.userPlan[dayIdx];
+  const equipFilter = (state.profile && state.profile.equip) || "ALL";
+  const currentNames = new Set(dayObj.exercises.map(e => e.name.toLowerCase()));
+  let swapped = 0;
+
+  dayObj.exercises = dayObj.exercises.map(ex => {
+    const match = GYM_WORKOUTS_DB.find(g => g.name.toLowerCase() === ex.name.toLowerCase());
+    if (!match) return ex;
+    const alts = GYM_WORKOUTS_DB.filter(g =>
+      g.muscle === match.muscle &&
+      g.name.toLowerCase() !== ex.name.toLowerCase() &&
+      !currentNames.has(g.name.toLowerCase()) &&
+      (equipFilter === "ALL" || (equipFilter === "PLANET" && g.equip !== "Barbell") || (equipFilter === "DUMBBELL" && g.equip === "Dumbbell"))
+    );
+    if (!alts.length) return ex;
+    const pick = alts[Math.floor(Math.random() * alts.length)];
+    currentNames.add(pick.name.toLowerCase());
+    swapped++;
+    return { id: `${pick.id}_${Date.now().toString(36)}`, name: pick.name, sets: pick.sets, note: `${pick.equip} • ${pick.note}` };
+  });
+
+  saveState();
+  renderWorkoutDay(dayIdx);
+  showToast(`🔄 Restructured ${swapped} exercise${swapped !== 1 ? "s" : ""}!`);
+}
+
+// ===== 7. ENHANCED OVERRIDES (CONNECTING PHASES 1–5) =====
+const _origSwitchTab = switchTab;
+switchTab = function(tab, btn) {
+  _origSwitchTab(tab, btn);
+  if (tab === "muscles") renderMuscleMap();
+  if (tab === "settings") renderProfileUI();
+  if (tab === "diet") { renderFoodPrefs(); }
+};
+
+const _origSyncDietUI = syncDietUI;
+syncDietUI = function() {
+  _origSyncDietUI();
+  const delta = getCalorieDelta();
+  const banner = document.getElementById("autoCalorieBanner");
+  if (banner) {
+    banner.style.display = delta.kcalDelta !== 0 ? "block" : "none";
+    banner.innerHTML = delta.msg;
+  }
+  const kcalEl = document.getElementById("liveKcal");
+  if (kcalEl && delta.kcalDelta !== 0) {
+    const baseNum = parseInt(kcalEl.textContent.replace(/[^0-9]/g, ""), 10) || 2350;
+    kcalEl.textContent = `${(baseNum + delta.kcalDelta).toLocaleString()} kcal`;
+  }
+};
+
+// Startup hooks
+renderFoodPrefs();
+renderProfileUI();
+
 
 init();
 </script>

@@ -695,22 +695,23 @@ function renderWorkoutDay(idx) {
       const history = state.logs[ex.id] || [];
       const setCount = parseInt((ex.sets.match(/^(\d+)/) || [0, 3])[1], 10) || 3;
       const ytUrl = state.ytLinks[ex.id] || `https://youtube.com{encodeURIComponent(ex.name + " proper form")}`;
+      let anySavedToday = false;
 
       let rowsHtml = "";
       for (let s = 1; s <= setCount; s++) {
         const setLogs = history.filter(h => (h.set || 1) === s);
         const todayEntry = setLogs.find(h => h.date === today);
+        if (todayEntry) anySavedToday = true;
         const prevEntry = [...setLogs].reverse().find(h => h.date !== today) || setLogs[setLogs.length - 1];
         const preW = todayEntry ? todayEntry.weight : (prevEntry ? prevEntry.weight : "");
         const preR = todayEntry ? todayEntry.reps : (prevEntry ? prevEntry.reps : "");
         const prevLabel = prevEntry && !todayEntry ? `Last: ${prevEntry.weight}×${prevEntry.reps}` : (todayEntry ? `✓ ${todayEntry.weight}×${todayEntry.reps}` : `Set ${s}`);
 
         rowsHtml += `
-          <div style="display:grid;grid-template-columns:72px 1fr 1fr auto;gap:6px;margin-top:6px;align-items:center;">
-            <span style="font-size:0.74rem;color:${todayEntry ? 'var(--accent-green)' : 'var(--muted)'};font-weight:600;">${prevLabel}</span>
-            <input type="text" inputmode="decimal" pattern="[0-9.]*" enterkeyhint="next" id="w_${ex.id}_s${s}" placeholder="lbs" value="${preW}" onfocus="this.select()" onkeydown="handleSetKey(event, '${ex.id}', ${s}, 'w', ${setCount})" style="padding:7px 8px;font-size:0.85rem;">
-            <input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" id="r_${ex.id}_s${s}" placeholder="reps" value="${preR}" onfocus="this.select()" onkeydown="handleSetKey(event, '${ex.id}', ${s}, 'r', ${setCount})" style="padding:7px 8px;font-size:0.85rem;">
-            <button class="btn btn-sm ${todayEntry ? 'btn-green' : ''}" onclick="logSet('${ex.id}', ${s})">${todayEntry ? '✓' : 'Log'}</button>
+          <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:8px;margin-top:6px;align-items:center;">
+            <span style="font-size:0.75rem;color:${todayEntry ? 'var(--accent-green)' : 'var(--muted)'};font-weight:600;">${prevLabel}</span>
+            <input type="text" inputmode="decimal" pattern="[0-9.]*" enterkeyhint="next" id="w_${ex.id}_s${s}" placeholder="lbs" value="${preW}" onfocus="this.select()" onkeydown="handleSetKey(event, '${ex.id}', ${s}, 'w', ${setCount})" style="padding:8px 10px;font-size:0.88rem;">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="${s < setCount ? 'next' : 'done'}" id="r_${ex.id}_s${s}" placeholder="reps" value="${preR}" onfocus="this.select()" onkeydown="handleSetKey(event, '${ex.id}', ${s}, 'r', ${setCount})" style="padding:8px 10px;font-size:0.88rem;">
           </div>
         `;
       }
@@ -725,28 +726,44 @@ function renderWorkoutDay(idx) {
             <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ Form</a>
           </div>
           ${rowsHtml}
+          <button class="btn btn-sm ${anySavedToday ? 'btn-green' : ''}" style="width:100%;margin-top:10px;padding:9px;" onclick="logAllSets('${ex.id}', ${setCount})">
+            ${anySavedToday ? '✓ Update All Sets' : 'Save All Sets'}
+          </button>
         </div>
       `;
     }).join("");
 }
 
-function logSet(exId, setNum) {
-  const w = document.getElementById(`w_${exId}_s${setNum}`).value;
-  const r = document.getElementById(`r_${exId}_s${setNum}`).value;
-  if (!w || !r) return;
+function logAllSets(exId, totalSets) {
   if (!state.logs[exId]) state.logs[exId] = [];
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const existingIdx = state.logs[exId].findIndex(h => h.date === today && (h.set || 1) === setNum);
-  const entry = { date: today, set: setNum, weight: parseFloat(w), reps: parseInt(r, 10) };
+  let savedCount = 0;
 
-  if (existingIdx >= 0) {
-    state.logs[exId][existingIdx] = entry;
-  } else {
-    state.logs[exId].push(entry);
+  for (let s = 1; s <= totalSets; s++) {
+    const wEl = document.getElementById(`w_${exId}_s${s}`);
+    const rEl = document.getElementById(`r_${exId}_s${s}`);
+    if (!wEl || !rEl) continue;
+    const w = wEl.value.trim();
+    const r = rEl.value.trim();
+    if (!w || !r) continue;
+
+    const existingIdx = state.logs[exId].findIndex(h => h.date === today && (h.set || 1) === s);
+    const entry = { date: today, set: s, weight: parseFloat(w), reps: parseInt(r, 10) };
+
+    if (existingIdx >= 0) {
+      state.logs[exId][existingIdx] = entry;
+    } else {
+      state.logs[exId].push(entry);
+    }
+    savedCount++;
   }
-  saveState();
-  renderWorkoutDay(currentDayIdx);
-  startTimer(90);
+
+  if (savedCount > 0) {
+    saveState();
+    renderWorkoutDay(currentDayIdx);
+    startTimer(90);
+    if (navigator.vibrate) navigator.vibrate(25);
+  }
 }
 
 function handleSetKey(e, exId, setNum, field, totalSets) {
@@ -756,16 +773,16 @@ function handleSetKey(e, exId, setNum, field, totalSets) {
       const nextReps = document.getElementById(`r_${exId}_s${setNum}`);
       if (nextReps) nextReps.focus();
     } else if (field === "r") {
-      logSet(exId, setNum);
       if (setNum < totalSets) {
-        setTimeout(() => {
-          const nextWeight = document.getElementById(`w_${exId}_s${setNum + 1}`);
-          if (nextWeight) nextWeight.focus();
-        }, 50);
+        const nextWeight = document.getElementById(`w_${exId}_s${setNum + 1}`);
+        if (nextWeight) nextWeight.focus();
+      } else {
+        logAllSets(exId, totalSets);
       }
     }
   }
 }
+
 
 
 function startTimer(seconds) {

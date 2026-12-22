@@ -167,30 +167,6 @@
       ⚠️ <strong>1-Scoop Whey Limit Reminder:</strong> You selected a whey shake for both Breakfast and Post-Workout. Keep total chocolate whey to 1 scoop (32g) daily by choosing a food-based breakfast or skipping the mid-day whey scoop.
     </div>
 
-      <!-- RECIPES TAB -->
-  <div id="tab-recipes" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>Indian Recomp Recipe Guide</span>
-        <span class="badge green">Macro Matched</span>
-      </div>
-      <div class="small-note" style="margin-bottom:10px;">Select any Lunch or Dinner option from your diet plan to view 2–3 tasty ways to cook your exact gram portions.</div>
-      <label class="dropdown-label" for="sel_recipe_meal">Tap to choose Meal Option (6 Options):</label>
-      <div class="select-wrap">
-        <select id="sel_recipe_meal" class="meal-select" onchange="renderRecipes(this.value)">
-          <option value="lu_1">Lunch Option A: Chicken Curry + Rice + Dal + Curd</option>
-          <option value="lu_2">Lunch Option B: Salmon Masala + Rotis + Dal + Curd</option>
-          <option value="lu_3">Lunch Option C: Lean Goat Curry + Rice + Curd</option>
-          <option value="dn_1">Dinner Option A: Chicken Roti Wrap (Low-Cal Sauce)</option>
-          <option value="dn_2">Dinner Option B: Chicken / Goat + Rotis + Dal + Curd</option>
-          <option value="dn_3">Dinner Option C: Salmon + Light Rice + Veggies + Curd</option>
-        </select>
-        <span class="select-arrow">▼</span>
-      </div>
-    </div>
-    <div id="recipeCardsContainer"></div>
-  </div>
-
     <div id="mealSlotsContainer">
 
       <!-- SLOT 1: BREAKFAST -->
@@ -316,6 +292,30 @@
         • <strong>Fruit Rotation:</strong> Rotate 1 medium banana (120g), 1 medium apple (150g), 1 orange (140g), or 200g watermelon/cantaloupe daily.
       </div>
     </div>
+  </div>
+
+  <!-- RECIPES TAB -->
+  <div id="tab-recipes" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Indian Recomp Recipe Guide</span>
+        <span class="badge green">Macro Matched</span>
+      </div>
+      <div class="small-note" style="margin-bottom:10px;">Select any Lunch or Dinner option from your diet plan to view 2–3 tasty ways to cook your exact gram portions.</div>
+      <label class="dropdown-label" for="sel_recipe_meal">Tap to choose Meal Option (6 Options):</label>
+      <div class="select-wrap">
+        <select id="sel_recipe_meal" class="meal-select" onchange="renderRecipes(this.value)">
+          <option value="lu_1">Lunch Option A: Chicken Curry + Rice + Dal + Curd</option>
+          <option value="lu_2">Lunch Option B: Salmon Masala + Rotis + Dal + Curd</option>
+          <option value="lu_3">Lunch Option C: Lean Goat Curry + Rice + Curd</option>
+          <option value="dn_1">Dinner Option A: Chicken Roti Wrap (Low-Cal Sauce)</option>
+          <option value="dn_2">Dinner Option B: Chicken / Goat + Rotis + Dal + Curd</option>
+          <option value="dn_3">Dinner Option C: Salmon + Light Rice + Veggies + Curd</option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+    </div>
+    <div id="recipeCardsContainer"></div>
   </div>
 
   <!-- PROGRESS & MEASUREMENTS TAB -->
@@ -693,11 +693,28 @@ function renderWorkoutDay(idx) {
   list.innerHTML = `<div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:10px;">${dayObj.day}: ${dayObj.focus}</div>` +
     dayObj.exercises.map(ex => {
       const history = state.logs[ex.id] || [];
-      const todaySets = history.filter(h => h.date === today);
-      const pastSets = history.filter(h => h.date !== today);
-      const last = todaySets[todaySets.length - 1] || pastSets[pastSets.length - 1];
-      const prevSession = pastSets[pastSets.length - 1];
+      const setCount = parseInt((ex.sets.match(/^(\d+)/) || [0, 3])[1], 10) || 3;
       const ytUrl = state.ytLinks[ex.id] || `https://youtube.com{encodeURIComponent(ex.name + " proper form")}`;
+
+      let rowsHtml = "";
+      for (let s = 1; s <= setCount; s++) {
+        const setLogs = history.filter(h => (h.set || 1) === s);
+        const todayEntry = setLogs.find(h => h.date === today);
+        const prevEntry = [...setLogs].reverse().find(h => h.date !== today) || setLogs[setLogs.length - 1];
+        const preW = todayEntry ? todayEntry.weight : (prevEntry ? prevEntry.weight : "");
+        const preR = todayEntry ? todayEntry.reps : (prevEntry ? prevEntry.reps : "");
+        const prevLabel = prevEntry && !todayEntry ? `Last: ${prevEntry.weight}×${prevEntry.reps}` : (todayEntry ? `✓ ${todayEntry.weight}×${todayEntry.reps}` : `Set ${s}`);
+
+        rowsHtml += `
+          <div style="display:grid;grid-template-columns:72px 1fr 1fr auto;gap:6px;margin-top:6px;align-items:center;">
+            <span style="font-size:0.74rem;color:${todayEntry ? 'var(--accent-green)' : 'var(--muted)'};font-weight:600;">${prevLabel}</span>
+            <input type="number" step="0.5" id="w_${ex.id}_s${s}" placeholder="lbs" value="${preW}" style="padding:7px 8px;font-size:0.85rem;">
+            <input type="number" id="r_${ex.id}_s${s}" placeholder="reps" value="${preR}" style="padding:7px 8px;font-size:0.85rem;">
+            <button class="btn btn-sm ${todayEntry ? 'btn-green' : ''}" onclick="logSet('${ex.id}', ${s})">${todayEntry ? '✓' : 'Log'}</button>
+          </div>
+        `;
+      }
+
       return `
         <div class="ex-row">
           <div class="ex-header">
@@ -707,25 +724,26 @@ function renderWorkoutDay(idx) {
             </div>
             <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ Form</a>
           </div>
-          ${prevSession ? `<div class="small-note">Previous (${prevSession.date}): ${prevSession.weight} lbs × ${prevSession.reps} reps</div>` : ``}
-          ${todaySets.length ? `<div class="prev-log">Today: ${todaySets.map((s, i) => `Set ${i + 1}: ${s.weight}×${s.reps}`).join(" • ")}</div>` : (!prevSession ? `<div class="small-note">No log yet — log each set below:</div>` : ``)}
-          <div class="input-grid">
-            <input type="number" step="0.5" id="w_${ex.id}" placeholder="lbs" value="${last ? last.weight : ''}">
-            <input type="number" id="r_${ex.id}" placeholder="reps" value="${last ? last.reps : ''}">
-            <button class="btn btn-sm" onclick="logSet('${ex.id}')">+ Set</button>
-          </div>
+          ${rowsHtml}
         </div>
       `;
     }).join("");
 }
 
-function logSet(exId) {
-  const w = document.getElementById("w_" + exId).value;
-  const r = document.getElementById("r_" + exId).value;
+function logSet(exId, setNum) {
+  const w = document.getElementById(`w_${exId}_s${setNum}`).value;
+  const r = document.getElementById(`r_${exId}_s${setNum}`).value;
   if (!w || !r) return;
   if (!state.logs[exId]) state.logs[exId] = [];
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  state.logs[exId].push({ date: today, weight: parseFloat(w), reps: parseInt(r) });
+  const existingIdx = state.logs[exId].findIndex(h => h.date === today && (h.set || 1) === setNum);
+  const entry = { date: today, set: setNum, weight: parseFloat(w), reps: parseInt(r, 10) };
+
+  if (existingIdx >= 0) {
+    state.logs[exId][existingIdx] = entry;
+  } else {
+    state.logs[exId].push(entry);
+  }
   saveState();
   renderWorkoutDay(currentDayIdx);
   startTimer(90);

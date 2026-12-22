@@ -716,9 +716,19 @@
         <span class="badge green">Macro Matched</span>
       </div>
       <div class="small-note" style="margin-bottom:10px;">Select any Lunch or Dinner option from your diet plan to view 2–3 tasty ways to cook your exact gram portions.</div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <button class="btn btn-sm btn-outline" style="flex:1;" onclick="jumpToSelectedMeal('breakfast')">🍳 Today's Breakfast</button>
+        <button class="btn btn-sm btn-outline" style="flex:1;" onclick="jumpToSelectedMeal('lunch')">🍛 Today's Lunch</button>
+        <button class="btn btn-sm btn-outline" style="flex:1;" onclick="jumpToSelectedMeal('dinner')">🌯 Today's Dinner</button>
+      </div>
       <label class="dropdown-label" for="sel_recipe_meal">Tap to choose Meal Option (6 Options):</label>
       <div class="select-wrap">
         <select id="sel_recipe_meal" class="meal-select" onchange="renderRecipes(this.value)">
+          <option value="bf_1">Breakfast Option A: Peanut Butter Oats + 3 Eggs</option>
+          <option value="bf_2">Breakfast Option B: Egg &amp; Chicken Sausage Sandwich</option>
+          <option value="bf_3">Breakfast Option C: Greek Yogurt Power Bowl</option>
+          <option value="bf_4">Breakfast Option D: Protein Pancakes + Hash Browns</option>
+          <option value="bf_5">Breakfast Option E: Chocolate Whey Shake + Oats &amp; PB</option>
           <option value="lu_1">Lunch Option A: Chicken Curry + Rice + Dal + Curd</option>
           <option value="lu_2">Lunch Option B: Salmon Masala + Rotis + Dal + Curd</option>
           <option value="lu_3">Lunch Option C: Lean Goat Curry + Rice + Curd</option>
@@ -1072,7 +1082,7 @@ function init() {
   renderDayTabs();
   renderWorkoutDay(0);
   syncDietUI();
-  renderRecipes("lu_1");
+  renderRecipes("bf_1");
   renderMeasurements();
   populateYtSelect();
   resumeTimerIfRunning();
@@ -1084,6 +1094,10 @@ function switchTab(tab, btn) {
   document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   if (tab === "progress") renderChart();
+  if (tab === "recipes") {
+    const hr = new Date().getHours();
+    jumpToSelectedMeal(hr < 11 ? "breakfast" : hr < 16 ? "lunch" : "dinner");
+  }
 }
 
 function renderDayTabs() {
@@ -1458,6 +1472,76 @@ function importData() {
   }
 }
 const RECIPES_DATA = {
+    bf_1: [
+    {
+      title: "1. Warm Cinnamon PB Banana Oats + Masala Scrambled Eggs",
+      time: "10 min",
+      ingredients: "60g rolled oats, 200ml whole milk, 15g natural peanut butter, 120g sliced banana, pinch of cinnamon, 3 whole eggs (150g), chopped onion/chili/coriander.",
+      steps: "1. Simmer 60g oats in 200ml milk for 4 min until creamy; stir in 15g peanut butter, cinnamon, and sliced banana. 2. Whisk 3 eggs with diced onion, green chili, turmeric, and salt; scramble in a non-stick pan for 2–3 min and serve alongside."
+    },
+    {
+      title: "2. Chilled Overnight PB & Apple Oats + Hard-Boiled Eggs",
+      time: "5 min (Prep Night Before)",
+      ingredients: "60g rolled oats, 200ml milk, 15g peanut butter, 150g diced apple, 3 boiled eggs (150g), pinch of chaat masala or black pepper.",
+      steps: "1. Mix oats, milk, peanut butter, and diced apple in a jar the night before and refrigerate. 2. In the morning, top with remaining apple slices and eat alongside 3 peeled hard-boiled eggs seasoned with pepper."
+    }
+  ],
+  bf_2: [
+    {
+      title: "1. Crispy Chicken Sausage & Melted Egg Breakfast Toast",
+      time: "10 min",
+      ingredients: "2 slices whole wheat bread/English muffin (80g), 2 whole eggs (100g), 85g chicken sausage links/patty, 20g low-fat cheese slice, 150g orange wedges.",
+      steps: "1. Slice chicken sausage lengthwise and sear in a non-stick skillet 3 min until browned; push aside and cook 2 eggs over-medium or scrambled. 2. Toast bread, layer sausage, eggs, and 1 slice low-fat cheese to melt, and serve with fresh orange."
+    },
+    {
+      title: "2. Spicy Indian-Style Anda & Chicken Sausage Bhurji Roll",
+      time: "12 min",
+      ingredients: "2 whole wheat bread slices (80g), 2 eggs, 85g diced chicken sausage, 20g cheese, 1/4 tsp cumin & garam masala, 150g melon.",
+      steps: "1. Sauté diced chicken sausage with cumin and garam masala for 2 min; pour in beaten eggs and scramble soft. 2. Spoon onto toasted bread with melted cheese and pair with chilled melon."
+    }
+  ],
+  bf_3: [
+    {
+      title: "1. Crunchy Honey-Nut & Banana Greek Yogurt Parfait",
+      time: "5 min",
+      ingredients: "250g plain Greek yogurt, 20g crushed almonds/walnuts (or peanut butter), 150g sliced banana/apple, 25g granola or honey drizzle.",
+      steps: "1. Spoon 250g chilled Greek yogurt into a bowl and swirl in peanut butter or honey. 2. Top with sliced fruit, crushed nuts, and 25g crunchy granola right before eating."
+    },
+    {
+      title: "2. Cinnamon Apple Pie Yogurt Bowl",
+      time: "7 min",
+      ingredients: "250g plain Greek yogurt, 150g diced apple, 20g walnuts/peanut butter, 25g granola, 1/2 tsp cinnamon.",
+      steps: "1. Microwave diced apple with a sprinkle of cinnamon and 1 tbsp water for 60–90 sec until warm and tender. 2. Spoon warm apples over cold Greek yogurt and top with walnuts and granola."
+    }
+  ],
+  bf_4: [
+    {
+      title: "1. Fluffy High-Protein Oat Pancakes + Crispy Air-Fried Hash Browns",
+      time: "15 min",
+      ingredients: "75g oat/whole wheat pancake mix, 100g egg whites + 1 whole egg, 150ml whole milk, 100g shredded hash browns.",
+      steps: "1. Air-fry or bake 100g hash browns at 400°F (200°C) for 12 min until golden. 2. Whisk pancake mix, egg whites, whole egg, and milk into a thick batter; cook 3–4 pancakes on a non-stick griddle 2 min per side."
+    },
+    {
+      title: "2. Banana Cinnamon Protein Waffle / Griddle Cakes",
+      time: "15 min",
+      ingredients: "75g dry pancake mix, 100g egg whites + 1 whole egg, 150ml milk, 100g hash browns, pinch of vanilla & cinnamon.",
+      steps: "1. Fold vanilla and cinnamon into the pancake/egg batter and cook on a waffle iron or non-stick pan until crisp. 2. Serve hot with crispy hash browns on the side."
+    }
+  ],
+  bf_5: [
+    {
+      title: "1. Thick Chocolate PB Banana & Almond Smoothie (Hair/Skin Boost)",
+      time: "5 min",
+      ingredients: "32g chocolate whey (1 scoop max), 250ml cold milk, 50g rolled oats, 120g frozen banana, 7g peanut butter + 6 almonds (7g) + 30g blueberries.",
+      steps: "1. Blend 50g dry oats and 6 almonds first for 10 sec into a fine powder so the shake is silky smooth. 2. Add cold milk, frozen banana, blueberries, 7g PB, and 1 scoop chocolate whey; blend 30 sec and serve immediately."
+    },
+    {
+      title: "2. Creamy Chocolate-Avocado & Mango Power Shake",
+      time: "5 min",
+      ingredients: "32g chocolate whey (1 scoop max), 250ml milk, 50g rolled oats, 1/4 ripe avocado (38g), 30g mango chunks, 90g banana, ice cubes.",
+      steps: "1. Blend oats and milk for 10 sec. 2. Add 1/4 avocado (swap out peanut butter on avocado days to keep calories locked), mango, banana, ice, and 1 scoop chocolate whey; blend until thick and mousse-like."
+    }
+  ],
   lu_1: [
     {
       title: "1. Dhaba-Style Pepper Chicken & Tadka Dal",
@@ -1569,6 +1653,13 @@ function renderRecipes(mealKey) {
       <div class="small-note"><strong>Quick Steps:</strong> ${r.steps}</div>
     </div>
   `).join("");
+}
+
+function jumpToSelectedMeal(slot) {
+  const chosenId = (state.selectedMeals && state.selectedMeals[slot]) || (slot === "breakfast" ? "bf_1" : slot === "lunch" ? "lu_1" : "dn_1");
+  const sel = document.getElementById("sel_recipe_meal");
+  if (sel) sel.value = chosenId;
+  renderRecipes(chosenId);
 }
 
 init();

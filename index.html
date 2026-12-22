@@ -541,7 +541,10 @@
     <div class="card">
       <div class="card-title">
         <span>Pre-Workout Warmup (5–7 min)</span>
-        <span class="badge">Mobility</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <a id="warmupYtBtn" class="yt-btn" href="#" target="_blank" rel="noopener">▶ Video</a>
+          <span class="badge">Mobility</span>
+        </div>
       </div>
       <div id="warmupList" class="small-note"></div>
     </div>
@@ -551,11 +554,13 @@
     <div class="card">
       <div class="card-title">
         <span>Post-Workout Stretch (5 min)</span>
-        <span class="badge green">Recovery</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <a id="stretchYtBtn" class="yt-btn" href="#" target="_blank" rel="noopener">▶ Video</a>
+          <span class="badge green">Recovery</span>
+        </div>
       </div>
       <div id="stretchList" class="small-note"></div>
     </div>
-  </div>
 
   <!-- DIET TAB -->
   <div id="tab-diet" class="section">
@@ -1096,6 +1101,10 @@ function renderWorkoutDay(idx) {
   const dayObj = PLAN[idx];
   document.getElementById("warmupList").textContent = dayObj.warmup;
   document.getElementById("stretchList").textContent = dayObj.stretch;
+  const wKey = "warmup_" + idx;
+  const sKey = "stretch_" + idx;
+  document.getElementById("warmupYtBtn").href = state.ytLinks[wKey] || ("https://youtube.com" + encodeURIComponent(dayObj.focus + " warmup mobility routine"));
+  document.getElementById("stretchYtBtn").href = state.ytLinks[sKey] || ("https://youtube.com" + encodeURIComponent(dayObj.focus + " post workout stretch routine"));
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
   let totalDaySets = 0;
@@ -1396,13 +1405,23 @@ function renderChart() {
 
 function populateYtSelect() {
   const sel = document.getElementById("ytExerciseSelect");
-  PLAN.forEach(d => {
+  PLAN.forEach((d, idx) => {
+    const wOpt = document.createElement("option");
+    wOpt.value = "warmup_" + idx;
+    wOpt.textContent = `${d.day}: Pre-Workout Warmup`;
+    sel.appendChild(wOpt);
+
     d.exercises.forEach(ex => {
       const opt = document.createElement("option");
       opt.value = ex.id;
       opt.textContent = `${d.day}: ${ex.name}`;
       sel.appendChild(opt);
     });
+
+    const sOpt = document.createElement("option");
+    sOpt.value = "stretch_" + idx;
+    sOpt.textContent = `${d.day}: Post-Workout Stretch`;
+    sel.appendChild(sOpt);
   });
   loadYtInput();
 }

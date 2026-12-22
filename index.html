@@ -1110,16 +1110,59 @@ function renderDayTabs() {
   `).join("");
 }
 
+function getSmartCoach(ex, history, today) {
+  const past = history.filter(h => h.date !== today);
+  const todaySets = history.filter(h => h.date === today);
+  const calc1RM = s => s.weight * (1 + s.reps / 30);
+
+  const bestPast1RM = past.length ? Math.max(...past.map(calc1RM)) : 0;
+  const bestToday1RM = todaySets.length ? Math.max(...todaySets.map(calc1RM)) : 0;
+  const isNewPR = bestToday1RM > 0 && bestPast1RM > 0 && bestToday1RM > bestPast1RM;
+
+  if (!past.length) {
+    return { pill: "", sugW: "", sugR: "", isNewPR: false, best1RM: Math.round(bestToday1RM) };
+  }
+
+  const lastDate = past[past.length - 1].date;
+  const lastSession = past.filter(h => h.date === lastDate);
+  const maxPastW = Math.max(...lastSession.map(s => s.weight));
+  const minPastR = Math.min(...lastSession.map(s => s.reps));
+  const maxPastR = Math.max(...lastSession.map(s => s.reps));
+
+  const rangeMatch = ex.sets.match(/(\d+)[–-](\d+)/);
+  const minRep = rangeMatch ? parseInt(rangeMatch[1], 10) : 8;
+  const maxRep = rangeMatch ? parseInt(rangeMatch[2], 10) : 12;
+
+  const isBigLift = /smith|leg press|hack|squat|rdl|pulldown|row|thrust/i.test(ex.name);
+  const step = isBigLift ? 10 : 5;
+
+  let pill = "";
+  let sugW = maxPastW;
+  let sugR = Math.min(maxRep, maxPastR + 1);
+
+  if (minPastR >= maxRep && lastSession.length >= 2) {
+    sugW = maxPastW + step;
+    sugR = minRep;
+    pill = `<span class="badge" style="margin-top:6px;display:inline-block;">⬆ Ready to Bump: ${sugW} lbs × ${sugR}</span>`;
+  } else {
+    pill = `<span class="badge amber" style="margin-top:6px;display:inline-block;">🎯 Target: ${maxPastW} lbs × ${sugR} reps</span>`;
+  }
+
+  return {
+    pill,
+    sugW,
+    sugR,
+    isNewPR,
+    best1RM: Math.round(Math.max(bestPast1RM, bestToday1RM))
+  };
+}
+
 function renderWorkoutDay(idx) {
   currentDayIdx = idx;
   renderDayTabs();
   const dayObj = PLAN[idx];
   document.getElementById("warmupList").textContent = dayObj.warmup;
   document.getElementById("stretchList").textContent = dayObj.stretch;
-  const wKey = "warmup_" + idx;
-  const sKey = "stretch_" + idx;
-  document.getElementById("warmupYtBtn").href = state.ytLinks[wKey] || ("https://youtube.com" + encodeURIComponent(dayObj.focus + " warmup mobility routine"));
-  document.getElementById("stretchYtBtn").href = state.ytLinks[sKey] || ("https://youtube.com" + encodeURIComponent(dayObj.focus + " post workout stretch routine"));
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
   let totalDaySets = 0;
@@ -1128,7 +1171,8 @@ function renderWorkoutDay(idx) {
   const cardsHtml = dayObj.exercises.map(ex => {
     const history = state.logs[ex.id] || [];
     const setCount = parseInt((ex.sets.match(/^(\d+)/) || [0, 3])[1], 10) || 3;
-    const ytUrl = state.ytLinks[ex.id] || `https://youtube.com{encodeURIComponent(ex.name + " proper form")}`;
+    const ytUrl = state.ytLinks[ex.id] || ("https://youtube.com" + encodeURIComponent(ex.name + " proper form"));
+    const coach = getSmartCoach(ex, history, today);
     let savedInCard = 0;
 
     let rowsHtml = "";
@@ -1141,8 +1185,8 @@ function renderWorkoutDay(idx) {
         completedDaySets++;
       }
       const prevEntry = [...setLogs].reverse().find(h => h.date !== today) || setLogs[setLogs.length - 1];
-      const preW = todayEntry ? todayEntry.weight : (prevEntry ? prevEntry.weight : "");
-      const preR = todayEntry ? todayEntry.reps : (prevEntry ? prevEntry.reps : "");
+      const preW = todayEntry ? todayEntry.weight : (coach.sugW !== "" ? coach.sugW : (prevEntry ? prevEntry.weight : ""));
+      const preR = todayEntry ? todayEntry.reps : (coach.sugR !== "" ? coach.sugR : (prevEntry ? prevEntry.reps : ""));
       const prevLabel = prevEntry && !todayEntry ? `Last: ${prevEntry.weight}×${prevEntry.reps}` : (todayEntry ? `✓ ${todayEntry.weight}×${todayEntry.reps}` : `Set ${s}`);
 
       rowsHtml += `
@@ -1155,12 +1199,15 @@ function renderWorkoutDay(idx) {
     }
 
     const allDone = savedInCard === setCount;
+    const prBadge = coach.isNewPR ? `<span class="badge amber" style="margin-left:6px;">🏆 NEW PR!</span>` : (coach.best1RM > 0 ? `<span style="font-size:0.7rem;color:var(--muted);margin-left:6px;">Est 1RM: ${coach.best1RM} lbs</span>` : ``);
+
     return `
       <div class="ex-row ${allDone ? 'completed-card' : ''}">
         <div class="ex-header">
           <div>
-            <div class="ex-name">${ex.name}</div>
+            <div class="ex-name">${ex.name}${prBadge}</div>
             <div class="ex-target">${ex.sets} • ${ex.note}</div>
+            ${coach.pill}
           </div>
           <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ Form</a>
         </div>
@@ -1185,6 +1232,7 @@ function renderWorkoutDay(idx) {
 
   document.getElementById("exerciseList").innerHTML = progressBarHtml + cardsHtml;
 }
+
 
 function logAllSets(exId, totalSets) {
   if (!state.logs[exId]) state.logs[exId] = [];

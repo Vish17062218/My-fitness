@@ -167,6 +167,30 @@
       ⚠️ <strong>1-Scoop Whey Limit Reminder:</strong> You selected a whey shake for both Breakfast and Post-Workout. Keep total chocolate whey to 1 scoop (32g) daily by choosing a food-based breakfast or skipping the mid-day whey scoop.
     </div>
 
+      <!-- RECIPES TAB -->
+  <div id="tab-recipes" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Indian Recomp Recipe Guide</span>
+        <span class="badge green">Macro Matched</span>
+      </div>
+      <div class="small-note" style="margin-bottom:10px;">Select any Lunch or Dinner option from your diet plan to view 2–3 tasty ways to cook your exact gram portions.</div>
+      <label class="dropdown-label" for="sel_recipe_meal">Tap to choose Meal Option (6 Options):</label>
+      <div class="select-wrap">
+        <select id="sel_recipe_meal" class="meal-select" onchange="renderRecipes(this.value)">
+          <option value="lu_1">Lunch Option A: Chicken Curry + Rice + Dal + Curd</option>
+          <option value="lu_2">Lunch Option B: Salmon Masala + Rotis + Dal + Curd</option>
+          <option value="lu_3">Lunch Option C: Lean Goat Curry + Rice + Curd</option>
+          <option value="dn_1">Dinner Option A: Chicken Roti Wrap (Low-Cal Sauce)</option>
+          <option value="dn_2">Dinner Option B: Chicken / Goat + Rotis + Dal + Curd</option>
+          <option value="dn_3">Dinner Option C: Salmon + Light Rice + Veggies + Curd</option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+    </div>
+    <div id="recipeCardsContainer"></div>
+  </div>
+
     <div id="mealSlotsContainer">
 
       <!-- SLOT 1: BREAKFAST -->
@@ -359,6 +383,7 @@
 <nav>
   <button class="active" onclick="switchTab('workout', this)">🏋️<span>Workout</span></button>
   <button onclick="switchTab('diet', this)">🍛<span>Diet</span></button>
+  <button onclick="switchTab('recipes', this)">👨‍🍳<span>Recipes</span></button>
   <button onclick="switchTab('progress', this)">📏<span>Progress</span></button>
   <button onclick="switchTab('settings', this)">⚙️<span>Settings</span></button>
 </nav>
@@ -410,6 +435,7 @@ const PLAN = [
       { id: "d3_4", name: "Straight-Arm Cable Pulldown", sets: "3 x 12–15", note: "Isolate lats" },
       { id: "d3_single_row", name: "Single-Arm Dumbbell Row (Bench Supported)", sets: "3 x 10–12/arm", note: "Brace hand on bench, pull dumbbell toward hip for deep lat stretch" },
       { id: "d3_5", name: "Cable Face Pulls", sets: "4 x 15", note: "Rear delts & rotator cuff health" },
+      { id: "d3_shrugs", name: "Dumbbell or Smith Machine Shrugs", sets: "3 x 12–15", note: "Elevate straight up toward ears, 2s pause at top, no rolling" },
       { id: "d3_arm", name: "Standing Cable Bicep Curl (Straight or EZ-Bar)", sets: "3 x 10–12", note: "Keep elbows pinned at sides, 2s controlled negative" }
     ]
   },
@@ -632,6 +658,7 @@ function init() {
   renderDayTabs();
   renderWorkoutDay(0);
   syncDietUI();
+  renderRecipes("lu_1");
   renderMeasurements();
   populateYtSelect();
   resumeTimerIfRunning();
@@ -660,13 +687,17 @@ function renderWorkoutDay(idx) {
   const dayObj = PLAN[idx];
   document.getElementById("warmupList").textContent = dayObj.warmup;
   document.getElementById("stretchList").textContent = dayObj.stretch;
+  const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
   const list = document.getElementById("exerciseList");
   list.innerHTML = `<div style="font-size:0.85rem;color:var(--accent);font-weight:600;margin-bottom:10px;">${dayObj.day}: ${dayObj.focus}</div>` +
     dayObj.exercises.map(ex => {
       const history = state.logs[ex.id] || [];
-      const last = history[history.length - 1];
-      const ytUrl = state.ytLinks[ex.id] || `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + " proper form")}`;
+      const todaySets = history.filter(h => h.date === today);
+      const pastSets = history.filter(h => h.date !== today);
+      const last = todaySets[todaySets.length - 1] || pastSets[pastSets.length - 1];
+      const prevSession = pastSets[pastSets.length - 1];
+      const ytUrl = state.ytLinks[ex.id] || `https://youtube.com{encodeURIComponent(ex.name + " proper form")}`;
       return `
         <div class="ex-row">
           <div class="ex-header">
@@ -676,11 +707,12 @@ function renderWorkoutDay(idx) {
             </div>
             <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ Form</a>
           </div>
-          ${last ? `<div class="prev-log">Last (${last.date}): ${last.weight} lbs × ${last.reps} reps</div>` : `<div class="small-note">No log yet — log today's top set:</div>`}
+          ${prevSession ? `<div class="small-note">Previous (${prevSession.date}): ${prevSession.weight} lbs × ${prevSession.reps} reps</div>` : ``}
+          ${todaySets.length ? `<div class="prev-log">Today: ${todaySets.map((s, i) => `Set ${i + 1}: ${s.weight}×${s.reps}`).join(" • ")}</div>` : (!prevSession ? `<div class="small-note">No log yet — log each set below:</div>` : ``)}
           <div class="input-grid">
             <input type="number" step="0.5" id="w_${ex.id}" placeholder="lbs" value="${last ? last.weight : ''}">
             <input type="number" id="r_${ex.id}" placeholder="reps" value="${last ? last.reps : ''}">
-            <button class="btn btn-sm" onclick="logSet('${ex.id}')">Log</button>
+            <button class="btn btn-sm" onclick="logSet('${ex.id}')">+ Set</button>
           </div>
         </div>
       `;
@@ -925,6 +957,119 @@ function importData() {
   } catch (e) {
     alert("Invalid JSON format.");
   }
+}
+const RECIPES_DATA = {
+  lu_1: [
+    {
+      title: "1. Dhaba-Style Pepper Chicken & Tadka Dal",
+      time: "25 min (Batch)",
+      ingredients: "170g raw chicken, 8g oil/ghee, 1 tsp ginger-garlic paste, 1 tsp crushed black pepper, 1/2 tsp turmeric, 1 tsp garam masala, 40g raw toor dal, 65g raw rice, 150g curd.",
+      steps: "1. Marinate chicken with ginger-garlic, turmeric, pepper, and salt for 10 min. 2. Sear in 1 tsp oil on high heat for 4 min, add 1/4 cup water + garam masala, and simmer covered 12 min. 3. Pressure-cook toor dal with turmeric and cumin tempering. Serve with 180g cooked rice, sautéed veggies, and 150g chilled curd."
+    },
+    {
+      title: "2. Hyderabadi Hariyali (Green) Chicken Curry",
+      time: "25 min (Batch)",
+      ingredients: "170g raw chicken, handful coriander & mint leaves, 1 green chili, 2 tbsp curd (taken from your 150g curd portion), 1 tsp coriander powder, 8g oil.",
+      steps: "1. Blend coriander, mint, green chili, ginger-garlic, and 2 tbsp curd into a smooth green paste. 2. Sauté chicken in 8g oil for 3 min, pour in green paste + coriander powder, and simmer 12–15 min until tender. 3. Plate with 180g cooked rice, 120g dal, veggies, and remaining curd."
+    },
+    {
+      title: "3. Chettinad Roast Chicken + Jeera Rice",
+      time: "30 min (Batch)",
+      ingredients: "170g raw chicken, 1/2 sliced onion, 1/2 chopped tomato, 1 tsp fennel seeds, 1 tsp chili powder, curry leaves, 8g oil.",
+      steps: "1. Temper fennel seeds and curry leaves in oil; sauté onions and tomatoes until soft. 2. Add chicken, chili powder, and salt; roast on medium heat 15 min until gravy thickens. 3. Serve with cumin-tempered basmati rice (180g cooked), dal, veggies, and curd."
+    }
+  ],
+  lu_2: [
+    {
+      title: "1. Malabar Tawa-Seared Salmon Masala",
+      time: "18 min",
+      ingredients: "160g raw salmon fillet, 1/2 tsp Kashmiri chili powder, 1/4 tsp turmeric, 1/2 tsp black pepper, lemon juice, curry leaves, 1 tsp oil.",
+      steps: "1. Rub salmon with chili powder, turmeric, pepper, lemon juice, and salt; rest 10 min. 2. Pan-sear skin-side down on medium heat 4 min, flip and cook 3 min with curry leaves. 3. Serve with 2 whole wheat rotis, 100g dal, veggies, and 150g curd."
+    },
+    {
+      title: "2. Tandoori Baked Salmon & Methi Dal",
+      time: "20 min",
+      ingredients: "160g raw salmon, 2 tbsp curd, 1 tsp tandoori masala, 1/2 tsp kasuri methi (dried fenugreek), ginger-garlic paste.",
+      steps: "1. Coat salmon in spiced curd + kasuri methi marinade. 2. Air-fry or bake at 400°F (200°C) for 10–12 min until flaky. 3. Pair with 2 soft rotis, dal, stir-fried veggies, and chilled curd."
+    }
+  ],
+  lu_3: [
+    {
+      title: "1. Homestyle Pressure-Cooker Mutton Sukka",
+      time: "35 min (Batch)",
+      ingredients: "170g lean goat meat, 1 small onion, 1/2 tomato, 1 tsp ginger-garlic paste, 1 tsp meat masala, 1/2 tsp black pepper, 7g oil/ghee.",
+      steps: "1. Sauté onions and ginger-garlic in 7g oil/ghee; add lean goat pieces, meat masala, tomato, and 1/2 cup water. 2. Pressure cook for 4–5 whistles until tender, then simmer uncovered 5 min to thicken. 3. Serve with 170g cooked rice, 150g veggies, and 150g curd."
+    },
+    {
+      title: "2. Andhra Gongura / Pepper Goat Curry",
+      time: "35 min (Batch)",
+      ingredients: "170g lean goat meat, 1 tsp crushed pepper, 1/2 tsp cumin powder, curry leaves, green chili, 7g oil.",
+      steps: "1. Pressure cook goat with turmeric, ginger-garlic, and salt until tender. 2. Finish in a pan with 7g oil, curry leaves, cumin, and cracked black pepper for 5 min. 3. Serve with rice, sautéed veggies, and curd."
+    }
+  ],
+  dn_1: [
+    {
+      title: "1. Street-Style Chicken Tikka Kathi Roll",
+      time: "12 min",
+      ingredients: "130g cooked chicken (from afternoon batch), 2 whole wheat rotis (85g), 30g mint-coriander Greek yogurt chutney, 150g sliced onions & bell peppers.",
+      steps: "1. Toss pre-cooked chicken strips with sliced onions, bell peppers, and a pinch of chaat masala in a hot pan for 3 min. 2. Warm 2 rotis, spread 30g mint-yogurt chutney, load chicken and veggies, and roll tight. 3. Serve with 150g curd on the side."
+    },
+    {
+      title: "2. Peri-Peri / Garlic Yogurt Chicken Shawarma Wrap",
+      time: "10 min",
+      ingredients: "130g cooked chicken, 2 whole wheat rotis, 30g garlic-lemon Greek yogurt sauce + hot sauce, 150g crunchy cabbage/onion/pepper mix.",
+      steps: "1. Reheat sliced chicken in a dry skillet with 1 tsp peri-peri or paprika seasoning. 2. Layer rotis with garlic yogurt sauce, hot sauce, spiced chicken, and crunchy veggies. 3. Roll and toast 1 min per side; pair with 150g curd."
+    },
+    {
+      title: "3. Achari Chicken & Crunch Veggie Roti Wrap",
+      time: "10 min",
+      ingredients: "130g cooked chicken, 2 rotis, 1 tsp pickle masala (achari spice) mixed into 30g curd/yogurt, 150g sautéed peppers & onions.",
+      steps: "1. Warm chicken with a splash of water and 1 tsp achari spice mix. 2. Spread spiced yogurt sauce over 2 warm rotis, top with chicken and veggies, and roll up. 3. Serve alongside remaining curd."
+    }
+  ],
+  dn_2: [
+    {
+      title: "1. Garlic-Ginger Chicken Bhuna + Phulka Rotis",
+      time: "12 min",
+      ingredients: "125g cooked chicken/goat (portion 2), 2 whole wheat rotis (80g), 120g cooked dal, 150g veggies, 150g curd.",
+      steps: "1. Reheat portion 2 of your afternoon chicken/goat in a pan with extra chopped garlic, ginger juliennes, and fresh coriander for 4 min. 2. Warm dal and 2 rotis; plate with veggies and 150g curd."
+    },
+    {
+      title: "2. Kadai Chicken & Palak/Veggie Stir-Fry",
+      time: "15 min",
+      ingredients: "125g cooked chicken, 150g bell peppers/spinach/mixed veggies, 1/2 tsp crushed coriander & cumin seeds, 2 rotis, 120g dal, 150g curd.",
+      steps: "1. Toss veggies in a hot non-stick pan with crushed coriander-cumin seeds; fold in pre-cooked chicken until hot. 2. Serve with 2 rotis, warmed dal, and curd."
+    }
+  ],
+  dn_3: [
+    {
+      title: "1. Lemon-Herb Garlic Salmon Bowl",
+      time: "12 min",
+      ingredients: "125g cooked salmon (portion 2), 150g cooked rice, 150g steamed/sautéed broccoli & beans, 150g curd.",
+      steps: "1. Warm salmon gently in a covered non-stick pan with lemon juice, garlic powder, and black pepper for 3 min so it stays moist. 2. Serve over 150g warm rice with veggies and 150g curd."
+    },
+    {
+      title: "2. Bengali Mustard (Kasundi) Salmon + Rice",
+      time: "12 min",
+      ingredients: "125g cooked salmon, 1 tsp mustard paste/powder, 1/4 tsp turmeric, 150g cooked rice, 150g veggies, 150g curd.",
+      steps: "1. Simmer 1 tsp mustard paste + turmeric with 2 tbsp water in a skillet; warm salmon pieces in the sauce for 3 min. 2. Plate with rice, sautéed veggies, and curd."
+    }
+  ]
+};
+
+function renderRecipes(mealKey) {
+  const container = document.getElementById("recipeCardsContainer");
+  const list = RECIPES_DATA[mealKey] || [];
+  container.innerHTML = list.map(r => `
+    <div class="card">
+      <div class="card-title">
+        <span>${r.title}</span>
+        <span class="badge amber">${r.time}</span>
+      </div>
+      <div class="small-note" style="color:#e2e8f0;margin-bottom:6px;"><strong>Exact Ingredients:</strong> ${r.ingredients}</div>
+      <div class="small-note"><strong>Quick Steps:</strong> ${r.steps}</div>
+    </div>
+  `).join("");
 }
 
 init();

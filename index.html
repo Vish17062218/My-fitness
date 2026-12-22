@@ -758,7 +758,7 @@
         <button class="btn btn-sm btn-outline" style="flex:1;" onclick="jumpToSelectedMeal('lunch')">🍛 Today's Lunch</button>
         <button class="btn btn-sm btn-outline" style="flex:1;" onclick="jumpToSelectedMeal('dinner')">🌯 Today's Dinner</button>
       </div>
-      <label class="dropdown-label" for="sel_recipe_meal">Tap to choose Meal Option (6 Options):</label>
+      <label class="dropdown-label" for="sel_recipe_meal">Tap to choose Meal Option (11 Options):</label>
       <div class="select-wrap">
         <select id="sel_recipe_meal" class="meal-select" onchange="renderRecipes(this.value)">
           <option value="bf_1">Breakfast Option A: Peanut Butter Oats + 3 Eggs</option>
@@ -1266,7 +1266,7 @@ function renderRecoveryPanel() {
       <span style="font-size:0.9rem;">Muscle Recovery Readiness</span>
       <span class="badge green">Live Sync</span>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;">
+    <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:6px;">
       ${itemsHtml}
     </div>
   `;
@@ -1279,6 +1279,10 @@ function renderWorkoutDay(idx) {
   const dayObj = PLAN[idx];
   document.getElementById("warmupList").textContent = dayObj.warmup;
   document.getElementById("stretchList").textContent = dayObj.stretch;
+  const wKey = "warmup_" + idx;
+  const sKey = "stretch_" + idx;
+  document.getElementById("warmupYtBtn").href = state.ytLinks[wKey] || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(dayObj.focus + " warmup mobility routine"));
+  document.getElementById("stretchYtBtn").href = state.ytLinks[sKey] || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(dayObj.focus + " post workout stretch routine"));
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
   let totalDaySets = 0;
@@ -1287,7 +1291,7 @@ function renderWorkoutDay(idx) {
   const cardsHtml = dayObj.exercises.map(ex => {
     const history = state.logs[ex.id] || [];
     const setCount = parseInt((ex.sets.match(/^(\d+)/) || [0, 3])[1], 10) || 3;
-    const ytUrl = state.ytLinks[ex.id] || ("https://youtube.com" + encodeURIComponent(ex.name + " proper form"));
+    const ytUrl = state.ytLinks[ex.id] || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(ex.name + " proper form"));
     const coach = getSmartCoach(ex, history, today);
     let savedInCard = 0;
 

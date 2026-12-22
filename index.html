@@ -1161,13 +1161,15 @@ function renderRecoveryPanel() {
   const container = document.getElementById("dayTabs");
   if (!container) return;
 
-  const muscles = [
-    { name: "Shoulders", days:, hours: 48 },
-    { name: "Chest", days:, hours: 60 },
-    { name: "Back", days:, hours: 72 },
-    { name: "Arms", days:, hours: 48 },
-    { name: "Quads", days:, hours: 72 },
-    { name: "Glutes", days:, hours: 72 }
+    const muscles = [
+    { name: "Shoulders", days: new Array(0, 3, 4), hours: 48 },
+    { name: "Chest", days: new Array(0, 3, 4), hours: 60 },
+    { name: "Back", days: new Array(2), hours: 72 },
+    { name: "Arms", days: new Array(0, 2, 3), hours: 48 },
+    { name: "Quads", days: new Array(1, 4), hours: 72 },
+    { name: "Glutes", days: new Array(1, 4), hours: 72 },
+    { name: "Hamstrings", days: new Array(1, 4), hours: 72 },
+    { name: "Abs / Core", days: new Array(1, 4, 5), hours: 42 }
   ];
 
   const trainedAt = state.muscleTrainedAt || {};

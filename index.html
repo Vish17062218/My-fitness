@@ -1157,9 +1157,72 @@ function getSmartCoach(ex, history, today) {
   };
 }
 
+function renderRecoveryPanel() {
+  const container = document.getElementById("dayTabs");
+  if (!container) return;
+
+  const muscles = [
+    { name: "Shoulders", days:, hours: 48 },
+    { name: "Chest", days:, hours: 60 },
+    { name: "Back", days:, hours: 72 },
+    { name: "Arms", days:, hours: 48 },
+    { name: "Quads", days:, hours: 72 },
+    { name: "Glutes", days:, hours: 72 }
+  ];
+
+  const trainedAt = state.muscleTrainedAt || {};
+  const now = Date.now();
+
+  const itemsHtml = muscles.map(m => {
+    let lastTs = 0;
+    m.days.forEach(dIdx => {
+      if (trainedAt[dIdx] && trainedAt[dIdx] > lastTs) lastTs = trainedAt[dIdx];
+    });
+
+    let pct = 100;
+    if (lastTs > 0) {
+      const elapsedHrs = (now - lastTs) / (1000 * 60 * 60);
+      pct = Math.min(100, Math.max(15, Math.round((elapsedHrs / m.hours) * 100)));
+    }
+
+    const barColor = pct >= 90 ? "var(--accent-green)" : (pct >= 60 ? "var(--accent-amber)" : "var(--accent-red)");
+    return `
+      <div style="background:rgba(5,7,10,0.65);border:1px solid var(--border);border-radius:10px;padding:7px 9px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.72rem;font-weight:700;margin-bottom:4px;">
+          <span style="color:#e2e8f0;">${m.name}</span>
+          <span style="color:${barColor};">${pct}%</span>
+        </div>
+        <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:999px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:${barColor};border-radius:999px;transition:width 0.4s ease;"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  let panel = document.getElementById("recoveryPanel");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "recoveryPanel";
+    panel.className = "card";
+    panel.style.padding = "12px 14px";
+    container.parentNode.insertBefore(panel, container);
+  }
+
+  panel.innerHTML = `
+    <div class="card-title" style="margin-bottom:8px;">
+      <span style="font-size:0.9rem;">Muscle Recovery Readiness</span>
+      <span class="badge green">Live Sync</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;">
+      ${itemsHtml}
+    </div>
+  `;
+}
+
 function renderWorkoutDay(idx) {
   currentDayIdx = idx;
   renderDayTabs();
+  renderRecoveryPanel();
   const dayObj = PLAN[idx];
   document.getElementById("warmupList").textContent = dayObj.warmup;
   document.getElementById("stretchList").textContent = dayObj.stretch;
@@ -1259,6 +1322,8 @@ function logAllSets(exId, totalSets) {
   }
 
   if (savedCount > 0) {
+    if (!state.muscleTrainedAt) state.muscleTrainedAt = {};
+    state.muscleTrainedAt[currentDayIdx] = Date.now();
     saveState();
     renderWorkoutDay(currentDayIdx);
     startTimer(90);

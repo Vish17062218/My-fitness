@@ -525,13 +525,14 @@
   <div id="tab-workout" class="section active">
     <div class="timer-bar">
       <div>
-        <div style="font-size:0.72rem;color:var(--muted);">REST TIMER (BACKGROUND SAFE)</div>
-        <div class="timer-display" id="timerDisplay">01:30</div>
+        <div style="font-size:0.72rem;color:var(--muted);font-weight:700;letter-spacing:0.04em;">PLANK &amp; HOLD TIMER</div>
+        <div class="timer-display" id="timerDisplay">00:45</div>
       </div>
       <div class="timer-btns">
+        <button class="btn btn-sm btn-outline" onclick="startTimer(45)">45s</button>
         <button class="btn btn-sm btn-outline" onclick="startTimer(60)">60s</button>
         <button class="btn btn-sm btn-outline" onclick="startTimer(90)">90s</button>
-        <button class="btn btn-sm btn-outline" onclick="startTimer(120)">2m</button>
+        <button class="btn btn-sm btn-outline" onclick="startStopwatch()">+Up</button>
         <button class="btn btn-sm" style="background:var(--accent-red);color:#fff;" onclick="stopTimer()">Stop</button>
       </div>
     </div>
@@ -1328,7 +1329,6 @@ function logAllSets(exId, totalSets) {
     state.muscleTrainedAt[currentDayIdx] = Date.now();
     saveState();
     renderWorkoutDay(currentDayIdx);
-    startTimer(90);
     if (navigator.vibrate) navigator.vibrate(25);
   }
 }
@@ -1351,32 +1351,62 @@ function handleSetKey(e, exId, setNum, field, totalSets) {
 }
 
 function startTimer(seconds) {
+  try { localStorage.removeItem("viswafit_sw_start"); } catch (e) {}
   const endTime = Date.now() + seconds * 1000;
   try { localStorage.setItem("viswafit_timer_end", endTime.toString()); } catch (e) {}
   runTimerLoop();
 }
 
-function stopTimer() {
+function startStopwatch() {
   try { localStorage.removeItem("viswafit_timer_end"); } catch (e) {}
+  const startTime = Date.now();
+  try { localStorage.setItem("viswafit_sw_start", startTime.toString()); } catch (e) {}
+  runTimerLoop();
+}
+
+function stopTimer() {
+  try {
+    localStorage.removeItem("viswafit_timer_end");
+    localStorage.removeItem("viswafit_sw_start");
+  } catch (e) {}
   clearInterval(timerInterval);
-  document.getElementById("timerDisplay").textContent = "01:30";
-  document.getElementById("timerDisplay").style.color = "var(--accent)";
+  const disp = document.getElementById("timerDisplay");
+  disp.textContent = "00:45";
+  disp.style.color = "var(--accent)";
 }
 
 function resumeTimerIfRunning() {
-  try { if (localStorage.getItem("viswafit_timer_end")) runTimerLoop(); } catch (e) {}
+  try {
+    if (localStorage.getItem("viswafit_timer_end") || localStorage.getItem("viswafit_sw_start")) {
+      runTimerLoop();
+    }
+  } catch (e) {}
 }
 
 function runTimerLoop() {
   clearInterval(timerInterval);
   const update = () => {
     let end = 0;
-    try { end = parseInt(localStorage.getItem("viswafit_timer_end") || "0"); } catch (e) {}
+    let swStart = 0;
+    try {
+      end = parseInt(localStorage.getItem("viswafit_timer_end") || "0", 10);
+      swStart = parseInt(localStorage.getItem("viswafit_sw_start") || "0", 10);
+    } catch (e) {}
+
+    const disp = document.getElementById("timerDisplay");
+    if (swStart > 0) {
+      const elapsed = Math.floor((Date.now() - swStart) / 1000);
+      disp.style.color = "var(--accent-green)";
+      const m = String(Math.floor(elapsed / 60)).padStart(2, "0");
+      const s = String(elapsed % 60).padStart(2, "0");
+      disp.textContent = `${m}:${s}`;
+      return;
+    }
+
     if (!end) return;
     const rem = Math.ceil((end - Date.now()) / 1000);
-    const disp = document.getElementById("timerDisplay");
     if (rem <= 0) {
-      disp.textContent = "GO! 00:00";
+      disp.textContent = "DONE! 00:00";
       disp.style.color = "var(--accent-green)";
       try { localStorage.removeItem("viswafit_timer_end"); } catch (e) {}
       clearInterval(timerInterval);

@@ -1476,14 +1476,108 @@ function renderMeasurements() {
   const hist = document.getElementById("measHistory");
   if (!state.measurements.length) {
     hist.innerHTML = `<div class="small-note">No measurements logged yet.</div>`;
+    renderSmartInsights();
     return;
   }
   hist.innerHTML = [...state.measurements].reverse().map(m => `
     <div class="history-item">
       <span><strong>${m.date}</strong> • ${m.weight ? m.weight + 'kg' : '-'}</span>
-      <span style="color:var(--muted);">Sh: ${m.shoulders || '-'} | W: ${m.waist || '-'} | L: ${m.legs || '-'}</span>
+      <span style="color:var(--muted);">Sh: ${m.shoulders || '-'} | Ch: ${m.chest || '-'} | W: ${m.waist || '-'} | L: ${m.legs || '-'} | A: ${m.arms || '-'}</span>
     </div>
   `).join("");
+  renderSmartInsights();
+}
+
+function renderSmartInsights() {
+  const progTab = document.getElementById("tab-progress");
+  if (!progTab) return;
+
+  // Ensure Chest is available in the chart dropdown
+  const chartSel = document.getElementById("chartMetric");
+  if (chartSel && !Array.from(chartSel.options).some(o => o.value === "chest")) {
+    const opt = document.createElement("option");
+    opt.value = "chest";
+    opt.textContent = "Chest (in)";
+    chartSel.insertBefore(opt, chartSel.options[1] || null);
+  }
+
+  // Calculate total logged sets & tonnage across all exercises
+  let totalSets = 0;
+  let totalVolume = 0;
+  const logKeys = Object.keys(state.logs || {});
+  logKeys.forEach(exId => {
+    const arr = state.logs[exId] || new Array();
+    arr.forEach(entry => {
+      totalSets += 1;
+      totalVolume += (entry.weight || 0) * (entry.reps || 0);
+    });
+  });
+
+  // Analyze body recomposition trend from saved measurements
+  const meas = state.measurements || new Array();
+  let verdict = "Log at least 2 bi-weekly measurements (Weight, Shoulders, Chest, Waist, Arms, Legs) to unlock live recomp coaching.";
+  let badgeText = "Awaiting Data";
+  let badgeClass = "badge";
+
+  if (meas.length >= 2) {
+    const first = meas[0];
+    const latest = meas[meas.length - 1];
+    const dWeight = (latest.weight && first.weight) ? +(latest.weight - first.weight).toFixed(1) : 0;
+    const dWaist = (latest.waist && first.waist) ? +(latest.waist - first.waist).toFixed(2) : 0;
+    const dShoulders = (latest.shoulders && first.shoulders) ? +(latest.shoulders - first.shoulders).toFixed(2) : 0;
+    const dChest = (latest.chest && first.chest) ? +(latest.chest - first.chest).toFixed(2) : 0;
+    const dLegs = (latest.legs && first.legs) ? +(latest.legs - first.legs).toFixed(2) : 0;
+    const dArms = (latest.arms && first.arms) ? +(latest.arms - first.arms).toFixed(2) : 0;
+    const maxGain = Math.max(dShoulders, dChest, dLegs, dArms);
+
+    if (dWaist <= -0.25 && maxGain > 0) {
+      badgeText = "Textbook Recomp";
+      badgeClass = "badge green";
+      verdict = `🔥 Lean muscle gain in progress: Waist is down ${Math.abs(dWaist)}" while upper/lower muscle measurements are up +${maxGain}". Keep calories at ~2,350 kcal.`;
+    } else if (latest.weight && latest.weight > 74.8 && dWaist > 0.25) {
+      badgeText = "Tighten Intake";
+      badgeClass = "badge amber";
+      verdict = `⚠️ Weight is ${latest.weight} kg (+${dWeight} kg) and waist ticked up +${dWaist}". Trim ~150 kcal of rice/oats on Days 6–7 while keeping protein at 160g.`;
+    } else if (latest.weight && latest.weight < 72.2) {
+      badgeText = "Fuel Up";
+      badgeClass = "badge amber";
+      verdict = `⚡ Weight dipped to ${latest.weight} kg (${dWeight} kg). Add ~150 kcal (extra 40g cooked rice or 1 banana + 10g PB) so strength keeps climbing.`;
+    } else {
+      badgeText = "On Track";
+      badgeClass = "badge green";
+      verdict = `✅ Holding steady around ${latest.weight || "73–74"} kg (Δ ${dWeight >= 0 ? "+" + dWeight : dWeight} kg). Keep pushing double progression on your lifts.`;
+    }
+  }
+
+  let card = document.getElementById("smartRecompCard");
+  if (!card) {
+    card = document.createElement("div");
+    card.id = "smartRecompCard";
+    card.className = "card";
+    progTab.insertBefore(card, progTab.firstChild);
+  }
+
+  card.innerHTML = `
+    <div class="card-title">
+      <span>Smart Recomp &amp; Volume Coach</span>
+      <span class="${badgeClass}">${badgeText}</span>
+    </div>
+    <div class="macro-bar" style="margin-bottom:10px;">
+      <div class="macro-box">
+        <div class="macro-val">${totalSets}</div>
+        <div class="macro-lbl">Total Sets Logged</div>
+      </div>
+      <div class="macro-box">
+        <div class="macro-val">${totalVolume >= 1000 ? (totalVolume / 1000).toFixed(1) + "k" : totalVolume} lbs</div>
+        <div class="macro-lbl">Total Tonnage</div>
+      </div>
+      <div class="macro-box">
+        <div class="macro-val">${meas.length}</div>
+        <div class="macro-lbl">Check-Ins</div>
+      </div>
+    </div>
+    <div class="small-note" style="color:#e2e8f0;">${verdict}</div>
+  `;
 }
 
 function renderChart() {

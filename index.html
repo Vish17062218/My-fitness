@@ -1474,6 +1474,13 @@ function saveMeasurement() {
 
 function renderMeasurements() {
   const hist = document.getElementById("measHistory");
+  const titleEl = hist && hist.previousElementSibling;
+  if (titleEl) {
+    titleEl.innerHTML = state.measurements.length
+      ? `<span>Measurement History</span><button class="btn btn-sm btn-outline" style="color:var(--accent-red);border-color:rgba(244,63,94,0.35);" onclick="deleteLastMeasurement()">Delete Last</button>`
+      : `<span>Measurement History</span>`;
+  }
+
   if (!state.measurements.length) {
     hist.innerHTML = `<div class="small-note">No measurements logged yet.</div>`;
     renderSmartInsights();
@@ -1487,6 +1494,15 @@ function renderMeasurements() {
   `).join("");
   renderSmartInsights();
 }
+
+function deleteLastMeasurement() {
+  if (!state.measurements.length) return;
+  state.measurements.pop();
+  saveState();
+  renderMeasurements();
+  renderChart();
+}
+
 
 function renderSmartInsights() {
   const progTab = document.getElementById("tab-progress");

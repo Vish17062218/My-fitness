@@ -7,6 +7,28 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ViswaFit">
 <title>ViswaFit Tracker v6</title>
+/* Instant Action Toast Pill */
+  .toast-pill {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(16, 185, 129, 0.94);
+    color: #05070a;
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 9px 18px;
+    border-radius: 999px;
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .toast-pill.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 <style>
   :root {
     --bg: #05070a;
@@ -1079,6 +1101,21 @@ function saveState() {
   } catch (e) {}
 }
 
+let toastTimer = null;
+function showToast(msg) {
+  let el = document.getElementById("viswaToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "viswaToast";
+    el.className = "toast-pill";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+  
 function init() {
   document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
   renderDayTabs();
@@ -1329,6 +1366,7 @@ function logAllSets(exId, totalSets) {
     state.muscleTrainedAt[currentDayIdx] = Date.now();
     saveState();
     renderWorkoutDay(currentDayIdx);
+    showToast(`✓ Saved ${savedCount} set${savedCount > 1 ? "s" : ""}!`);
     if (navigator.vibrate) navigator.vibrate(25);
   }
 }
@@ -1500,6 +1538,7 @@ function saveMeasurement() {
   saveState();
   renderMeasurements();
   renderChart();
+  showToast("✓ Measurements Saved!");
 }
 
 function renderMeasurements() {
@@ -1715,6 +1754,7 @@ function saveYtLink() {
   else delete state.ytLinks[id];
   saveState();
   renderWorkoutDay(currentDayIdx);
+  showToast("✓ YouTube Link Saved!");
 }
 
 function exportData() {

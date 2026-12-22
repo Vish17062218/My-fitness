@@ -955,6 +955,139 @@ const PLAN = [
   }
 ];
 
+const GYM_WORKOUTS_DB = [
+  // CHEST (14 exercises)
+  { id: "gym_ch_1", name: "Barbell Flat Bench Press", muscle: "Chest", equip: "Barbell", sets: "4 x 6–10", note: "Arch upper back, touch lower chest, drive up" },
+  { id: "gym_ch_2", name: "Barbell Incline Bench Press (30°)", muscle: "Chest", equip: "Barbell", sets: "4 x 8–10", note: "Upper clavicular chest mass" },
+  { id: "gym_ch_3", name: "Barbell Decline Bench Press", muscle: "Chest", equip: "Barbell", sets: "3 x 8–10", note: "Lower pec emphasis, tucked elbows" },
+  { id: "gym_ch_4", name: "Flat Dumbbell Bench Press", muscle: "Chest", equip: "Dumbbell", sets: "3 x 8–12", note: "Full stretch at bottom, press strong" },
+  { id: "gym_ch_5", name: "Incline Dumbbell Bench Press (30°)", muscle: "Chest", equip: "Dumbbell", sets: "3 x 8–12", note: "Deep upper-pec stretch & control" },
+  { id: "gym_ch_6", name: "Decline Dumbbell Bench Press", muscle: "Chest", equip: "Dumbbell", sets: "3 x 10–12", note: "Lower chest thickness" },
+  { id: "gym_ch_7", name: "Incline Dumbbell Chest Fly", muscle: "Chest", equip: "Dumbbell", sets: "3 x 12–15", note: "Wide arc, soft elbow bend, squeeze top" },
+  { id: "gym_ch_8", name: "Smith Machine Incline Bench Press", muscle: "Chest", equip: "Smith", sets: "3 x 8–10", note: "Controlled upper chest press" },
+  { id: "gym_ch_9", name: "Smith Machine Flat Bench Press", muscle: "Chest", equip: "Smith", sets: "3 x 8–12", note: "Stable mid-chest pressing" },
+  { id: "gym_ch_10", name: "Plate-Loaded / MTS Incline Press", muscle: "Chest", equip: "Machine", sets: "3 x 10–12", note: "Converging upper chest tension" },
+  { id: "gym_ch_11", name: "Seated Machine Chest Press", muscle: "Chest", equip: "Machine", sets: "3 x 10–12", note: "Keep shoulder blades pinned back" },
+  { id: "gym_ch_12", name: "Pec Deck / Machine Chest Fly", muscle: "Chest", equip: "Machine", sets: "3 x 12–15", note: "Full stretch and 1s inner squeeze" },
+  { id: "gym_ch_13", name: "High-to-Low Cable Crossover", muscle: "Chest", equip: "Cable", sets: "3 x 12–15", note: "Lower & inner pec sweep" },
+  { id: "gym_ch_14", name: "Low-to-High Cable Chest Fly", muscle: "Chest", equip: "Cable", sets: "3 x 12–15", note: "Sweep up & together for upper chest" },
+  { id: "gym_ch_15", name: "Weighted Chest Dips", muscle: "Chest", equip: "Bodyweight", sets: "3 x 8–12", note: "Lean torso forward 20° for pec bias" },
+
+  // SHOULDERS & TRAPS (14 exercises)
+  { id: "gym_sh_1", name: "Standing Barbell Overhead Press", muscle: "Shoulders", equip: "Barbell", sets: "4 x 6–10", note: "Brace core & glutes, press vertical" },
+  { id: "gym_sh_2", name: "Seated Dumbbell Shoulder Press", muscle: "Shoulders", equip: "Dumbbell", sets: "4 x 8–10", note: "Progressive overload priority" },
+  { id: "gym_sh_3", name: "Dumbbell Arnold Press", muscle: "Shoulders", equip: "Dumbbell", sets: "3 x 10–12", note: "Smooth rotation, front & side delts" },
+  { id: "gym_sh_4", name: "Smith Machine Overhead Press", muscle: "Shoulders", equip: "Smith", sets: "3 x 8–10", note: "Strict vertical press" },
+  { id: "gym_sh_5", name: "Machine Shoulder Press", muscle: "Shoulders", equip: "Machine", sets: "3 x 10–12", note: "Controlled high-tension pressing" },
+  { id: "gym_sh_6", name: "Dumbbell Lateral Raises", muscle: "Shoulders", equip: "Dumbbell", sets: "4 x 12–15", note: "Lead with elbows, control descent" },
+  { id: "gym_sh_7", name: "Cable Lateral Raises (Single Arm)", muscle: "Shoulders", equip: "Cable", sets: "3 x 12–15", note: "Constant tension on side delts" },
+  { id: "gym_sh_8", name: "Behind-the-Back Cable Lateral Raise", muscle: "Shoulders", equip: "Cable", sets: "3 x 12–15", note: "Max side-delt stretch at bottom" },
+  { id: "gym_sh_9", name: "Machine Lateral Raise", muscle: "Shoulders", equip: "Machine", sets: "4 x 12–15", note: "Push close to failure" },
+  { id: "gym_sh_10", name: "Dumbbell or Cable Front Raises", muscle: "Shoulders", equip: "Dumbbell", sets: "3 x 12–15", note: "Raise to eye level, no swinging" },
+  { id: "gym_sh_11", name: "Reverse Pec Deck (Rear Delts)", muscle: "Shoulders", equip: "Machine", sets: "3 x 12–15", note: "3D shoulder cap balance" },
+  { id: "gym_sh_12", name: "Cable Face Pulls", muscle: "Shoulders", equip: "Cable", sets: "4 x 15", note: "Rear delts & rotator cuff health" },
+  { id: "gym_sh_13", name: "Dumbbell or Barbell Shrugs", muscle: "Shoulders", equip: "Dumbbell", sets: "3 x 12–15", note: "Elevate straight up, 2s pause at top" },
+  { id: "gym_sh_14", name: "Cable Upright Row (Wide Grip)", muscle: "Shoulders", equip: "Cable", sets: "3 x 10–12", note: "Side delts & upper traps" },
+
+  // BACK (13 exercises)
+  { id: "gym_bk_1", name: "Wide-Grip Lat Pulldown", muscle: "Back", equip: "Cable", sets: "4 x 8–12", note: "V-taper width, drive elbows down" },
+  { id: "gym_bk_2", name: "Close-Grip / V-Bar Lat Pulldown", muscle: "Back", equip: "Cable", sets: "3 x 10–12", note: "Lower lat stretch & thickness" },
+  { id: "gym_bk_3", name: "Pull-Ups (Bodyweight or Assisted)", muscle: "Back", equip: "Bodyweight", sets: "4 x 6–10", note: "Full hang at bottom, chest to bar" },
+  { id: "gym_bk_4", name: "Chin-Ups (Underhand Grip)", muscle: "Back", equip: "Bodyweight", sets: "3 x 6–10", note: "Lower lats + heavy bicep load" },
+  { id: "gym_bk_5", name: "Barbell Bent-Over Row", muscle: "Back", equip: "Barbell", sets: "4 x 8–10", note: "45° torso angle, pull to lower ribs" },
+  { id: "gym_bk_6", name: "Pendlay Row (Dead-Stop Barbell)", muscle: "Back", equip: "Barbell", sets: "3 x 6–8", note: "Explosive upper back power" },
+  { id: "gym_bk_7", name: "Chest-Supported Machine / T-Bar Row", muscle: "Back", equip: "Machine", sets: "4 x 8–10", note: "Upper back thickness, zero lower-back strain" },
+  { id: "gym_bk_8", name: "Single-Arm Dumbbell Row", muscle: "Back", equip: "Dumbbell", sets: "3 x 10–12", note: "Pull dumbbell toward hip pocket" },
+  { id: "gym_bk_9", name: "Seated Cable Row (Neutral Grip)", muscle: "Back", equip: "Cable", sets: "3 x 10–12", note: "Drive elbows to hips, squeeze mid-back" },
+  { id: "gym_bk_10", name: "Single-Arm Cable Row", muscle: "Back", equip: "Cable", sets: "3 x 10–12", note: "Deep lat stretch & rotation control" },
+  { id: "gym_bk_11", name: "Straight-Arm Cable Pulldown", muscle: "Back", equip: "Cable", sets: "3 x 12–15", note: "Isolate lats with slight elbow bend" },
+  { id: "gym_bk_12", name: "Conventional Barbell Deadlift", muscle: "Back", equip: "Barbell", sets: "3 x 5–8", note: "Full posterior chain & back thickness" },
+  { id: "gym_bk_13", name: "45° Back Hyperextensions", muscle: "Back", equip: "Bodyweight", sets: "3 x 12–15", note: "Erector spinae & glute-ham tie-in" },
+
+  // BICEPS (9 exercises)
+  { id: "gym_bi_1", name: "Standing Barbell / EZ-Bar Curl", muscle: "Biceps", equip: "Barbell", sets: "3 x 8–12", note: "Keep elbows pinned, strict control" },
+  { id: "gym_bi_2", name: "Incline Dumbbell Bicep Curl", muscle: "Biceps", equip: "Dumbbell", sets: "3 x 10–12", note: "Deep long-head bicep stretch" },
+  { id: "gym_bi_3", name: "Dumbbell Hammer Curls", muscle: "Biceps", equip: "Dumbbell", sets: "3 x 10–12", note: "Brachialis & upper forearm thickness" },
+  { id: "gym_bi_4", name: "Cable Rope Hammer Curls", muscle: "Biceps", equip: "Cable", sets: "3 x 12–15", note: "Constant tension on brachialis" },
+  { id: "gym_bi_5", name: "Standing Cable Bicep Curl", muscle: "Biceps", equip: "Cable", sets: "3 x 10–12", note: "Continuous peak contraction" },
+  { id: "gym_bi_6", name: "Bayesian Cable Curl (Behind Back)", muscle: "Biceps", equip: "Cable", sets: "3 x 10–12", note: "Max long-head stretch" },
+  { id: "gym_bi_7", name: "Preacher Curl (Machine or EZ-Bar)", muscle: "Biceps", equip: "Machine", sets: "3 x 10–12", note: "Zero momentum, short-head peak" },
+  { id: "gym_bi_8", name: "Spider Curl (Chest-Supported DB)", muscle: "Biceps", equip: "Dumbbell", sets: "3 x 12–15", note: "Strict peak isolation" },
+  { id: "gym_bi_9", name: "Dumbbell Concentration Curl", muscle: "Biceps", equip: "Dumbbell", sets: "3 x 12–15", note: "Hard squeeze at top" },
+
+  // TRICEPS (9 exercises)
+  { id: "gym_tr_1", name: "Cable Rope Tricep Pushdown", muscle: "Triceps", equip: "Cable", sets: "3 x 10–12", note: "Lock elbows at sides, flare rope" },
+  { id: "gym_tr_2", name: "Straight / V-Bar Tricep Pushdown", muscle: "Triceps", equip: "Cable", sets: "3 x 10–12", note: "Heavier lateral-head overload" },
+  { id: "gym_tr_3", name: "Overhead Cable Rope Extension", muscle: "Triceps", equip: "Cable", sets: "3 x 12–15", note: "Long-head tricep mass & stretch" },
+  { id: "gym_tr_4", name: "EZ-Bar or Dumbbell Skull Crushers", muscle: "Triceps", equip: "Barbell", sets: "3 x 8–12", note: "Lower behind forehead, smooth extend" },
+  { id: "gym_tr_5", name: "Close-Grip Bench Press", muscle: "Triceps", equip: "Barbell", sets: "3 x 8–10", note: "Hands shoulder-width, tuck elbows" },
+  { id: "gym_tr_6", name: "Seated Dip Machine", muscle: "Triceps", equip: "Machine", sets: "3 x 10–12", note: "Upright torso for tricep bias" },
+  { id: "gym_tr_7", name: "Overhead Dumbbell Extension", muscle: "Triceps", equip: "Dumbbell", sets: "3 x 10–12", note: "Two-handed or single-arm stretch" },
+  { id: "gym_tr_8", name: "Single-Arm Cable Tricep Kickback", muscle: "Triceps", equip: "Cable", sets: "3 x 12–15", note: "Peak tricep lockout" },
+  { id: "gym_tr_9", name: "JM Press (Smith or Barbell)", muscle: "Triceps", equip: "Smith", sets: "3 x 8–10", note: "Hybrid press/extension for mass" },
+
+  // FOREARMS (6 exercises)
+  { id: "gym_fa_1", name: "Cable or EZ-Bar Reverse Curls", muscle: "Forearms", equip: "Cable", sets: "3 x 12–15", note: "Brachioradialis & top forearm" },
+  { id: "gym_fa_2", name: "Seated Dumbbell Wrist Curls", muscle: "Forearms", equip: "Dumbbell", sets: "3 x 15–20", note: "Inner forearm flexor thickness" },
+  { id: "gym_fa_3", name: "Reverse Wrist Curls (DB or Bar)", muscle: "Forearms", equip: "Dumbbell", sets: "3 x 15–20", note: "Outer forearm extensors" },
+  { id: "gym_fa_4", name: "Behind-the-Back Barbell Wrist Curl", muscle: "Forearms", equip: "Barbell", sets: "3 x 15–20", note: "Heavy flexor overload" },
+  { id: "gym_fa_5", name: "Heavy Farmer's Carries", muscle: "Forearms", equip: "Dumbbell", sets: "3 x 40 sec", note: "Crush grip, traps & core" },
+  { id: "gym_fa_6", name: "Dead Hang (Pull-Up Bar)", muscle: "Forearms", equip: "Bodyweight", sets: "3 x 45–60s", note: "Isometric grip & decompression" },
+
+  // QUADS (11 exercises)
+  { id: "gym_qd_1", name: "Barbell Back Squat", muscle: "Quads", equip: "Barbell", sets: "4 x 6–10", note: "Brace core, break parallel, drive up" },
+  { id: "gym_qd_2", name: "Barbell Front Squat", muscle: "Quads", equip: "Barbell", sets: "3 x 6–10", note: "Upright torso for pure quad bias" },
+  { id: "gym_qd_3", name: "Hack Squat Machine", muscle: "Quads", equip: "Machine", sets: "4 x 8–10", note: "Feet low & shoulder-width for sweep" },
+  { id: "gym_qd_4", name: "Smith Machine Squat", muscle: "Quads", equip: "Smith", sets: "4 x 8–10", note: "Feet slightly forward for quads" },
+  { id: "gym_qd_5", name: "45° Leg Press", muscle: "Quads", equip: "Machine", sets: "4 x 10–12", note: "Mid-low foot placement, full depth" },
+  { id: "gym_qd_6", name: "Pendulum Squat Machine", muscle: "Quads", equip: "Machine", sets: "3 x 8–12", note: "Deep knee flexion, quad overload" },
+  { id: "gym_qd_7", name: "Bulgarian Split Squats (DB)", muscle: "Quads", equip: "Dumbbell", sets: "3 x 10/leg", note: "Unilateral quad & glute builder" },
+  { id: "gym_qd_8", name: "Seated Leg Extension", muscle: "Quads", equip: "Machine", sets: "3 x 12–15", note: "1s squeeze at top, slow negative" },
+  { id: "gym_qd_9", name: "Dumbbell Walking Lunges", muscle: "Quads", equip: "Dumbbell", sets: "3 x 12/leg", note: "Athletic leg conditioning" },
+  { id: "gym_qd_10", name: "Goblet Squat (Heels Elevated)", muscle: "Quads", equip: "Dumbbell", sets: "3 x 12–15", note: "Deep knee travel for teardrop quad" },
+  { id: "gym_qd_11", name: "Sissy Squat (Bodyweight or Weighted)", muscle: "Quads", equip: "Bodyweight", sets: "3 x 12–15", note: "Extreme rectus femoris stretch" },
+
+  // GLUTES & HIPS (8 exercises)
+  { id: "gym_gl_1", name: "Barbell Hip Thrust", muscle: "Glutes", equip: "Barbell", sets: "4 x 8–12", note: "Tuck chin, drive through heels, 1s lockout" },
+  { id: "gym_gl_2", name: "Smith Machine Hip Thrust", muscle: "Glutes", equip: "Smith", sets: "4 x 8–12", note: "Stable pad lockout for max glutes" },
+  { id: "gym_gl_3", name: "Kas Glute Bridge (Barbell/Smith)", muscle: "Glutes", equip: "Smith", sets: "3 x 12–15", note: "Short ROM, pure upper glute tension" },
+  { id: "gym_gl_4", name: "Seated Hip Abduction Machine", muscle: "Glutes", equip: "Machine", sets: "3 x 12–15", note: "Upper/outer glute shelf" },
+  { id: "gym_gl_5", name: "Seated Hip Adduction Machine", muscle: "Glutes", equip: "Machine", sets: "3 x 12–15", note: "Inner thigh sweep & hip stability" },
+  { id: "gym_gl_6", name: "Cable Glute Kickbacks", muscle: "Glutes", equip: "Cable", sets: "3 x 12–15", note: "Controlled extension, neutral spine" },
+  { id: "gym_gl_7", name: "Cable Pull-Through", muscle: "Glutes", equip: "Cable", sets: "3 x 12–15", note: "Hip hinge squeeze without lower-back load" },
+  { id: "gym_gl_8", name: "Step-Ups (Weighted DB)", muscle: "Glutes", equip: "Dumbbell", sets: "3 x 10/leg", note: "Lean forward slightly to bias glutes" },
+
+  // HAMSTRINGS (8 exercises)
+  { id: "gym_hm_1", name: "Barbell Romanian Deadlift (RDL)", muscle: "Hamstrings", equip: "Barbell", sets: "4 x 8–10", note: "Hinge hips back, deep stretch" },
+  { id: "gym_hm_2", name: "Smith Machine RDL", muscle: "Hamstrings", equip: "Smith", sets: "4 x 8–10", note: "Locked bar path, pure hamstring tension" },
+  { id: "gym_hm_3", name: "Dumbbell Romanian Deadlift", muscle: "Hamstrings", equip: "Dumbbell", sets: "3 x 10–12", note: "Keep DBs tight against thighs" },
+  { id: "gym_hm_4", name: "Stiff-Legged Deadlift (Barbell)", muscle: "Hamstrings", equip: "Barbell", sets: "3 x 8–10", note: "Minimal knee bend for hamstring stretch" },
+  { id: "gym_hm_5", name: "Lying Leg Curl Machine", muscle: "Hamstrings", equip: "Machine", sets: "3 x 10–12", note: "Keep hips pressed into pad" },
+  { id: "gym_hm_6", name: "Seated Leg Curl Machine", muscle: "Hamstrings", equip: "Machine", sets: "3 x 10–12", note: "Superior stretch at knee/hip" },
+  { id: "gym_hm_7", name: "Good Mornings (Barbell or Smith)", muscle: "Hamstrings", equip: "Barbell", sets: "3 x 8–10", note: "Controlled hip hinge strength" },
+  { id: "gym_hm_8", name: "Glute-Ham Raise / Nordic Curl", muscle: "Hamstrings", equip: "Bodyweight", sets: "3 x 6–10", note: "Slow eccentric hamstring power" },
+
+  // CALVES (5 exercises)
+  { id: "gym_ca_1", name: "Standing Calf Raises (Machine/Smith)", muscle: "Calves", equip: "Machine", sets: "4 x 12–15", note: "2s pause at bottom stretch, full squeeze" },
+  { id: "gym_ca_2", name: "Seated Calf Raises", muscle: "Calves", equip: "Machine", sets: "3 x 15–20", note: "Targets soleus for lower-leg width" },
+  { id: "gym_ca_3", name: "45° Leg Press Calf Raises", muscle: "Calves", equip: "Machine", sets: "4 x 12–15", note: "Balls of feet on bottom edge" },
+  { id: "gym_ca_4", name: "Single-Leg Dumbbell Calf Raise", muscle: "Calves", equip: "Dumbbell", sets: "3 x 12–15/leg", note: "Fixes left-right calf imbalances" },
+  { id: "gym_ca_5", name: "Donkey Calf Raise Machine", muscle: "Calves", equip: "Machine", sets: "3 x 12–15", note: "Deep gastrocnemius stretch" },
+
+  // ABS / CORE (11 exercises)
+  { id: "gym_ab_1", name: "Weighted Cable Crunch", muscle: "Abs", equip: "Cable", sets: "3 x 12–15", note: "Curl ribs toward pelvis, hold squeeze" },
+  { id: "gym_ab_2", name: "Hanging Leg Raises", muscle: "Abs", equip: "Bodyweight", sets: "3 x 10–15", note: "Tilt pelvis up for lower six-pack" },
+  { id: "gym_ab_3", name: "Hanging Knee Raises (Twisting)", muscle: "Abs", equip: "Bodyweight", sets: "3 x 12–15", note: "Lower abs + obliques" },
+  { id: "gym_ab_4", name: "Captain's Chair Knee/Leg Raise", muscle: "Abs", equip: "Bodyweight", sets: "3 x 12–15", note: "No arm swing, pure lower core" },
+  { id: "gym_ab_5", name: "Ab Crunch Machine", muscle: "Abs", equip: "Machine", sets: "3 x 15", note: "Controlled tempo, progressive weight" },
+  { id: "gym_ab_6", name: "Decline Bench Weighted Crunch", muscle: "Abs", equip: "Bodyweight", sets: "3 x 12–15", note: "Hold plate on chest, slow lower" },
+  { id: "gym_ab_7", name: "Cable Woodchoppers (High-to-Low)", muscle: "Abs", equip: "Cable", sets: "3 x 12/side", note: "Rotational oblique power" },
+  { id: "gym_ab_8", name: "Cable Pallof Press", muscle: "Abs", equip: "Cable", sets: "3 x 12/side", note: "Anti-rotation core stability" },
+  { id: "gym_ab_9", name: "Ab Wheel Rollout", muscle: "Abs", equip: "Bodyweight", sets: "3 x 10–12", note: "Tuck pelvis, avoid lower-back sag" },
+  { id: "gym_ab_10", name: "Weighted Plank", muscle: "Abs", equip: "Bodyweight", sets: "3 x 45–60s", note: "Deep transverse core tightness" },
+  { id: "gym_ab_11", name: "Russian Twists (Medicine Ball/Plate)", muscle: "Abs", equip: "Bodyweight", sets: "3 x 20 total", note: "Rotate ribcage, controlled pace" }
+];
+
 const MEAL_DATA = {
   bf_1: {
     slot: "breakfast", kcal: 560, protein: 32, whey: 0,
@@ -1104,7 +1237,11 @@ if (!state.measurements) state.measurements = [];
 if (!state.ytLinks) state.ytLinks = {};
 if (!state.mealsDone) state.mealsDone = {};
 if (!state.selectedMeals) state.selectedMeals = { breakfast: "bf_1", snack: "sn_1", lunch: "lu_1", dinner: "dn_1" };
-
+if (!state.userPlan) {
+  state.userPlan = JSON.parse(JSON.stringify(PLAN));
+  saveState();
+}
+let editPlanMode = false;
 let currentDayIdx = 0;
 let timerInterval = null;
 
@@ -1128,8 +1265,121 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
 }
-  
-function init() {
+
+  function toggleEditPlan() {
+  editPlanMode = !editPlanMode;
+  renderWorkoutDay(currentDayIdx);
+}
+
+function removeExerciseFromDay(dayIdx, exIdx) {
+  const dayObj = state.userPlan[dayIdx];
+  if (!dayObj || dayObj.exercises.length <= 1) {
+    showToast("⚠️ Keep at least 1 exercise");
+    return;
+  }
+  const removed = dayObj.exercises.splice(exIdx, 1)[0];
+  saveState();
+  renderWorkoutDay(dayIdx);
+  showToast(`Removed ${removed.name}`);
+}
+
+function openExercisePicker(dayIdx) {
+  let modal = document.getElementById("exPickerModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "exPickerModal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(5,7,10,0.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:60;padding:16px;overflow-y:auto;";
+    document.body.appendChild(modal);
+  }
+  modal.dataset.dayIdx = dayIdx;
+  modal.style.display = "block";
+  modal.innerHTML = `
+    <div style="max-width:560px;margin:10px auto 90px;background:var(--card);border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:16px;">
+      <div class="card-title">
+        <span>Gym Workouts — Add to ${state.userPlan[dayIdx].day}</span>
+        <button class="btn btn-sm btn-outline" onclick="closeExercisePicker()">✕ Close</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <select id="pickMuscleFilter" onchange="filterExercisePicker()">
+          <option value="ALL">All Muscles</option>
+          <option value="Chest">Chest</option>
+          <option value="Shoulders">Shoulders &amp; Traps</option>
+          <option value="Back">Back</option>
+          <option value="Biceps">Biceps</option>
+          <option value="Triceps">Triceps</option>
+          <option value="Forearms">Forearms</option>
+          <option value="Quads">Quads</option>
+          <option value="Glutes">Glutes &amp; Hips</option>
+          <option value="Hamstrings">Hamstrings</option>
+          <option value="Calves">Calves</option>
+          <option value="Abs">Abs / Core</option>
+        </select>
+        <select id="pickEquipFilter" onchange="filterExercisePicker()">
+          <option value="ALL">All Equipment</option>
+          <option value="Barbell">Barbell</option>
+          <option value="Dumbbell">Dumbbell</option>
+          <option value="Cable">Cable</option>
+          <option value="Machine">Machine</option>
+          <option value="Smith">Smith Machine</option>
+          <option value="Bodyweight">Bodyweight</option>
+        </select>
+      </div>
+      <div id="pickerListContainer"></div>
+    </div>
+  `;
+  filterExercisePicker();
+}
+
+function closeExercisePicker() {
+  const modal = document.getElementById("exPickerModal");
+  if (modal) modal.style.display = "none";
+}
+
+function filterExercisePicker() {
+  const modal = document.getElementById("exPickerModal");
+  const dayIdx = parseInt(modal.dataset.dayIdx, 10);
+  const mVal = document.getElementById("pickMuscleFilter").value;
+  const eVal = document.getElementById("pickEquipFilter").value;
+  const existingNames = new Set(state.userPlan[dayIdx].exercises.map(e => e.name.toLowerCase()));
+
+  const filtered = GYM_WORKOUTS_DB.filter(item =>
+    (mVal === "ALL" || item.muscle === mVal) &&
+    (eVal === "ALL" || item.equip === eVal)
+  );
+
+  document.getElementById("pickerListContainer").innerHTML = filtered.map(item => {
+    const alreadyAdded = existingNames.has(item.name.toLowerCase());
+    return `
+      <div class="ex-row" style="padding:11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div class="ex-name" style="font-size:0.9rem;">${item.name}</div>
+          <div class="ex-target">${item.muscle} • ${item.equip} • ${item.sets}</div>
+        </div>
+        <button class="btn btn-sm ${alreadyAdded ? 'btn-outline' : ''}" onclick="addExerciseToDay(${dayIdx}, '${item.id}')">
+          ${alreadyAdded ? 'Added' : '+ Add'}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function addExerciseToDay(dayIdx, libId) {
+  const libItem = GYM_WORKOUTS_DB.find(x => x.id === libId);
+  if (!libItem) return;
+  const uniqueId = `${libItem.id}_${Date.now().toString(36)}`;
+  state.userPlan[dayIdx].exercises.push({
+    id: uniqueId,
+    name: libItem.name,
+    sets: libItem.sets,
+    note: `${libItem.equip} • ${libItem.note}`
+  });
+  saveState();
+  filterExercisePicker();
+  renderWorkoutDay(dayIdx);
+  showToast(`✓ Added ${libItem.name}`);
+}
+
+  function init() {
   document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
   renderDayTabs();
   renderWorkoutDay(0);
@@ -1154,7 +1404,7 @@ function switchTab(tab, btn) {
 
 function renderDayTabs() {
   const container = document.getElementById("dayTabs");
-  container.innerHTML = PLAN.map((d, i) => `
+  container.innerHTML = state.userPlan.map((d, i) => `
     <div class="day-tab ${i === currentDayIdx ? 'active' : ''}" onclick="renderWorkoutDay(${i})">
       ${d.day}
     </div>
@@ -1276,7 +1526,7 @@ function renderWorkoutDay(idx) {
   currentDayIdx = idx;
   renderDayTabs();
   renderRecoveryPanel();
-  const dayObj = PLAN[idx];
+  const dayObj = state.userPlan[idx]
   document.getElementById("warmupList").textContent = dayObj.warmup;
   document.getElementById("stretchList").textContent = dayObj.stretch;
   const wKey = "warmup_" + idx;
@@ -1288,7 +1538,7 @@ function renderWorkoutDay(idx) {
   let totalDaySets = 0;
   let completedDaySets = 0;
 
-  const cardsHtml = dayObj.exercises.map(ex => {
+  const cardsHtml = dayObj.exercises.map((ex, exIdx) => {
     const history = state.logs[ex.id] || [];
     const setCount = parseInt((ex.sets.match(/^(\d+)/) || [0, 3])[1], 10) || 3;
     const ytUrl = state.ytLinks[ex.id] || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(ex.name + " proper form"));
@@ -1329,7 +1579,10 @@ function renderWorkoutDay(idx) {
             <div class="ex-target">${ex.sets} • ${ex.note}</div>
             ${coach.pill}
           </div>
-          <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ Form</a>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ Form</a>
+            ${editPlanMode ? `<button class="btn btn-sm btn-outline" aria-label="Remove exercise" style="color:var(--accent-red);border-color:rgba(244,63,94,0.3);background:rgba(244,63,94,0.08);padding:6px 8px;display:inline-flex;align-items:center;justify-content:center;" onclick="removeExerciseFromDay(${idx}, ${exIdx})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>` : ``}
+          </div>
         </div>
         ${rowsHtml}
         <button class="btn btn-sm ${savedInCard > 0 ? 'btn-green' : ''}" style="width:100%;margin-top:10px;padding:9px;" onclick="logAllSets('${ex.id}', ${setCount})">
@@ -1340,17 +1593,22 @@ function renderWorkoutDay(idx) {
   }).join("");
 
   const pct = totalDaySets > 0 ? Math.round((completedDaySets / totalDaySets) * 100) : 0;
+
   const progressBarHtml = `
     <div class="prog-wrap">
       <div class="prog-head">
         <span style="color:var(--accent);">${dayObj.day}: ${dayObj.focus}</span>
-        <span style="color:${pct === 100 ? 'var(--accent-green)' : 'var(--muted)'};">${completedDaySets} / ${totalDaySets} Sets (${pct}%)</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:${pct === 100 ? 'var(--accent-green)' : 'var(--muted)'};">${completedDaySets} / ${totalDaySets} Sets (${pct}%)</span>
+          <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleEditPlan()">${editPlanMode ? 'Done' : 'Edit'}</button>
+        </div>
       </div>
       <div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>
     </div>
   `;
 
-  document.getElementById("exerciseList").innerHTML = progressBarHtml + cardsHtml;
+  const addBtnHtml = `<button class="btn btn-outline" style="width:100%;margin-bottom:14px;border-style:dashed;border-color:rgba(56,189,248,0.45);color:var(--accent);" onclick="openExercisePicker(${idx})">+ Add Exercise from Gym Workouts</button>`;
+  document.getElementById("exerciseList").innerHTML = progressBarHtml + cardsHtml + addBtnHtml;
 }
 
 
@@ -1738,7 +1996,7 @@ function renderChart() {
 
 function populateYtSelect() {
   const sel = document.getElementById("ytExerciseSelect");
-  PLAN.forEach((d, idx) => {
+  state.userPlan.forEach((d, idx) => {
     const wOpt = document.createElement("option");
     wOpt.value = "warmup_" + idx;
     wOpt.textContent = `${d.day}: Pre-Workout Warmup`;

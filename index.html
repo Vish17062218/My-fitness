@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ViswaFit">
-<title>ViswaFit • Solar Clay v10</title>
+<title>ViswaFit • Solar Clay v11</title>
 <style>
   :root {
     --bg: #F6F5F2;
@@ -742,6 +742,84 @@
   .pw-rule { display: flex; align-items: center; gap: 5px; font-weight: 600; }
   .pw-rule.ok { color: var(--green); }
   .auth-err { background: var(--red-soft); color: var(--red); font-size: 0.78rem; font-weight: 600; padding: 9px 12px; border-radius: 10px; margin-bottom: 10px; display: none; }
+
+  /* v11: Profile Hub, Top-Right Menu & Detail Sub-Pages */
+  .prof-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .prof-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(224, 90, 43, 0.25);
+  }
+  .prof-menu-wrap {
+    position: relative;
+  }
+  .prof-dropdown {
+    position: fixed;
+    top: 66px;
+    right: 16px;
+    width: 230px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 6px;
+    box-shadow: var(--shadow-lg);
+    z-index: 90;
+    display: none;
+    animation: fadeSlide 0.16s ease;
+  }
+  .prof-dropdown.open { display: block; }
+  .prof-drop-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 11px 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease;
+  }
+  .prof-drop-item:hover, .prof-drop-item:active { background: var(--surface-alt); }
+  .prof-drop-item.danger { color: var(--red); }
+  .prof-drop-div { height: 1px; background: var(--border); margin: 4px 6px; }
+  .menu-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 4px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .menu-list-row:last-child { border-bottom: none; }
+  .subpage-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .subpage-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
 </style>
 </head>
 <body>
@@ -798,7 +876,7 @@
     <div class="brand-mark">VF</div>
     <div>
       <h1>ViswaFit</h1>
-      <span class="sub">73–74 kg Recomp • v10 Solar Clay</span>
+      <span class="sub">73–74 kg Recomp • v11 Solar Clay</span>
     </div>
   </div>
   <div class="header-actions">
@@ -806,8 +884,23 @@
     <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" onclick="toggleTheme()">
       <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
     </button>
+    <button class="icon-btn" id="topMenuBtn" aria-label="Account and Settings menu" onclick="toggleTopMenu(event)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+    </button>
   </div>
 </header>
+
+<!-- TOP-RIGHT ACCOUNT & DETAILS MENU (v11) -->
+<div id="profDropdown" class="prof-dropdown">
+  <button class="prof-drop-item" onclick="openProfileSubpage('account')"><span>Account Details</span><span>›</span></button>
+  <button class="prof-drop-item" onclick="openProfileSubpage('goal')"><span>Goal &amp; Targets</span><span>›</span></button>
+  <button class="prof-drop-item" onclick="openProfileSubpage('prefs')"><span>Training Preferences</span><span>›</span></button>
+  <button class="prof-drop-item" onclick="openProfileSubpage('links')"><span>YouTube Form Links</span><span>›</span></button>
+  <button class="prof-drop-item" onclick="openProfileSubpage('backup')"><span>Backup &amp; Restore</span><span>›</span></button>
+  <div class="prof-drop-div"></div>
+  <button class="prof-drop-item danger" onclick="closeTopMenu(); signOutUser();"><span>Sign Out</span><span>↪</span></button>
+</div>
+
 
 <div class="container">
 
@@ -1166,61 +1259,156 @@
     </div>
   </div>
 
-  <!-- PROFILE & SETTINGS TAB -->
+  <!-- PROFILE & SETTINGS TAB (v11: Basic Overview + Sub-Pages) -->
   <div id="tab-settings" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>Account, Goals &amp; Preferences</span>
-        <span class="badge green">Active</span>
+    <!-- Main Profile Overview (Basic Details Only) -->
+    <div id="profMainView">
+      <div class="card">
+        <div class="prof-hero">
+          <div class="prof-avatar" id="profAvatar">V</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:1.18rem;font-weight:800;letter-spacing:-0.02em;" id="profDispName">Viswanath</div>
+            <div class="small-note" id="profDispEmail">vvissu55@gmail.com</div>
+            <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="badge" id="profBadgeGoal">73.5 kg Goal</span>
+              <span class="badge green" id="profBadgeLevel">Intermediate</span>
+            </div>
+          </div>
+        </div>
+        <div class="macro-bar" style="margin-top:14px;">
+          <div class="macro-box"><div class="macro-val" id="profStatKcal">2,350</div><div class="macro-lbl">Daily kcal</div></div>
+          <div class="macro-box"><div class="macro-val" id="profStatProt">160g</div><div class="macro-lbl">Protein</div></div>
+          <div class="macro-box"><div class="macro-val" id="profStatEquip">All</div><div class="macro-lbl">Equipment</div></div>
+        </div>
       </div>
-      <div class="meas-grid" style="margin-bottom:10px;">
-        <div><label>Age</label><input type="number" id="profAge" placeholder="28" onchange="saveProfile()"></div>
-        <div><label>Gender</label>
-          <select id="profGender" onchange="saveProfile()">
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-          </select>
+
+      <div class="card">
+        <div class="card-title"><span>Quick Settings</span><span class="badge muted">Details</span></div>
+        <div class="menu-list-row" onclick="openProfileSubpage('account')">
+          <div><div style="font-weight:700;font-size:0.9rem;">Account</div><div class="small-note">Name, email &amp; phone</div></div>
+          <span style="color:var(--ink-muted);font-size:1.2rem;">›</span>
         </div>
-        <div><label>Experience Level</label>
-          <select id="profLevel" onchange="saveProfile()">
-            <option value="beginner">Beginner (&lt;6 mo)</option>
-            <option value="intermediate" selected>Intermediate (6m–2y)</option>
-            <option value="advanced">Advanced (2+ yrs)</option>
-          </select>
+        <div class="menu-list-row" onclick="openProfileSubpage('goal')">
+          <div><div style="font-weight:700;font-size:0.9rem;">Goal &amp; Daily Targets</div><div class="small-note">Weight, calories &amp; protein</div></div>
+          <span style="color:var(--ink-muted);font-size:1.2rem;">›</span>
         </div>
-        <div><label>Equipment Filter</label>
-          <select id="profEquip" onchange="saveProfile()">
-            <option value="ALL">Full Gym (All)</option>
-            <option value="PLANET">Planet Fitness (No BB)</option>
-            <option value="DUMBBELL">Dumbbells Only</option>
-          </select>
+        <div class="menu-list-row" onclick="openProfileSubpage('prefs')">
+          <div><div style="font-weight:700;font-size:0.9rem;">Training Preferences</div><div class="small-note">Age, level, equipment &amp; priorities</div></div>
+          <span style="color:var(--ink-muted);font-size:1.2rem;">›</span>
         </div>
-        <div><label>Target Weight (kg)</label><input type="number" step="0.5" id="profTargetW" placeholder="73.5" onchange="saveProfile()"></div>
-        <div><label>Daily Calories</label><input type="number" step="50" id="profTargetKcal" placeholder="2350" onchange="saveProfile()"></div>
-        <div><label>Daily Protein (g)</label><input type="number" step="5" id="profTargetProt" placeholder="160" onchange="saveProfile()"></div>
-        <div><label>Account</label><button class="btn btn-sm btn-soft" style="width:100%;height:42px;color:var(--red);">Sign Out</button></div>
+        <div class="menu-list-row" onclick="openProfileSubpage('links')">
+          <div><div style="font-weight:700;font-size:0.9rem;">YouTube Form Links</div><div class="small-note">Customize exercise &amp; warmup videos</div></div>
+          <span style="color:var(--ink-muted);font-size:1.2rem;">›</span>
+        </div>
+        <div class="menu-list-row" onclick="openProfileSubpage('backup')">
+          <div><div style="font-weight:700;font-size:0.9rem;">Backup &amp; Restore</div><div class="small-note">Export or import JSON data</div></div>
+          <span style="color:var(--ink-muted);font-size:1.2rem;">›</span>
+        </div>
       </div>
-      <label style="font-size:0.75rem;color:var(--ink-muted);font-weight:700;">Priority Muscles (Pick up to 2):</label>
-      <div class="pill-group" id="priorityChips"></div>
-      <div class="small-note" id="profileCoachNote" style="margin-top:8px;"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span>Customize YouTube Form Links</span></div>
-      <div class="small-note" style="margin-bottom:8px;">Select any exercise, warmup, or stretch to save a custom link.</div>
-      <select id="ytExerciseSelect" onchange="loadYtInput()"></select>
-      <div class="yt-edit-row">
-        <input type="url" id="ytUrlInput" placeholder="https://youtube.com/...">
-        <button class="btn" onclick="saveYtLink()">Save</button>
+    <!-- SUB-PAGE: ACCOUNT -->
+    <div id="profSub_account" style="display:none;">
+      <div class="subpage-head">
+        <button class="icon-btn" onclick="backToProfileMain()" aria-label="Back">‹</button>
+        <div class="subpage-title">Account Details</div>
+      </div>
+      <div class="card">
+        <div class="auth-field"><label for="acctName">Full Name</label><input type="text" id="acctName" placeholder="Your name"></div>
+        <div class="auth-field"><label for="acctEmail">Email</label><input type="email" id="acctEmail" disabled style="opacity:0.7;"></div>
+        <div class="auth-field"><label for="acctPhone">Phone (Optional)</label><input type="tel" id="acctPhone" placeholder="+1 (555) 000-0000"></div>
+        <button class="btn" style="width:100%;margin-top:4px;" onclick="saveAccountDetails()">Save Account</button>
+        <button class="btn btn-outline" style="width:100%;margin-top:10px;color:var(--red);" onclick="signOutUser()">Sign Out</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span>Backup &amp; Restore Data</span></div>
-      <div class="small-note" style="margin-bottom:10px;">Export your logs and measurements so nothing is lost between updates.</div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-outline" style="flex:1;" onclick="exportData()">Copy JSON</button>
-        <button class="btn btn-outline" style="flex:1;" onclick="importData()">Restore JSON</button>
+    <!-- SUB-PAGE: GOAL & TARGETS -->
+    <div id="profSub_goal" style="display:none;">
+      <div class="subpage-head">
+        <button class="icon-btn" onclick="backToProfileMain()" aria-label="Back">‹</button>
+        <div class="subpage-title">Goal &amp; Daily Targets</div>
+      </div>
+      <div class="card">
+        <div class="meas-grid" style="margin-bottom:10px;">
+          <div><label>Target Weight (kg)</label><input type="number" step="0.5" id="profTargetW" placeholder="73.5" onchange="saveProfile()"></div>
+          <div><label>Daily Calories</label><input type="number" step="50" id="profTargetKcal" placeholder="2350" onchange="saveProfile()"></div>
+          <div><label>Daily Protein (g)</label><input type="number" step="5" id="profTargetProt" placeholder="160" onchange="saveProfile()"></div>
+          <div><label>Primary Goal</label>
+            <select id="profGoalType" onchange="saveProfile()">
+              <option value="recomp">Recomp / Lean Athletic</option>
+              <option value="bulk">Build Muscle &amp; Gain Weight</option>
+              <option value="cut">Get Lean &amp; Weight Loss</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" style="width:100%;margin-top:6px;" onclick="saveProfile(); showToast('Goal & targets saved');">Save Goal &amp; Targets</button>
+      </div>
+    </div>
+
+    <!-- SUB-PAGE: TRAINING PREFERENCES -->
+    <div id="profSub_prefs" style="display:none;">
+      <div class="subpage-head">
+        <button class="icon-btn" onclick="backToProfileMain()" aria-label="Back">‹</button>
+        <div class="subpage-title">Training Preferences</div>
+      </div>
+      <div class="card">
+        <div class="meas-grid" style="margin-bottom:10px;">
+          <div><label>Age</label><input type="number" id="profAge" placeholder="28" onchange="saveProfile()"></div>
+          <div><label>Gender</label>
+            <select id="profGender" onchange="saveProfile()">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div><label>Experience Level</label>
+            <select id="profLevel" onchange="saveProfile()">
+              <option value="beginner">Beginner (&lt;6 mo)</option>
+              <option value="intermediate" selected>Intermediate (6m–2y)</option>
+              <option value="advanced">Advanced (2+ yrs)</option>
+            </select>
+          </div>
+          <div><label>Equipment Filter</label>
+            <select id="profEquip" onchange="saveProfile()">
+              <option value="ALL">Full Gym (All)</option>
+              <option value="PLANET">Planet Fitness (No BB)</option>
+              <option value="DUMBBELL">Dumbbells Only</option>
+            </select>
+          </div>
+        </div>
+        <label style="font-size:0.75rem;color:var(--ink-muted);font-weight:700;">Priority Muscles (Pick up to 2):</label>
+        <div class="pill-group" id="priorityChips"></div>
+        <div class="small-note" id="profileCoachNote" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- SUB-PAGE: YOUTUBE FORM LINKS -->
+    <div id="profSub_links" style="display:none;">
+      <div class="subpage-head">
+        <button class="icon-btn" onclick="backToProfileMain()" aria-label="Back">‹</button>
+        <div class="subpage-title">YouTube Form Links</div>
+      </div>
+      <div class="card">
+        <div class="small-note" style="margin-bottom:8px;">Select any exercise, warmup, or stretch to save a custom link.</div>
+        <select id="ytExerciseSelect" onchange="loadYtInput()"></select>
+        <div class="yt-edit-row">
+          <input type="url" id="ytUrlInput" placeholder="https://youtube.com/...">
+          <button class="btn" onclick="saveYtLink()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-PAGE: BACKUP & RESTORE -->
+    <div id="profSub_backup" style="display:none;">
+      <div class="subpage-head">
+        <button class="icon-btn" onclick="backToProfileMain()" aria-label="Back">‹</button>
+        <div class="subpage-title">Backup &amp; Restore</div>
+      </div>
+      <div class="card">
+        <div class="small-note" style="margin-bottom:10px;">Export your logs and measurements so nothing is lost between updates.</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" style="flex:1;" onclick="exportData()">Copy JSON</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="importData()">Restore JSON</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1872,7 +2060,7 @@ function switchTab(tab, btn) {
   if (tab === "body") { renderMuscleMap(); renderBenchmarks(); }
   if (tab === "fuel") { renderFoodPrefs(); syncDietUI(); }
   if (tab === "progress") { renderMeasurements(); renderChart(); }
-  if (tab === "settings") { renderProfileUI(); }
+  if (tab === "settings") { backToProfileMain(); }
 }
 
 function switchBodySub(sub) {
@@ -2515,6 +2703,22 @@ function renderProfileUI() {
   document.getElementById("priorityChips").innerHTML = PRIORITY_LIST.map(m => `<button class="chip-btn ${(state.profile.priorities||[]).includes(m)?'active':''}" onclick="togglePriority('${m}')">${m}</button>`).join("");
   const txt = state.profile.level === "beginner" ? "Beginner: 10–15 reps, 3 controlled sets." : state.profile.level === "advanced" ? "Advanced: Heavy 6–10 compounds + higher intensity." : "Intermediate: Balanced 8–12 / 12–15 hypertrophy.";
   document.getElementById("profileCoachNote").textContent = txt + (state.profile.age >= 40 ? " • Recovery extended +14h (40+)." : "");
+  const email = getActiveEmail();
+  const reg = getUsersRegistry();
+  const u = (email && reg[email]) ? reg[email] : { name: "Viswanath", email: DEFAULT_EMAIL, phone: "" };
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt("profAvatar", (u.name || "V").charAt(0).toUpperCase());
+  setTxt("profDispName", u.name || "Viswanath");
+  setTxt("profDispEmail", u.email || DEFAULT_EMAIL);
+  setTxt("profBadgeGoal", `${state.profile.targetWeight || 73.5} kg Goal`);
+  setTxt("profBadgeLevel", (state.profile.level || "intermediate").charAt(0).toUpperCase() + (state.profile.level || "intermediate").slice(1));
+  setTxt("profStatKcal", (state.profile.targetKcal || 2350).toLocaleString());
+  setTxt("profStatProt", `${state.profile.targetProt || 160}g`);
+  setTxt("profStatEquip", state.profile.equip === "PLANET" ? "PF" : (state.profile.equip === "DUMBBELL" ? "DB" : "All"));
+  if (document.getElementById("acctName")) document.getElementById("acctName").value = u.name || "";
+  if (document.getElementById("acctEmail")) document.getElementById("acctEmail").value = u.email || "";
+  if (document.getElementById("acctPhone")) document.getElementById("acctPhone").value = u.phone || "";
+  if (document.getElementById("profGoalType")) document.getElementById("profGoalType").value = state.profile.goalType || "recomp";
 }
 function saveProfile() {
   state.profile.age = parseInt(document.getElementById("profAge").value, 10) || 28;
@@ -2524,6 +2728,7 @@ function saveProfile() {
   if (document.getElementById("profTargetW")) state.profile.targetWeight = parseFloat(document.getElementById("profTargetW").value) || 73.5;
   if (document.getElementById("profTargetKcal")) state.profile.targetKcal = parseInt(document.getElementById("profTargetKcal").value, 10) || 2350;
   if (document.getElementById("profTargetProt")) state.profile.targetProt = parseInt(document.getElementById("profTargetProt").value, 10) || 160;
+  if (document.getElementById("profGoalType")) state.profile.goalType = document.getElementById("profGoalType").value;
   saveState(); renderProfileUI(); showToast("Profile saved");
 }
 function togglePriority(m) {
@@ -2760,6 +2965,63 @@ function renderAllViews() {
   renderMeasurements();
   renderProfileUI();
   populateYtSelect();
+}
+
+
+// ===== v11: TOP-RIGHT MENU & PROFILE SUB-PAGES =====
+function toggleTopMenu(e) {
+  if (e) e.stopPropagation();
+  const dd = document.getElementById("profDropdown");
+  if (dd) dd.classList.toggle("open");
+}
+function closeTopMenu() {
+  const dd = document.getElementById("profDropdown");
+  if (dd) dd.classList.remove("open");
+}
+document.addEventListener("click", (e) => {
+  const dd = document.getElementById("profDropdown");
+  const btn = document.getElementById("topMenuBtn");
+  if (dd && dd.classList.contains("open") && !dd.contains(e.target) && (!btn || !btn.contains(e.target))) {
+    dd.classList.remove("open");
+  }
+});
+
+function hideAllProfileViews() {
+  const ids = ["profMainView", "profSub_account", "profSub_goal", "profSub_prefs", "profSub_links", "profSub_backup"];
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+}
+function backToProfileMain() {
+  hideAllProfileViews();
+  const el = document.getElementById("profMainView");
+  if (el) el.style.display = "block";
+  renderProfileUI();
+}
+function openProfileSubpage(page) {
+  closeTopMenu();
+  // Ensure Profile tab is active
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("tab-settings").classList.add("active");
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  const navBtns = document.querySelectorAll("nav button");
+  if (navBtns[4]) navBtns[4].classList.add("active");
+
+  hideAllProfileViews();
+  const target = document.getElementById("profSub_" + page);
+  if (target) target.style.display = "block";
+  renderProfileUI();
+}
+function saveAccountDetails() {
+  const email = getActiveEmail();
+  const reg = getUsersRegistry();
+  if (!email || !reg[email]) return;
+  const name = (document.getElementById("acctName").value || "").trim() || reg[email].name;
+  const phone = (document.getElementById("acctPhone").value || "").trim();
+  reg[email].name = name;
+  reg[email].phone = phone;
+  saveUsersRegistry(reg);
+  renderProfileUI();
+  checkAuthGate();
+  showToast("Account details saved");
 }
 
 function init() {

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ViswaFit">
-<title>ViswaFit • Solar Clay v16</title>
+<title>ViswaFit • Solar Clay & Arena v17</title>
 <style>
   :root {
     --bg: #F6F5F2;
@@ -430,6 +430,161 @@
   .ob-label { font-size: 0.72rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 6px; display: block; }
   .day-chip { background: var(--surface-alt); border: 1px solid var(--border); color: var(--ink-muted); font-size: 0.74rem; font-weight: 700; padding: 7px 10px; border-radius: 10px; cursor: pointer; min-width: 44px; text-align: center; }
   .day-chip.active { background: var(--ink); color: var(--surface); border-color: transparent; }
+
+  /* v17: Arena / Game Mode Entry Card, Flip Transition & Complete UI */
+  .arena-entry-card {
+    background: linear-gradient(135deg, #11111C 0%, #1F1830 55%, #3B1E2E 100%);
+    border: 1px solid rgba(255, 184, 77, 0.35);
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(17, 17, 28, 0.32);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .arena-entry-card:active { transform: scale(0.975); }
+  .arena-entry-icon {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: linear-gradient(135deg, #FFB84D, #FF6B4A);
+    color: #0E0E16; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; box-shadow: 0 6px 16px rgba(255, 107, 74, 0.38);
+  }
+  .mode-flip-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: radial-gradient(circle at center, #2B1F47 0%, #0A0A12 75%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; opacity: 0; pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .mode-flip-overlay.active { opacity: 1; pointer-events: auto; }
+  .mode-flip-ring {
+    width: 72px; height: 72px; border-radius: 22px;
+    background: linear-gradient(135deg, #FFB84D, #FF6B4A);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.5rem; color: #0A0A12;
+    box-shadow: 0 0 40px rgba(255, 184, 77, 0.55);
+    animation: arenaFlipPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes arenaFlipPop {
+    0% { transform: scale(0.6) rotateY(0deg); }
+    50% { transform: scale(1.12) rotateY(180deg); }
+    100% { transform: scale(1) rotateY(360deg); }
+  }
+
+  /* Full-Screen Arena Universe */
+  #arenaModeShell {
+    position: fixed; inset: 0; z-index: 150;
+    background: radial-gradient(circle at 20% 0%, rgba(124, 92, 255, 0.22), transparent 45%),
+                radial-gradient(circle at 90% 100%, rgba(255, 107, 74, 0.18), transparent 45%),
+                #0A0A12;
+    color: #F4F3F8;
+    overflow-y: auto;
+    padding-bottom: 100px;
+    display: none;
+  }
+  #arenaModeShell.open { display: block; animation: fadeSlide 0.26s ease; }
+  .arena-header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10, 10, 18, 0.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .arena-brand { font-size: 1.15rem; font-weight: 900; letter-spacing: -0.02em; background: linear-gradient(135deg, #FFB84D, #FF6B4A); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .arena-exit-btn {
+    border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08);
+    color: #fff; font-size: 0.74rem; font-weight: 700; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .arena-container { max-width: 580px; margin: 0 auto; padding: 16px; }
+  .arena-card {
+    background: rgba(24, 24, 38, 0.85); border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 22px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .arena-sub { font-size: 0.78rem; color: #9E9BB2; line-height: 1.48; }
+  .arena-btn {
+    background: linear-gradient(135deg, #FFB84D, #FF6B4A); color: #0A0A12;
+    border: none; border-radius: 14px; padding: 12px 18px; font-weight: 800; font-size: 0.88rem;
+    cursor: pointer; width: 100%; box-shadow: 0 6px 20px rgba(255, 107, 74, 0.35);
+    transition: transform 0.14s ease;
+  }
+  .arena-btn:active { transform: scale(0.96); }
+  .arena-btn-alt {
+    background: rgba(255, 255, 255, 0.09); color: #fff; border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px; padding: 9px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+  }
+  .arena-dock {
+    position: fixed; bottom: 14px; left: 14px; right: 14px; max-width: 552px; margin: 0 auto;
+    background: rgba(18, 18, 30, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 26px;
+    display: flex; justify-content: space-around; padding: 8px 6px; z-index: 160;
+  }
+  .arena-dock button {
+    background: none; border: none; color: #8B87A0; font-size: 0.68rem; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 14px; border-radius: 16px; cursor: pointer;
+  }
+  .arena-dock button.active { color: #FFB84D; background: rgba(255, 184, 77, 0.14); }
+  .arena-tab { display: none; }
+  .arena-tab.active { display: block; animation: fadeSlide 0.2s ease; }
+
+  /* Spin the Bottle Ring */
+  .bottle-arena {
+    position: relative; width: 290px; height: 290px; margin: 14px auto;
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,184,77,0.08), rgba(124,92,255,0.04) 65%, transparent 72%);
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+  }
+  .bottle-player {
+    position: absolute; width: 64px; text-align: center;
+    transform: translate(-50%, -50%); transition: transform 0.25s ease;
+  }
+  .bottle-avatar {
+    width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 3px;
+    background: linear-gradient(135deg, #2D2B42, #1D1B2E); border: 2px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.92rem; color: #fff;
+    transition: all 0.25s ease;
+  }
+  .bottle-player.winner .bottle-avatar {
+    border-color: #FFB84D; background: linear-gradient(135deg, #FFB84D, #FF6B4A); color: #0A0A12;
+    box-shadow: 0 0 22px rgba(255, 184, 77, 0.7); transform: scale(1.16);
+  }
+  .bottle-name { font-size: 0.68rem; font-weight: 700; color: #D7D4E6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bottle-spinner {
+    position: absolute; top: 50%; left: 50%; width: 28px; height: 112px;
+    transform: translate(-50%, -50%) rotate(0deg);
+    transition: transform 3.2s cubic-bezier(0.14, 0.85, 0.22, 1);
+    display: flex; align-items: center; justify-content: center; pointer-events: none;
+  }
+
+  /* Fitness Roulette */
+  .roulette-wrap { position: relative; width: 240px; height: 240px; margin: 14px auto; }
+  .roulette-pointer {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent;
+    border-top: 20px solid #FFB84D; z-index: 4; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
+  }
+  .roulette-wheel {
+    width: 100%; height: 100%; border-radius: 50%;
+    border: 4px solid rgba(255, 255, 255, 0.18);
+    background: conic-gradient(
+      #FF6B4A 0deg 45deg, #7C5CFF 45deg 90deg,
+      #1E8E68 90deg 135deg, #FFB84D 135deg 180deg,
+      #E05A2B 180deg 225deg, #3B82F6 225deg 270deg,
+      #EC4899 270deg 315deg, #10B981 315deg 360deg
+    );
+    box-shadow: 0 0 32px rgba(124, 92, 255, 0.28);
+    transition: transform 3.4s cubic-bezier(0.15, 0.88, 0.2, 1);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .roulette-hub {
+    width: 56px; height: 56px; border-radius: 50%; background: #0A0A12; border: 3px solid #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.72rem; color: #FFB84D;
+  }
+  .tod-modal {
+    background: rgba(16, 16, 26, 0.96); border: 1px solid rgba(255, 184, 77, 0.45);
+    border-radius: 18px; padding: 14px; margin-top: 12px; display: none;
+  }
+  .tod-modal.open { display: block; animation: fadeSlide 0.2s ease; }
+  .hb-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05); margin-bottom: 8px;
+  }
+  .hb-row.dropped { opacity: 0.45; }
 </style>
 </head>
 <body>
@@ -644,7 +799,7 @@
     <div class="brand-mark">VF</div>
     <div>
       <h1>ViswaFit</h1>
-      <span class="sub">v16 Solar Clay</span>
+      <span class="sub">v17 Solar Clay</span>
     </div>
   </div>
   <div class="header-actions">
@@ -1019,6 +1174,7 @@
           <option value="chest">Chest (in)</option>
           <option value="waist">Waist (in)</option>
           <option value="weight" id="chartOptWeight">Weight (kg)</option>
+          <option value="bmi">BMI</option>
           <option value="legs">Legs (in)</option>
           <option value="arms">Arms (in)</option>
         </select>
@@ -1045,6 +1201,7 @@
             <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
               <span class="badge" id="profBadgeGoal">73.5 kg Goal</span>
               <span class="badge green" id="profBadgeLevel">Intermediate</span>
+              <span class="badge amber" id="profBadgeBmi">BMI —</span>
             </div>
           </div>
         </div>
@@ -1052,6 +1209,22 @@
           <div class="macro-box"><div class="macro-val" id="profStatKcal">2,350</div><div class="macro-lbl">Daily kcal</div></div>
           <div class="macro-box"><div class="macro-val" id="profStatProt">160g</div><div class="macro-lbl">Protein</div></div>
           <div class="macro-box"><div class="macro-val" id="profStatEquip">All</div><div class="macro-lbl">Equipment</div></div>
+        </div>
+      </div>
+
+            <!-- MODE FLIP: SWITCH TO ARENA / GAME MODE (v17) -->
+      <div class="card arena-entry-card" onclick="flipToArenaMode()">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="arena-entry-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div>
+              <div style="font-size:1rem;font-weight:800;color:#fff;letter-spacing:-0.015em;">Switch to Arena Mode</div>
+              <div style="font-size:0.74rem;color:rgba(255,255,255,0.72);margin-top:2px;">Spin the Bottle, Fitness Roulette &amp; Hold Battles</div>
+            </div>
+          </div>
+          <span style="color:#FFB84D;font-size:1.3rem;font-weight:800;">→</span>
         </div>
       </div>
 
@@ -1275,6 +1448,146 @@
     <span>Profile</span>
   </button>
 </nav>
+
+
+<!-- 3D MODE FLIP TRANSITION OVERLAY -->
+<div id="modeFlipOverlay" class="mode-flip-overlay">
+  <div class="mode-flip-ring" id="modeFlipBadge">VF</div>
+  <div id="modeFlipText" style="margin-top:16px;font-weight:800;font-size:1rem;letter-spacing:0.04em;color:#FFB84D;">ENTERING ARENA…</div>
+</div>
+
+<!-- ARENA / GAME MODE SHELL (v17) -->
+<div id="arenaModeShell">
+  <div class="arena-header">
+    <div>
+      <div class="arena-brand">ViswaFit ARENA</div>
+      <div style="font-size:0.68rem;color:#9E9BB2;font-weight:600;">Squad Games &amp; Challenges</div>
+    </div>
+    <button type="button" class="arena-exit-btn" onclick="flipBackToTrain()">← Back to Train</button>
+  </div>
+
+  <div class="arena-container">
+    <!-- ARENA LOBBY -->
+    <div id="arenaTab_lobby" class="arena-tab active">
+      <div class="arena-card" style="background:linear-gradient(135deg,#1E1A36,#2E1A2B);border-color:rgba(255,184,77,0.3);">
+        <div style="font-size:1.2rem;font-weight:900;margin-bottom:6px;">Welcome to the Arena</div>
+        <div class="arena-sub">A completely separate party &amp; accountability mode for you and your friends. Pick a game below or customize your 6-player squad.</div>
+      </div>
+
+      <div class="arena-card" style="cursor:pointer;" onclick="switchArenaTab('bottle')">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:800;font-size:1rem;color:#FFB84D;">1. Spin the Bottle: Truth or Dare</div>
+            <div class="arena-sub" style="margin-top:4px;">6 avatars around a spinning bottle. Land on a friend, pick Truth or Dare.</div>
+          </div>
+          <span style="font-size:1.3rem;">🍾</span>
+        </div>
+      </div>
+
+      <div class="arena-card" style="cursor:pointer;" onclick="switchArenaTab('roulette')">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:800;font-size:1rem;color:#7C5CFF;">2. Fitness Roulette Wheel</div>
+            <div class="arena-sub" style="margin-top:4px;">Spin for a quick micro-challenge (+15 reps, 2-min plank, 500ml water &amp; more).</div>
+          </div>
+          <span style="font-size:1.3rem;">🎡</span>
+        </div>
+      </div>
+
+      <div class="arena-card" style="cursor:pointer;" onclick="switchArenaTab('hold')">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:800;font-size:1rem;color:#32B386;">3. Hold Battle: Last One Standing</div>
+            <div class="arena-sub" style="margin-top:4px;">Live plank / wall-sit showdown. Tap players as they drop to crown the winner.</div>
+          </div>
+          <span style="font-size:1.3rem;">⏱️</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME 1: SPIN THE BOTTLE -->
+    <div id="arenaTab_bottle" class="arena-tab">
+      <div class="arena-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div style="font-weight:800;font-size:1.05rem;">Spin the Bottle: Truth or Dare</div>
+          <button type="button" class="arena-btn-alt" style="padding:5px 10px;font-size:0.7rem;" onclick="switchArenaTab('squad')">Edit 6 Names</button>
+        </div>
+        <div class="arena-sub"><strong>How to Play:</strong> Tap <em>Spin Bottle</em>. Whoever it stops on chooses <strong>Truth</strong> (Gym Confessions, Nutrition Secrets, or Goals) or <strong>Dare</strong> (instant fitness challenge). The next person clockwise picks the follow-up!</div>
+        <div class="bottle-arena" id="bottleArenaRing">
+          <div class="bottle-spinner" id="bottleSpinner">
+            <svg width="26" height="110" viewBox="0 0 26 110">
+              <defs><linearGradient id="btlGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#32B386"/><stop offset="50%" stop-color="#7EE8C0"/><stop offset="100%" stop-color="#1A6B50"/></linearGradient></defs>
+              <rect x="9" y="2" width="8" height="16" rx="2" fill="#FFB84D"/>
+              <path d="M9 18 L17 18 L22 44 L22 98 C22 104 18 108 13 108 C8 108 4 104 4 98 L4 44 Z" fill="url(#btlGrad)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+              <rect x="6" y="54" width="14" height="24" rx="2" fill="rgba(255,255,255,0.85)"/>
+              <text x="13" y="70" text-anchor="middle" font-size="8" font-weight="900" fill="#0A0A12">VF</text>
+            </svg>
+          </div>
+        </div>
+        <button type="button" class="arena-btn" id="spinBottleBtn" onclick="spinTheBottle()">Spin Bottle</button>
+        <div id="todPromptBox" class="tod-modal">
+          <div id="todTargetName" style="font-size:1rem;font-weight:900;color:#FFB84D;margin-bottom:8px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <button type="button" class="arena-btn-alt" style="background:rgba(124,92,255,0.22);border-color:#7C5CFF;" onclick="pickTod('truth')">TRUTH</button>
+            <button type="button" class="arena-btn-alt" style="background:rgba(255,107,74,0.22);border-color:#FF6B4A;" onclick="pickTod('dare')">DARE</button>
+          </div>
+          <div id="todCardText" style="font-size:0.88rem;line-height:1.5;color:#fff;font-weight:600;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME 2: FITNESS ROULETTE -->
+    <div id="arenaTab_roulette" class="arena-tab">
+      <div class="arena-card">
+        <div style="font-weight:800;font-size:1.05rem;margin-bottom:6px;">Fitness Roulette</div>
+        <div class="arena-sub"><strong>How to Play:</strong> Everyone in the group spins once a day and completes the micro-challenge before midnight to keep the squad streak alive.</div>
+        <div class="roulette-wrap">
+          <div class="roulette-pointer"></div>
+          <div class="roulette-wheel" id="rouletteWheel"><div class="roulette-hub">SPIN</div></div>
+        </div>
+        <button type="button" class="arena-btn" onclick="spinRoulette()">Spin Daily Challenge</button>
+        <div id="rouletteResult" class="tod-modal" style="text-align:center;">
+          <div style="font-size:0.72rem;color:#9E9BB2;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;">Today's Challenge</div>
+          <div id="rouletteResultText" style="font-size:1.08rem;font-weight:800;color:#FFB84D;margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME 3: HOLD BATTLE -->
+    <div id="arenaTab_hold" class="arena-tab">
+      <div class="arena-card">
+        <div style="font-weight:800;font-size:1.05rem;margin-bottom:6px;">Hold Battle: Last One Standing</div>
+        <div class="arena-sub"><strong>How to Play:</strong> Everyone drops into a plank or wall sit at the same time. Tap <em>Start Battle</em>, then tap <strong>Dropped</strong> next to each player's name as they stop. Last player standing wins!</div>
+        <div style="text-align:center;margin:16px 0;">
+          <div id="hbTimerDisp" style="font-size:2.6rem;font-weight:900;font-variant-numeric:tabular-nums;color:#32B386;">00:00</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+          <button type="button" class="arena-btn" onclick="startHoldBattle()">Start Battle</button>
+          <button type="button" class="arena-btn-alt" onclick="resetHoldBattle()">Reset</button>
+        </div>
+        <div id="hbPlayersList"></div>
+      </div>
+    </div>
+
+    <!-- SQUAD EDITOR -->
+    <div id="arenaTab_squad" class="arena-tab">
+      <div class="arena-card">
+        <div style="font-weight:800;font-size:1.05rem;margin-bottom:6px;">Your 6-Player Squad</div>
+        <div class="arena-sub" style="margin-bottom:12px;">Customize the names used in Spin the Bottle and Hold Battle. (Real-time online sync &amp; group chat will connect with Firebase in the next phase.)</div>
+        <div id="squadInputsWrap"></div>
+        <button type="button" class="arena-btn" style="margin-top:10px;" onclick="saveSquadNames()">Save Squad Names</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="arena-dock">
+    <button class="active" onclick="switchArenaTab('lobby', this)"><span>🎮</span><span>Lobby</span></button>
+    <button onclick="switchArenaTab('bottle', this)"><span>🍾</span><span>Bottle</span></button>
+    <button onclick="switchArenaTab('roulette', this)"><span>🎡</span><span>Roulette</span></button>
+    <button onclick="switchArenaTab('hold', this)"><span>⏱️</span><span>Battle</span></button>
+    <button onclick="switchArenaTab('squad', this)"><span>👥</span><span>Squad</span></button>
+  </div>
+</div>
 
 <div id="viswaToast" class="toast-pill"></div>
 
@@ -2128,6 +2441,15 @@ function getSmartCoach(ex, history, refDateStr) {
 }
 function renderDayTabs() { document.getElementById("dayTabs").innerHTML = state.userPlan.map((d, i) => `<div class="day-tab ${i === currentDayIdx ? 'active' : ''}" onclick="renderWorkoutDay(${i})">${d.day}</div>`).join(""); }
 function renderWorkoutDay(idx) {
+  if (!state.userPlan || !state.userPlan.length) {
+    document.getElementById("dayTabs").innerHTML = "";
+    document.getElementById("warmupList").textContent = "No workout plan yet.";
+    document.getElementById("stretchList").textContent = "";
+    document.getElementById("workoutProgressWrap").innerHTML = `<div class="card" style="text-align:center;padding:26px 18px;"><div style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">No Workout Plan Yet</div><div class="small-note" style="margin-bottom:14px;">Tap below to answer a few quick questions and generate your personalized workout plan.</div><button type="button" class="btn" onclick="openOnboarding('workout')">Generate Workout Plan</button></div>`;
+    document.getElementById("exerciseList").innerHTML = "";
+    return;
+  }
+  if (idx >= state.userPlan.length) idx = 0;
   currentDayIdx = idx; renderDayTabs();
   const dayObj = state.userPlan[idx];
   document.getElementById("warmupList").textContent = dayObj.warmup;
@@ -2292,6 +2614,26 @@ function syncDietUI() {
   });
   const delta = getCalorieDelta(), banner = document.getElementById("autoCalorieBanner");
   if (banner) { banner.style.display = delta.kcalDelta !== 0 ? "block" : "none"; banner.innerHTML = delta.msg; }
+  const slotsWrap = document.getElementById("mealSlotsContainer");
+  let emptyDietBox = document.getElementById("emptyDietNotice");
+  if (!state.dietGenerated && getActiveEmail() !== DEFAULT_EMAIL) {
+    if (slotsWrap) slotsWrap.style.display = "none";
+    if (!emptyDietBox) {
+      emptyDietBox = document.createElement("div");
+      emptyDietBox.id = "emptyDietNotice";
+      emptyDietBox.className = "card";
+      emptyDietBox.style.cssText = "text-align:center;padding:26px 18px;";
+      slotsWrap.parentNode.insertBefore(emptyDietBox, slotsWrap);
+    }
+    emptyDietBox.style.display = "block";
+    emptyDietBox.innerHTML = `<div style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">No Diet Plan Yet</div><div class="small-note" style="margin-bottom:14px;">Tap below to set your food preferences and generate a personalized diet plan.</div><button type="button" class="btn btn-green" onclick="openOnboarding('diet')">Generate Diet Plan</button>`;
+    document.getElementById("liveKcal").textContent = "— kcal";
+    document.getElementById("liveProt").textContent = "— g";
+    return;
+  } else {
+    if (slotsWrap) slotsWrap.style.display = "block";
+    if (emptyDietBox) emptyDietBox.style.display = "none";
+  }
   document.getElementById("liveKcal").textContent = `${(totalKcal + delta.kcalDelta).toLocaleString()} kcal`;
   document.getElementById("liveProt").textContent = `${totalProt}g`;
   const tk = (state.profile && state.profile.targetKcal) || 2350, tp = (state.profile && state.profile.targetProt) || 160;
@@ -2361,7 +2703,10 @@ function renderSmartInsights() {
 function renderChart() {
   const canvas = document.getElementById("progressCanvas"); if (!canvas) return;
   const ctx = canvas.getContext("2d"), metric = document.getElementById("chartMetric").value;
-  const pts = state.measurements.filter(m => m[metric] !== null);
+  const hM = ((state.profile && state.profile.height) || 175) / 100;
+  const pts = metric === "bmi"
+    ? state.measurements.filter(m => m.weight !== null).map(m => Object.assign({}, m, { bmi: +(m.weight / (hM * hM)).toFixed(1) }))
+    : state.measurements.filter(m => m[metric] !== null);
   canvas.width = (canvas.offsetWidth || 320) * 2; canvas.height = 370; ctx.clearRect(0, 0, canvas.width, canvas.height);
   const dark = state.theme === "dark";
   if (pts.length < 2) { ctx.fillStyle = dark ? "#9E9A90" : "#6B675E"; ctx.font = "26px -apple-system, sans-serif"; ctx.fillText("Log 2+ check-ins to view trend", 36, 190); return; }
@@ -2406,6 +2751,11 @@ function renderProfileUI() {
   }
   setTxt("profBadgeGoal", `${fmtWeight(state.profile.targetWeight || 73.5)} Goal`);
   setTxt("profBadgeLevel", (state.profile.level || "intermediate").charAt(0).toUpperCase() + (state.profile.level || "intermediate").slice(1));
+  const hM = ((state.profile.height || 175) / 100);
+  const latestW = (state.measurements && state.measurements.filter(m => m.weight).slice(-1)[0]?.weight) || state.profile.targetWeight || 73.5;
+  const bmi = hM > 0 ? +(latestW / (hM * hM)).toFixed(1) : 0;
+  const bmiCat = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Normal" : bmi < 30 ? "Overweight" : "Obese";
+  setTxt("profBadgeBmi", bmi ? `BMI ${bmi} • ${bmiCat}` : "BMI —");
   setTxt("profStatKcal", (state.profile.targetKcal || 2350).toLocaleString());
   setTxt("profStatProt", `${state.profile.targetProt || 160}g`);
   setTxt("profStatEquip", state.profile.equip === "PLANET" ? "PF" : (state.profile.equip === "DUMBBELL" ? "DB" : "All"));
@@ -2493,22 +2843,27 @@ function getActiveEmail() { try { return localStorage.getItem(SESSION_KEY) || ""
 function getUserStorageKey(email) { return "viswafit_data_" + (email || DEFAULT_EMAIL).toLowerCase(); }
 function loadActiveUserState() {
   const email = getActiveEmail() || DEFAULT_EMAIL;
+  const isDefault = email === DEFAULT_EMAIL;
   try {
     let raw = localStorage.getItem(getUserStorageKey(email));
-    if (!raw && email === DEFAULT_EMAIL) raw = localStorage.getItem("viswafit_v6") || localStorage.getItem("viswafit_v5") || "{}";
+    if (!raw && isDefault) raw = localStorage.getItem("viswafit_v6") || localStorage.getItem("viswafit_v5") || "{}";
     const parsed = JSON.parse(raw || "{}");
     state = Object.assign({
       logs: {}, measurements: [], ytLinks: {}, mealsDone: {},
-      selectedMeals: { breakfast: "bf_1", snack: "sn_1", lunch: "lu_1", dinner: "dn_1" },
-      userPlan: JSON.parse(JSON.stringify(PLAN)),
-      profile: { age: 28, gender: "male", level: "intermediate", equip: "ALL", priorities: ["Shoulders","Chest"], targetWeight: 73.5, targetKcal: 2350, targetProt: 160, dietType: "nonveg" },
+      selectedMeals: isDefault ? { breakfast: "bf_1", snack: "sn_1", lunch: "lu_1", dinner: "dn_1" } : {},
+      userPlan: isDefault ? JSON.parse(JSON.stringify(PLAN)) : [],
+      dietGenerated: isDefault ? true : false,
+      workoutGenerated: isDefault ? true : false,
+      profile: { age: 28, gender: "male", level: "intermediate", equip: "ALL", priorities: ["Shoulders","Chest"], targetWeight: 73.5, height: 175, targetKcal: isDefault ? 2350 : 0, targetProt: isDefault ? 160 : 0, dietType: "nonveg" },
       foodPrefs: { chicken: true, fish_salmon: true, tuna: false, goat: true, beef: false, pork: false, eggs: true, paneer: false, dal: true },
       vegPrefs: { broccoli: true, spinach: true, peppers: true, onion_tom: true, sabzi: true, beans: true, cucumber: false, zucchini: false },
+      squad: ["Viswanath", "Alex", "Priya", "Sam", "Rohan", "Maya"],
       units: { weight: "kg", height: "cm" }, theme: state.theme || "light"
     }, parsed);
-    if (!state.userPlan || !state.userPlan.length) state.userPlan = JSON.parse(JSON.stringify(PLAN));
+    if (isDefault && (!state.userPlan || !state.userPlan.length)) state.userPlan = JSON.parse(JSON.stringify(PLAN));
     if (!state.units) state.units = { weight: "kg", height: "cm" };
     if (!state.vegPrefs) state.vegPrefs = { broccoli: true, spinach: true, peppers: true, onion_tom: true, sabzi: true, beans: true, cucumber: false, zucchini: false };
+    if (!state.squad || !state.squad.length) state.squad = ["Viswanath", "Alex", "Priya", "Sam", "Rohan", "Maya"];
   } catch (e) {}
 }
 saveState = function() {
@@ -2591,6 +2946,14 @@ function openOnboarding(focusMode) {
   document.getElementById("obWeight").value = state.units.weight === "lb" ? kgToLb(state.profile.targetWeight || 73.5) : (state.profile.targetWeight || 73.5);
   document.getElementById("obGoal").value = (state.profile && state.profile.goalType) || "recomp";
   document.getElementById("obModalTitle").textContent = focusMode === "diet" ? "Diet Plan Preferences" : focusMode === "workout" ? "Workout Plan Preferences" : "Personalize Your Plan";
+  const wFields = document.getElementById("obWorkoutFields");
+  const dFields = document.getElementById("obDietFields");
+  const wBtn = document.getElementById("obGenWorkoutBtn");
+  const dBtn = document.getElementById("obGenDietBtn");
+  if (wFields) wFields.style.display = focusMode === "diet" ? "none" : "block";
+  if (dFields) dFields.style.display = focusMode === "workout" ? "none" : "block";
+  if (wBtn) wBtn.style.display = focusMode === "diet" ? "none" : "inline-flex";
+  if (dBtn) dBtn.style.display = focusMode === "workout" ? "none" : "inline-flex";
   renderFoodPrefs(); syncUnitUI(); updateGenButtonLabels();
   document.getElementById("onboardingOverlay").classList.add("open");
 }
@@ -2646,6 +3009,7 @@ function generateDietPlanLogic() {
   const prot = Math.round(weightKg * 2.1);
   state.profile = Object.assign(state.profile || {}, { age, gender, height: heightCm, goalType: goal, targetWeight: weightKg, targetKcal: tdee, targetProt: prot, dietType: document.getElementById("obDietType").value });
   state.dietGenerated = true;
+  if (!state.selectedMeals || !state.selectedMeals.breakfast) state.selectedMeals = { breakfast: "bf_1", snack: "sn_1", lunch: "lu_1", dinner: "dn_1" };
   saveState();
 }
 
@@ -2683,6 +3047,187 @@ function renderAllViews() {
   renderProfileUI();
   populateYtSelect();
 }
+
+// ===== v17: ARENA / GAME MODE ENGINE =====
+const TRUTHS = [
+  "Gym Confession: What's the most embarrassing thing you've done in the gym?",
+  "Gym Confession: Have you ever skipped leg day and told everyone you trained legs?",
+  "Nutrition Secret: What's the worst late-night cheat meal you didn't log?",
+  "Nutrition Secret: How many scoops of whey protein do you actually take?",
+  "Goals & Ego: Which lift do you secretly round up by 5–10 lbs?",
+  "Goals & Ego: Who in this squad would beat you in a 2-minute plank battle?"
+];
+const DARES = [
+  "Quick Burn: Drop and do 20 push-ups right now!",
+  "Quick Burn: Hold a 60-second wall sit while the squad counts.",
+  "Fuel Check: Drink 500ml of water right now!",
+  "Fuel Check: Send a photo of what's currently in your fridge.",
+  "Wildcard: Add 10 extra hanging knee raises to your next workout.",
+  "Wildcard: Do 30 calf raises right now without stopping!"
+];
+const ROULETTE_ITEMS = [
+  "+15 Extra Reps on Your Last Set",
+  "2-Minute Plank Challenge",
+  "Drink 500ml Water Right Now",
+  "10-Min Incline Walk Finisher",
+  "Zero Added Sugar Today",
+  "50 Calf Raises Before Bed",
+  "5-Min Full Body Mobility Flow",
+  "15 Burpees Finisher"
+];
+
+let bottleDeg = 0;
+let rouletteDeg = 0;
+let lastBottleWinner = "";
+let hbInterval = null;
+let hbStartTs = 0;
+let hbDropped = {};
+
+function flipToArenaMode() {
+  const ov = document.getElementById("modeFlipOverlay");
+  document.getElementById("modeFlipText").textContent = "ENTERING ARENA…";
+  ov.classList.add("active");
+  setTimeout(() => {
+    document.getElementById("arenaModeShell").classList.add("open");
+    renderBottlePlayers();
+    renderHoldBattle();
+    renderSquadInputs();
+  }, 420);
+  setTimeout(() => { ov.classList.remove("active"); }, 820);
+}
+function flipBackToTrain() {
+  const ov = document.getElementById("modeFlipOverlay");
+  document.getElementById("modeFlipText").textContent = "BACK TO TRAIN…";
+  ov.classList.add("active");
+  setTimeout(() => { document.getElementById("arenaModeShell").classList.remove("open"); }, 420);
+  setTimeout(() => { ov.classList.remove("active"); }, 820);
+}
+function switchArenaTab(tab, btn) {
+  document.querySelectorAll(".arena-tab").forEach(t => t.classList.remove("active"));
+  const el = document.getElementById("arenaTab_" + tab);
+  if (el) el.classList.add("active");
+  if (btn) {
+    document.querySelectorAll(".arena-dock button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  if (tab === "bottle") renderBottlePlayers();
+  if (tab === "hold") renderHoldBattle();
+  if (tab === "squad") renderSquadInputs();
+}
+function getSquad() {
+  return (state.squad && state.squad.length === 6) ? state.squad : ["Viswanath","Alex","Priya","Sam","Rohan","Maya"];
+}
+function renderBottlePlayers(winnerIdx = -1) {
+  const ring = document.getElementById("bottleArenaRing");
+  if (!ring) return;
+  ring.querySelectorAll(".bottle-player").forEach(n => n.remove());
+  const squad = getSquad();
+  const cx = 145, cy = 145, r = 112;
+  squad.forEach((name, i) => {
+    const angle = (i * 60 - 90) * (Math.PI / 180);
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    const div = document.createElement("div");
+    div.className = "bottle-player" + (i === winnerIdx ? " winner" : "");
+    div.style.left = x + "px";
+    div.style.top = y + "px";
+    div.innerHTML = `<div class="bottle-avatar">${(name || "P").charAt(0).toUpperCase()}</div><div class="bottle-name">${name}</div>`;
+    ring.appendChild(div);
+  });
+}
+function spinTheBottle() {
+  const btn = document.getElementById("spinBottleBtn");
+  const spinner = document.getElementById("bottleSpinner");
+  const squad = getSquad();
+  btn.disabled = true;
+  document.getElementById("todPromptBox").classList.remove("open");
+  const pickIdx = Math.floor(Math.random() * 6);
+  const targetAngle = pickIdx * 60;
+  bottleDeg += 1440 + ((targetAngle - (bottleDeg % 360) + 360) % 360);
+  spinner.style.transform = `translate(-50%, -50%) rotate(${bottleDeg}deg)`;
+  setTimeout(() => {
+    renderBottlePlayers(pickIdx);
+    lastBottleWinner = squad[pickIdx];
+    document.getElementById("todTargetName").textContent = `It landed on ${lastBottleWinner}! Pick Truth or Dare:`;
+    document.getElementById("todCardText").textContent = "";
+    document.getElementById("todPromptBox").classList.add("open");
+    btn.disabled = false;
+    haptic();
+  }, 3250);
+}
+function pickTod(kind) {
+  const list = kind === "truth" ? TRUTHS : DARES;
+  const pick = list[Math.floor(Math.random() * list.length)];
+  document.getElementById("todCardText").innerHTML = `<span style="color:${kind==='truth'?'#A78BFA':'#FF6B4A'};font-weight:900;text-transform:uppercase;">${kind}:</span> ${pick}`;
+}
+function spinRoulette() {
+  const wheel = document.getElementById("rouletteWheel");
+  const idx = Math.floor(Math.random() * ROULETTE_ITEMS.length);
+  const target = 360 - (idx * 45 + 22.5);
+  rouletteDeg += 1440 + ((target - (rouletteDeg % 360) + 360) % 360);
+  wheel.style.transform = `rotate(${rouletteDeg}deg)`;
+  document.getElementById("rouletteResult").classList.remove("open");
+  setTimeout(() => {
+    document.getElementById("rouletteResultText").textContent = ROULETTE_ITEMS[idx];
+    document.getElementById("rouletteResult").classList.add("open");
+    haptic();
+  }, 3450);
+}
+function renderHoldBattle() {
+  const wrap = document.getElementById("hbPlayersList");
+  if (!wrap) return;
+  const squad = getSquad();
+  wrap.innerHTML = squad.map((name, i) => {
+    const t = hbDropped[i];
+    return `<div class="hb-row ${t !== undefined ? 'dropped' : ''}">
+      <strong>${name}</strong>
+      ${t !== undefined
+        ? `<span style="color:#FFB84D;font-weight:800;font-size:0.8rem;">Dropped at ${t}s</span>`
+        : `<button type="button" class="arena-btn-alt" style="padding:5px 10px;font-size:0.72rem;" onclick="markDropped(${i})">Dropped</button>`
+      }
+    </div>`;
+  }).join("");
+}
+function startHoldBattle() {
+  clearInterval(hbInterval);
+  hbDropped = {};
+  hbStartTs = Date.now();
+  renderHoldBattle();
+  hbInterval = setInterval(() => {
+    const sec = Math.floor((Date.now() - hbStartTs) / 1000);
+    document.getElementById("hbTimerDisp").textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  }, 250);
+}
+function markDropped(idx) {
+  if (!hbStartTs) return;
+  hbDropped[idx] = Math.floor((Date.now() - hbStartTs) / 1000);
+  renderHoldBattle();
+  const squad = getSquad();
+  const remaining = squad.map((n, i) => i).filter(i => hbDropped[i] === undefined);
+  if (remaining.length === 1) {
+    clearInterval(hbInterval);
+    showToast(`${squad[remaining[0]]} wins the Hold Battle!`);
+  }
+}
+function resetHoldBattle() {
+  clearInterval(hbInterval);
+  hbStartTs = 0; hbDropped = {};
+  document.getElementById("hbTimerDisp").textContent = "00:00";
+  renderHoldBattle();
+}
+function renderSquadInputs() {
+  const wrap = document.getElementById("squadInputsWrap");
+  if (!wrap) return;
+  wrap.innerHTML = getSquad().map((name, i) => `<div style="margin-bottom:8px;"><input type="text" id="sqName_${i}" value="${name}" placeholder="Player ${i+1}" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.14);"></div>`).join("");
+}
+function saveSquadNames() {
+  state.squad = [0,1,2,3,4,5].map(i => (document.getElementById("sqName_" + i)?.value || "").trim() || `Player ${i+1}`);
+  saveState();
+  renderBottlePlayers();
+  renderHoldBattle();
+  showToast("Squad saved!");
+}
+
 function init() {
   getUsersRegistry();
   if (getActiveEmail()) loadActiveUserState();

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ViswaFit">
-<title>ViswaFit • Solar Clay v9</title>
+<title>ViswaFit • Solar Clay v10</title>
 <style>
   :root {
     --bg: #F6F5F2;
@@ -733,44 +733,72 @@
     align-items: center;
     margin-bottom: 12px;
   }
+
+  /* v10: Auth Tabs, Password Rules & Multi-User Controls */
+  .auth-tabs { display: flex; background: var(--surface-alt); border-radius: 12px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--border); }
+  .auth-tab { flex: 1; border: none; background: transparent; color: var(--ink-muted); font-size: 0.84rem; font-weight: 700; padding: 9px; border-radius: 9px; cursor: pointer; transition: all 0.18s ease; }
+  .auth-tab.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .pw-rules { background: var(--surface-alt); border-radius: 12px; padding: 10px 12px; margin: 6px 0 12px; font-size: 0.74rem; color: var(--ink-muted); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .pw-rule { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+  .pw-rule.ok { color: var(--green); }
+  .auth-err { background: var(--red-soft); color: var(--red); font-size: 0.78rem; font-weight: 600; padding: 9px 12px; border-radius: 10px; margin-bottom: 10px; display: none; }
 </style>
 </head>
 <body>
 
-<!-- LOCAL LOGIN / PROFILE GATE (v9) -->
+<!-- MULTI-USER LOGIN / SIGN UP GATE (v10) -->
 <div id="authOverlay" class="auth-overlay hidden">
   <div class="auth-card">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
       <div class="brand-mark" style="width:42px;height:42px;font-size:1.1rem;border-radius:13px;">VF</div>
       <div>
         <div style="font-size:1.35rem;font-weight:800;letter-spacing:-0.025em;">ViswaFit</div>
-        <div class="small-note">Sign in to sync your targets &amp; progress</div>
+        <div class="small-note">Multi-user local accounts &amp; saved plans</div>
       </div>
     </div>
-    <div class="auth-field">
-      <label for="authName">Your Name</label>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="authTabLogin" onclick="setAuthMode('login')">Log In</button>
+      <button class="auth-tab" id="authTabSignup" onclick="setAuthMode('signup')">Sign Up</button>
+    </div>
+
+    <div id="authError" class="auth-err"></div>
+
+    <div id="authNameWrap" class="auth-field" style="display:none;">
+      <label for="authName">Full Name</label>
       <input type="text" id="authName" placeholder="e.g. Viswanath">
     </div>
     <div class="auth-field">
       <label for="authEmail">Email</label>
-      <input type="email" id="authEmail" placeholder="you@example.com">
+      <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div id="authPhoneWrap" class="auth-field" style="display:none;">
+      <label for="authPhone">Phone (Optional)</label>
+      <input type="tel" id="authPhone" placeholder="+1 (555) 000-0000">
     </div>
     <div class="auth-field">
-      <label for="authPin">4-Digit PIN (Optional)</label>
-      <input type="password" inputmode="numeric" maxlength="4" id="authPin" placeholder="••••">
+      <label for="authPass">Password</label>
+      <input type="password" id="authPass" placeholder="Min 8 chars, A-Z, 0-9, !@#$" oninput="updatePwRules()">
     </div>
-    <button class="btn" style="width:100%;padding:13px;margin-top:6px;font-size:0.94rem;" onclick="loginUser()">Continue to Home</button>
-    <div class="small-note" style="text-align:center;margin-top:12px;">Stored locally on this device. No cloud password required.</div>
+
+    <div id="pwRulesBox" class="pw-rules" style="display:none;">
+      <div class="pw-rule" id="prLen">○ 8+ characters</div>
+      <div class="pw-rule" id="prCap">○ 1 uppercase (A-Z)</div>
+      <div class="pw-rule" id="prNum">○ 1 number (0-9)</div>
+      <div class="pw-rule" id="prSpc">○ 1 special (!@#$)</div>
+    </div>
+
+    <button class="btn" id="authSubmitBtn" style="width:100%;padding:13px;margin-top:4px;font-size:0.94rem;" onclick="handleAuthSubmit()">Log In</button>
+    <div class="small-note" style="text-align:center;margin-top:12px;">Accounts &amp; logs are stored privately per email on this device.</div>
   </div>
 </div>
-
 
 <header>
   <div class="brand-row">
     <div class="brand-mark">VF</div>
     <div>
       <h1>ViswaFit</h1>
-      <span class="sub">73–74 kg Recomp • v9 Solar Clay</span>
+      <span class="sub">73–74 kg Recomp • v10 Solar Clay</span>
     </div>
   </div>
   <div class="header-actions">
@@ -1170,7 +1198,7 @@
         <div><label>Target Weight (kg)</label><input type="number" step="0.5" id="profTargetW" placeholder="73.5" onchange="saveProfile()"></div>
         <div><label>Daily Calories</label><input type="number" step="50" id="profTargetKcal" placeholder="2350" onchange="saveProfile()"></div>
         <div><label>Daily Protein (g)</label><input type="number" step="5" id="profTargetProt" placeholder="160" onchange="saveProfile()"></div>
-        <div><label>Account</label><button class="btn btn-sm btn-soft" style="width:100%;height:42px;" onclick="logoutUser()">Switch Account</button></div>
+        <div><label>Account</label><button class="btn btn-sm btn-soft" style="width:100%;height:42px;color:var(--red);">Sign Out</button></div>
       </div>
       <label style="font-size:0.75rem;color:var(--ink-muted);font-weight:700;">Priority Muscles (Pick up to 2):</label>
       <div class="pill-group" id="priorityChips"></div>
@@ -2532,37 +2560,197 @@ function importData() {
 }
 
 
-// Local Login / Account Management (v9)
-function checkAuthGate() {
-  const ov = document.getElementById("authOverlay");
-  if (!ov) return;
-  if (!state.user || !state.user.name) {
-    ov.classList.remove("hidden");
-  } else {
-    ov.classList.add("hidden");
-    const sub = document.querySelector("header span.sub");
-    if (sub) sub.textContent = `${state.user.name} • ${(state.profile && state.profile.targetWeight) || 73.5} kg Goal`;
+// ===== MULTI-USER AUTH SYSTEM (v10) =====
+const USERS_KEY = "viswafit_users_v10";
+const SESSION_KEY = "viswafit_session_v10";
+const DEFAULT_EMAIL = "vvissu55@gmail.com";
+let authMode = "login";
+
+function hashPw(pw) {
+  let h = 2166136261;
+  for (let i = 0; i < pw.length; i++) {
+    h ^= pw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
   }
-}
-function loginUser() {
-  const name = (document.getElementById("authName").value || "").trim() || "Viswanath";
-  const email = (document.getElementById("authEmail").value || "").trim();
-  const pin = (document.getElementById("authPin").value || "").trim();
-  state.user = { name, email, pin, joinedAt: Date.now() };
-  saveState();
-  checkAuthGate();
-  showToast(`Welcome, ${name}`);
-}
-function logoutUser() {
-  document.getElementById("authName").value = (state.user && state.user.name) || "";
-  document.getElementById("authEmail").value = (state.user && state.user.email) || "";
-  document.getElementById("authOverlay").classList.remove("hidden");
+  return "vf_" + (h >>> 0).toString(16);
 }
 
-function init() {
+function getUsersRegistry() {
+  try {
+    const reg = JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    // Ensure Viswanath's protected default account always exists
+    if (!reg[DEFAULT_EMAIL]) {
+      reg[DEFAULT_EMAIL] = {
+        name: "Viswanath",
+        email: DEFAULT_EMAIL,
+        phone: "",
+        pwHash: hashPw("Tangotour@123"),
+        isDefault: true,
+        createdAt: Date.now()
+      };
+      localStorage.setItem(USERS_KEY, JSON.stringify(reg));
+    }
+    return reg;
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveUsersRegistry(reg) {
+  try { localStorage.setItem(USERS_KEY, JSON.stringify(reg)); } catch (e) {}
+}
+
+function getActiveEmail() {
+  try { return localStorage.getItem(SESSION_KEY) || ""; } catch (e) { return ""; }
+}
+
+function getUserStorageKey(email) {
+  return "viswafit_data_" + (email || DEFAULT_EMAIL).toLowerCase();
+}
+
+function loadActiveUserState() {
+  const email = getActiveEmail() || DEFAULT_EMAIL;
+  try {
+    let raw = localStorage.getItem(getUserStorageKey(email));
+    if (!raw && email === DEFAULT_EMAIL) {
+      // Migrate existing v6 logs seamlessly
+      raw = localStorage.getItem("viswafit_v6") || localStorage.getItem("viswafit_v5") || "{}";
+    }
+    const parsed = JSON.parse(raw || "{}");
+    state = Object.assign({
+      logs: {},
+      measurements: [],
+      ytLinks: {},
+      mealsDone: {},
+      selectedMeals: { breakfast: "bf_1", snack: "sn_1", lunch: "lu_1", dinner: "dn_1" },
+      userPlan: JSON.parse(JSON.stringify(PLAN)),
+      profile: { age: 28, gender: "male", level: "intermediate", equip: "ALL", priorities: ["Shoulders", "Chest"], targetWeight: 73.5, targetKcal: 2350, targetProt: 160 },
+      foodPrefs: { chicken: true, fish: true, goat: true, beef: false, pork: false, eggs: true, paneer: false },
+      theme: state.theme || "light"
+    }, parsed);
+    if (!state.userPlan || !state.userPlan.length) state.userPlan = JSON.parse(JSON.stringify(PLAN));
+  } catch (e) {}
+}
+
+// Override saveState so every user writes to their own isolated bucket
+saveState = function() {
+  const email = getActiveEmail();
+  if (!email) return;
+  try {
+    localStorage.setItem(getUserStorageKey(email), JSON.stringify(state));
+    if (email === DEFAULT_EMAIL) {
+      localStorage.setItem("viswafit_v6", JSON.stringify(state));
+    }
+  } catch (e) {}
+};
+
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
+  document.getElementById("authTabSignup").classList.toggle("active", mode === "signup");
+  document.getElementById("authNameWrap").style.display = mode === "signup" ? "block" : "none";
+  document.getElementById("authPhoneWrap").style.display = mode === "signup" ? "block" : "none";
+  document.getElementById("pwRulesBox").style.display = mode === "signup" ? "grid" : "none";
+  document.getElementById("authSubmitBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
+  const err = document.getElementById("authError");
+  if (err) err.style.display = "none";
+}
+
+function validatePassword(pw) {
+  return {
+    len: pw.length >= 8,
+    cap: /[A-Z]/.test(pw),
+    num: /[0-9]/.test(pw),
+    spc: /[^A-Za-z0-9]/.test(pw)
+  };
+}
+
+function updatePwRules() {
+  const pw = document.getElementById("authPass").value || "";
+  const r = validatePassword(pw);
+  const setRule = (id, ok, txt) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("ok", ok);
+    el.textContent = (ok ? "✓ " : "○ ") + txt;
+  };
+  setRule("prLen", r.len, "8+ characters");
+  setRule("prCap", r.cap, "1 uppercase (A-Z)");
+  setRule("prNum", r.num, "1 number (0-9)");
+  setRule("prSpc", r.spc, "1 special (!@#$)");
+}
+
+function showAuthError(msg) {
+  const err = document.getElementById("authError");
+  if (!err) return;
+  err.textContent = msg;
+  err.style.display = "block";
+}
+
+function handleAuthSubmit() {
+  const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
+  const pw = document.getElementById("authPass").value || "";
+  if (!email || !email.includes("@")) { showAuthError("Please enter a valid email address."); return; }
+
+  const reg = getUsersRegistry();
+
+  if (authMode === "signup") {
+    const name = (document.getElementById("authName").value || "").trim();
+    const phone = (document.getElementById("authPhone").value || "").trim();
+    if (!name) { showAuthError("Please enter your full name."); return; }
+    const v = validatePassword(pw);
+    if (!v.len || !v.cap || !v.num || !v.spc) {
+      showAuthError("Password must be 8+ characters with 1 uppercase, 1 number, and 1 special character.");
+      return;
+    }
+    if (reg[email]) { showAuthError("An account with this email already exists. Please Log In."); return; }
+
+    reg[email] = { name, email, phone, pwHash: hashPw(pw), createdAt: Date.now() };
+    saveUsersRegistry(reg);
+    try { localStorage.setItem(SESSION_KEY, email); } catch (e) {}
+    loadActiveUserState();
+    checkAuthGate();
+    renderAllViews();
+    showToast(`Account created! Welcome, ${name}`);
+  } else {
+    const user = reg[email];
+    if (!user || user.pwHash !== hashPw(pw)) {
+      showAuthError("Invalid email or password.");
+      return;
+    }
+    try { localStorage.setItem(SESSION_KEY, email); } catch (e) {}
+    loadActiveUserState();
+    checkAuthGate();
+    renderAllViews();
+    showToast(`Welcome back, ${user.name}`);
+  }
+}
+
+function checkAuthGate() {
+  getUsersRegistry();
+  const ov = document.getElementById("authOverlay");
+  const email = getActiveEmail();
+  const reg = getUsersRegistry();
+  if (!email || !reg[email]) {
+    if (ov) ov.classList.remove("hidden");
+    return false;
+  }
+  if (ov) ov.classList.add("hidden");
+  const sub = document.querySelector("header span.sub");
+  if (sub) sub.textContent = `${reg[email].name} • ${(state.profile && state.profile.targetWeight) || 73.5} kg Goal`;
+  return true;
+}
+
+function signOutUser() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  document.getElementById("authPass").value = "";
+  setAuthMode("login");
+  document.getElementById("authOverlay").classList.remove("hidden");
+  showToast("Signed out");
+}
+
+function renderAllViews() {
   applyTheme();
-  document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  checkAuthGate();
   renderDayTabs();
   renderWorkoutDay(0);
   renderMuscleMap();
@@ -2572,6 +2760,15 @@ function init() {
   renderMeasurements();
   renderProfileUI();
   populateYtSelect();
+}
+
+function init() {
+  getUsersRegistry();
+  if (getActiveEmail()) loadActiveUserState();
+  applyTheme();
+  document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  checkAuthGate();
+  renderAllViews();
   resumeTimerIfRunning();
 }
 init();

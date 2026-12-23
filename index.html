@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ViswaFit">
-<title>ViswaFit • Solar Clay v12</title>
+<title>ViswaFit • Solar Clay v14</title>
 <style>
   :root {
     --bg: #F6F5F2;
@@ -902,8 +902,9 @@
       <input type="tel" id="authPhone" placeholder="+1 (555) 000-0000">
     </div>
     <div id="authDobWrap" class="auth-field" style="display:none;">
-      <label for="authDob">Date of Birth (Auto-calculates Age)</label>
+      <label for="authDob">Date of Birth (Optional)</label>
       <input type="date" id="authDob">
+      <div class="small-note" style="margin-top:4px;color:var(--amber);font-weight:600;">You can skip this for now, though DOB is essential to calculate your age and generate a personalized diet or workout plan.</div>
     </div>
     <div class="auth-field">
       <label for="authPass">Password</label>
@@ -1030,7 +1031,7 @@
     <div class="brand-mark">VF</div>
     <div>
       <h1>ViswaFit</h1>
-      <span class="sub">73–74 kg Recomp • v12 Solar Clay</span>
+      <span class="sub">73–74 kg Recomp • v14 Solar Clay</span>
     </div>
   </div>
   <div class="header-actions">
@@ -1038,23 +1039,9 @@
     <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" onclick="toggleTheme()">
       <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
     </button>
-    <button class="icon-btn" id="topMenuBtn" aria-label="Account and Settings menu" onclick="toggleTopMenu(event)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
-    </button>
+
   </div>
 </header>
-
-<!-- TOP-RIGHT ACCOUNT & DETAILS MENU (v11) -->
-<div id="profDropdown" class="prof-dropdown">
-  <button class="prof-drop-item" onclick="openProfileSubpage('account')"><span>Account Details</span><span>›</span></button>
-  <button class="prof-drop-item" onclick="openProfileSubpage('goal')"><span>Goal &amp; Targets</span><span>›</span></button>
-  <button class="prof-drop-item" onclick="openProfileSubpage('prefs')"><span>Training Preferences</span><span>›</span></button>
-  <button class="prof-drop-item" onclick="openProfileSubpage('links')"><span>YouTube Form Links</span><span>›</span></button>
-  <button class="prof-drop-item" onclick="openProfileSubpage('backup')"><span>Backup &amp; Restore</span><span>›</span></button>
-  <div class="prof-drop-div"></div>
-  <button class="prof-drop-item danger" onclick="closeTopMenu(); signOutUser();"><span>Sign Out</span><span>↪</span></button>
-</div>
-
 
 <div class="container">
 
@@ -1146,40 +1133,91 @@
           </div>
         </div>
         <div class="anatomy-wrap">
-          <div id="mapFrontWrap" style="width:100%;max-width:210px;">
-            <svg class="muscle-svg" viewBox="0 0 160 300" width="100%">
-              <circle cx="80" cy="24" r="16" fill="#D5D0C5"/>
-              <rect x="71" y="39" width="18" height="12" rx="4" fill="#D5D0C5"/>
-              <ellipse data-muscle="Shoulders" cx="42" cy="64" rx="14" ry="15" onclick="selectMapMuscle('Shoulders')"/>
-              <ellipse data-muscle="Shoulders" cx="118" cy="64" rx="14" ry="15" onclick="selectMapMuscle('Shoulders')"/>
-              <path data-muscle="Chest" d="M52 54 Q80 48 108 54 L106 86 Q80 94 54 86 Z" onclick="selectMapMuscle('Chest')"/>
-              <rect data-muscle="Abs" x="60" y="92" width="40" height="54" rx="10" onclick="selectMapMuscle('Abs')"/>
-              <rect data-muscle="Biceps" x="26" y="79" width="15" height="38" rx="7" onclick="selectMapMuscle('Biceps')"/>
-              <rect data-muscle="Biceps" x="119" y="79" width="15" height="38" rx="7" onclick="selectMapMuscle('Biceps')"/>
-              <rect data-muscle="Forearms" x="20" y="120" width="13" height="38" rx="6" onclick="selectMapMuscle('Forearms')"/>
-              <rect data-muscle="Forearms" x="127" y="120" width="13" height="38" rx="6" onclick="selectMapMuscle('Forearms')"/>
-              <path data-muscle="Quads" d="M54 150 L77 150 L74 214 L56 214 Z" onclick="selectMapMuscle('Quads')"/>
-              <path data-muscle="Quads" d="M83 150 L106 150 L104 214 L86 214 Z" onclick="selectMapMuscle('Quads')"/>
-              <rect data-muscle="Calves" x="56" y="220" width="18" height="52" rx="8" onclick="selectMapMuscle('Calves')"/>
-              <rect data-muscle="Calves" x="86" y="220" width="18" height="52" rx="8" onclick="selectMapMuscle('Calves')"/>
+          <div id="mapFrontWrap" style="width:100%;max-width:240px;">
+                        <svg class="muscle-svg" viewBox="0 0 220 420" width="100%">
+              <!-- Silhouette base -->
+              <g fill="#D5D0C5" opacity="0.28" stroke="none">
+                <path d="M110 14 C96 14 91 26 92 40 C93 50 97 57 101 60 L101 70 C84 74 62 78 52 94 C42 112 36 145 28 182 L18 220 C16 226 14 234 18 236 C22 238 28 228 31 220 L38 202 C44 176 52 146 60 124 L66 158 C64 178 62 198 66 218 L60 278 C58 308 58 336 62 360 L60 398 C60 406 66 410 78 410 C84 410 88 405 86 398 L82 360 C86 336 90 302 96 266 L104 226 L116 226 L124 266 C130 302 134 336 138 360 L134 398 C132 405 136 410 142 410 C154 410 160 406 160 398 L158 360 C162 336 162 308 160 278 L154 218 C158 198 156 178 154 158 L160 124 C168 146 176 176 182 202 L189 220 C192 228 198 238 202 236 C206 234 204 226 202 220 L192 182 C184 145 178 112 168 94 C158 78 136 74 119 70 L119 60 C123 57 127 50 128 40 C129 26 124 14 110 14 Z"/>
+              </g>
+              <!-- Head & Neck -->
+              <path d="M110 16 C98 16 94 26 95 39 C96 51 102 58 110 58 C118 58 124 51 125 39 C126 26 122 16 110 16 Z" fill="#D5D0C5"/>
+              <path d="M101 58 L119 58 L121 72 L99 72 Z" fill="#C9C3B7"/>
+              <!-- Traps / Neck flare -->
+              <path data-muscle="Shoulders" d="M99 68 L74 82 L88 86 L104 75 Z" onclick="selectMapMuscle('Shoulders')"/>
+              <path data-muscle="Shoulders" d="M121 68 L146 82 L132 86 L116 75 Z" onclick="selectMapMuscle('Shoulders')"/>
+              <!-- Deltoids (Shoulders) -->
+              <path data-muscle="Shoulders" d="M74 82 C60 84 48 96 46 114 C46 123 51 128 57 127 C64 118 70 105 76 92 Z" onclick="selectMapMuscle('Shoulders')"/>
+              <path data-muscle="Shoulders" d="M146 82 C160 84 172 96 174 114 C174 123 169 128 163 127 C156 118 150 105 144 92 Z" onclick="selectMapMuscle('Shoulders')"/>
+              <!-- Pectorals (Chest) -->
+              <path data-muscle="Chest" d="M108 82 L80 83 C72 88 68 100 68 113 C72 122 86 126 106 123 C108 122 108 118 108 82 Z" onclick="selectMapMuscle('Chest')"/>
+              <path data-muscle="Chest" d="M112 82 L140 83 C148 88 152 100 152 113 C148 122 134 126 114 123 C112 122 112 118 112 82 Z" onclick="selectMapMuscle('Chest')"/>
+              <!-- Biceps -->
+              <path data-muscle="Biceps" d="M55 129 C46 138 42 156 43 170 C47 173 53 170 57 161 C60 150 61 138 59 129 Z" onclick="selectMapMuscle('Biceps')"/>
+              <path data-muscle="Biceps" d="M165 129 C174 138 178 156 177 170 C173 173 167 170 163 161 C160 150 159 138 161 129 Z" onclick="selectMapMuscle('Biceps')"/>
+              <!-- Forearms -->
+              <path data-muscle="Forearms" d="M41 173 C34 185 28 205 24 221 C28 223 32 220 36 211 C42 198 47 185 49 175 Z" onclick="selectMapMuscle('Forearms')"/>
+              <path data-muscle="Forearms" d="M179 173 C186 185 192 205 196 221 C192 223 188 220 184 211 C178 198 173 185 171 175 Z" onclick="selectMapMuscle('Forearms')"/>
+              <!-- Abs (6-pack + lower abs + obliques) -->
+              <path data-muscle="Abs" d="M90 128 L108 128 L108 147 L91 147 Z" onclick="selectMapMuscle('Abs')"/>
+              <path data-muscle="Abs" d="M112 128 L130 128 L129 147 L112 147 Z" onclick="selectMapMuscle('Abs')"/>
+              <path data-muscle="Abs" d="M91 151 L108 151 L108 170 L92 170 Z" onclick="selectMapMuscle('Abs')"/>
+              <path data-muscle="Abs" d="M112 151 L129 151 L128 170 L112 170 Z" onclick="selectMapMuscle('Abs')"/>
+              <path data-muscle="Abs" d="M92 174 L108 174 L108 195 L94 195 Z" onclick="selectMapMuscle('Abs')"/>
+              <path data-muscle="Abs" d="M112 174 L128 174 L126 195 L112 195 Z" onclick="selectMapMuscle('Abs')"/>
+              <path data-muscle="Abs" d="M95 199 L109 199 L109 224 C102 222 97 212 95 199 Z" onclick="selectMapMuscle('Abs')"/>
+              <path data-muscle="Abs" d="M125 199 L111 199 L111 224 C118 222 123 212 125 199 Z" onclick="selectMapMuscle('Abs')"/>
+              <!-- Obliques -->
+              <path data-muscle="Abs" d="M72 125 C69 142 70 162 74 180 L87 194 L87 128 Z" onclick="selectMapMuscle('Abs')"/>
+              <path data-muscle="Abs" d="M148 125 C151 142 150 162 146 180 L133 194 L133 128 Z" onclick="selectMapMuscle('Abs')"/>
+              <!-- Quadriceps (outer sweep + central + teardrop) -->
+              <path data-muscle="Quads" d="M70 210 C60 228 58 260 66 294 L76 286 C76 258 78 232 82 214 Z" onclick="selectMapMuscle('Quads')"/>
+              <path data-muscle="Quads" d="M84 216 C80 242 79 272 82 302 C89 298 94 276 96 244 C96 230 92 220 84 216 Z" onclick="selectMapMuscle('Quads')"/>
+              <path data-muscle="Quads" d="M98 222 C99 246 97 272 91 298 C98 292 103 272 104 246 C104 234 102 226 98 222 Z" onclick="selectMapMuscle('Quads')"/>
+              <path data-muscle="Quads" d="M150 210 C160 228 162 260 154 294 L144 286 C144 258 142 232 138 214 Z" onclick="selectMapMuscle('Quads')"/>
+              <path data-muscle="Quads" d="M136 216 C140 242 141 272 138 302 C131 298 126 276 124 244 C124 230 128 220 136 216 Z" onclick="selectMapMuscle('Quads')"/>
+              <path data-muscle="Quads" d="M122 222 C121 246 123 272 129 298 C122 292 117 272 116 246 C116 234 118 226 122 222 Z" onclick="selectMapMuscle('Quads')"/>
+              <!-- Calves (front tibialis/gastroc) -->
+              <path data-muscle="Calves" d="M68 312 C61 330 61 356 68 386 L74 378 C73 352 74 330 78 314 Z" onclick="selectMapMuscle('Calves')"/>
+              <path data-muscle="Calves" d="M84 316 C81 338 80 364 81 388 L88 378 C91 354 91 332 84 316 Z" onclick="selectMapMuscle('Calves')"/>
+              <path data-muscle="Calves" d="M152 312 C159 330 159 356 152 386 L146 378 C147 352 146 330 142 314 Z" onclick="selectMapMuscle('Calves')"/>
+              <path data-muscle="Calves" d="M136 316 C139 338 140 364 139 388 L132 378 C129 354 129 332 136 316 Z" onclick="selectMapMuscle('Calves')"/>
             </svg>
           </div>
-          <div id="mapBackWrap" style="width:100%;max-width:210px;display:none;">
-            <svg class="muscle-svg" viewBox="0 0 160 300" width="100%">
-              <circle cx="80" cy="24" r="16" fill="#D5D0C5"/>
-              <rect x="71" y="39" width="18" height="12" rx="4" fill="#D5D0C5"/>
-              <ellipse data-muscle="Shoulders" cx="42" cy="64" rx="14" ry="15" onclick="selectMapMuscle('Shoulders')"/>
-              <ellipse data-muscle="Shoulders" cx="118" cy="64" rx="14" ry="15" onclick="selectMapMuscle('Shoulders')"/>
-              <path data-muscle="Back" d="M48 54 L112 54 L102 126 L58 126 Z" onclick="selectMapMuscle('Back')"/>
-              <rect data-muscle="Triceps" x="26" y="79" width="15" height="38" rx="7" onclick="selectMapMuscle('Triceps')"/>
-              <rect data-muscle="Triceps" x="119" y="79" width="15" height="38" rx="7" onclick="selectMapMuscle('Triceps')"/>
-              <rect data-muscle="Forearms" x="20" y="120" width="13" height="38" rx="6" onclick="selectMapMuscle('Forearms')"/>
-              <rect data-muscle="Forearms" x="127" y="120" width="13" height="38" rx="6" onclick="selectMapMuscle('Forearms')"/>
-              <ellipse data-muscle="Glutes" cx="80" cy="144" rx="28" ry="18" onclick="selectMapMuscle('Glutes')"/>
-              <rect data-muscle="Hamstrings" x="54" y="166" width="23" height="48" rx="9" onclick="selectMapMuscle('Hamstrings')"/>
-              <rect data-muscle="Hamstrings" x="83" y="166" width="23" height="48" rx="9" onclick="selectMapMuscle('Hamstrings')"/>
-              <rect data-muscle="Calves" x="56" y="220" width="18" height="52" rx="8" onclick="selectMapMuscle('Calves')"/>
-              <rect data-muscle="Calves" x="86" y="220" width="18" height="52" rx="8" onclick="selectMapMuscle('Calves')"/>
+          <div id="mapBackWrap" style="width:100%;max-width:240px;display:none;">
+                        <svg class="muscle-svg" viewBox="0 0 220 420" width="100%">
+              <!-- Silhouette base -->
+              <g fill="#D5D0C5" opacity="0.28" stroke="none">
+                <path d="M110 14 C96 14 91 26 92 40 C93 50 97 57 101 60 L101 70 C84 74 62 78 52 94 C42 112 36 145 28 182 L18 220 C16 226 14 234 18 236 C22 238 28 228 31 220 L38 202 C44 176 52 146 60 124 L66 158 C64 178 62 198 66 218 L60 278 C58 308 58 336 62 360 L60 398 C60 406 66 410 78 410 C84 410 88 405 86 398 L82 360 C86 336 90 302 96 266 L104 226 L116 226 L124 266 C130 302 134 336 138 360 L134 398 C132 405 136 410 142 410 C154 410 160 406 160 398 L158 360 C162 336 162 308 160 278 L154 218 C158 198 156 178 154 158 L160 124 C168 146 176 176 182 202 L189 220 C192 228 198 238 202 236 C206 234 204 226 202 220 L192 182 C184 145 178 112 168 94 C158 78 136 74 119 70 L119 60 C123 57 127 50 128 40 C129 26 124 14 110 14 Z"/>
+              </g>
+              <!-- Head & Neck -->
+              <path d="M110 16 C98 16 94 26 95 39 C96 51 102 58 110 58 C118 58 124 51 125 39 C126 26 122 16 110 16 Z" fill="#D5D0C5"/>
+              <!-- Upper Traps / Back diamond -->
+              <path data-muscle="Back" d="M101 60 L119 60 L134 86 L110 132 L86 86 Z" onclick="selectMapMuscle('Back')"/>
+              <!-- Rear Delts / Shoulders -->
+              <path data-muscle="Shoulders" d="M74 82 C60 84 48 96 46 114 C46 123 51 128 57 127 C64 118 70 105 76 92 Z" onclick="selectMapMuscle('Shoulders')"/>
+              <path data-muscle="Shoulders" d="M146 82 C160 84 172 96 174 114 C174 123 169 128 163 127 C156 118 150 105 144 92 Z" onclick="selectMapMuscle('Shoulders')"/>
+              <!-- Lats & Mid/Lower Back -->
+              <path data-muscle="Back" d="M76 96 L94 128 L108 176 L84 176 C74 156 68 130 70 106 Z" onclick="selectMapMuscle('Back')"/>
+              <path data-muscle="Back" d="M144 96 L126 128 L112 176 L136 176 C146 156 152 130 150 106 Z" onclick="selectMapMuscle('Back')"/>
+              <!-- Triceps -->
+              <path data-muscle="Triceps" d="M55 129 C46 138 42 156 43 170 C47 173 53 170 57 161 C60 150 61 138 59 129 Z" onclick="selectMapMuscle('Triceps')"/>
+              <path data-muscle="Triceps" d="M165 129 C174 138 178 156 177 170 C173 173 167 170 163 161 C160 150 159 138 161 129 Z" onclick="selectMapMuscle('Triceps')"/>
+              <!-- Forearms -->
+              <path data-muscle="Forearms" d="M41 173 C34 185 28 205 24 221 C28 223 32 220 36 211 C42 198 47 185 49 175 Z" onclick="selectMapMuscle('Forearms')"/>
+              <path data-muscle="Forearms" d="M179 173 C186 185 192 205 196 221 C192 223 188 220 184 211 C178 198 173 185 171 175 Z" onclick="selectMapMuscle('Forearms')"/>
+              <!-- Glutes -->
+              <path data-muscle="Glutes" d="M72 182 L108 182 L108 224 C88 228 72 216 68 198 C68 190 70 185 72 182 Z" onclick="selectMapMuscle('Glutes')"/>
+              <path data-muscle="Glutes" d="M148 182 L112 182 L112 224 C132 228 148 216 152 198 C152 190 150 185 148 182 Z" onclick="selectMapMuscle('Glutes')"/>
+              <!-- Hamstrings -->
+              <path data-muscle="Hamstrings" d="M70 226 C64 252 64 282 72 304 L88 298 C90 272 90 246 86 228 Z" onclick="selectMapMuscle('Hamstrings')"/>
+              <path data-muscle="Hamstrings" d="M90 228 C94 250 96 276 94 300 C102 292 105 268 104 234 Z" onclick="selectMapMuscle('Hamstrings')"/>
+              <path data-muscle="Hamstrings" d="M150 226 C156 252 156 282 148 304 L132 298 C130 272 130 246 134 228 Z" onclick="selectMapMuscle('Hamstrings')"/>
+              <path data-muscle="Hamstrings" d="M130 228 C126 250 124 276 126 300 C118 292 115 268 116 234 Z" onclick="selectMapMuscle('Hamstrings')"/>
+              <!-- Calves (Gastrocnemius diamond) -->
+              <path data-muscle="Calves" d="M72 316 C64 334 64 358 72 384 L79 362 L79 322 Z" onclick="selectMapMuscle('Calves')"/>
+              <path data-muscle="Calves" d="M83 316 C92 334 92 358 84 384 L81 362 L81 322 Z" onclick="selectMapMuscle('Calves')"/>
+              <path data-muscle="Calves" d="M148 316 C156 334 156 358 148 384 L141 362 L141 322 Z" onclick="selectMapMuscle('Calves')"/>
+              <path data-muscle="Calves" d="M137 316 C128 334 128 358 136 384 L139 362 L139 322 Z" onclick="selectMapMuscle('Calves')"/>
             </svg>
           </div>
           <button class="btn btn-sm btn-outline" style="margin-top:8px;" onclick="flipBodyMap()">
@@ -1423,6 +1461,7 @@
           <div style="flex:1;min-width:0;">
             <div style="font-size:1.18rem;font-weight:800;letter-spacing:-0.02em;" id="profDispName">Viswanath</div>
             <div class="small-note" id="profDispEmail">vvissu55@gmail.com</div>
+            <div class="small-note" id="profDispDob" style="margin-top:2px;font-weight:600;"></div>
             <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
               <span class="badge" id="profBadgeGoal">73.5 kg Goal</span>
               <span class="badge green" id="profBadgeLevel">Intermediate</span>
@@ -2866,6 +2905,17 @@ function renderProfileUI() {
   setTxt("profAvatar", (u.name || "V").charAt(0).toUpperCase());
   setTxt("profDispName", u.name || "Viswanath");
   setTxt("profDispEmail", u.email || DEFAULT_EMAIL);
+  const dobEl = document.getElementById("profDispDob");
+  if (dobEl) {
+    if (u.dob) {
+      const ageVal = calcAgeFromDob(u.dob);
+      dobEl.style.color = "var(--ink-muted)";
+      dobEl.innerHTML = `DOB: ${u.dob}${ageVal ? ' (' + ageVal + ' yrs)' : ''}`;
+    } else {
+      dobEl.style.color = "var(--amber)";
+      dobEl.innerHTML = `<a href="#" onclick="openProfileSubpage('account');return false;" style="color:var(--amber);text-decoration:underline;">+ Add Date of Birth (for personalized plans)</a>`;
+    }
+  }
   setTxt("profBadgeGoal", `${state.profile.targetWeight || 73.5} kg Goal`);
   setTxt("profBadgeLevel", (state.profile.level || "intermediate").charAt(0).toUpperCase() + (state.profile.level || "intermediate").slice(1));
   setTxt("profStatKcal", (state.profile.targetKcal || 2350).toLocaleString());
@@ -3079,7 +3129,7 @@ function handleAuthSubmit() {
     checkAuthGate();
     renderAllViews();
     openOnboarding();
-    showToast(`Account created! Welcome, ${name}`);
+    showToast(dob ? `Account created! Welcome, ${name}` : `Welcome, ${name}! Add DOB in Profile for personalized plans.`);
   } else {
     const user = reg[email];
     if (!user || user.pwHash !== hashPw(pw)) {
@@ -3132,22 +3182,7 @@ function renderAllViews() {
 
 
 // ===== v11: TOP-RIGHT MENU & PROFILE SUB-PAGES =====
-function toggleTopMenu(e) {
-  if (e) e.stopPropagation();
-  const dd = document.getElementById("profDropdown");
-  if (dd) dd.classList.toggle("open");
-}
-function closeTopMenu() {
-  const dd = document.getElementById("profDropdown");
-  if (dd) dd.classList.remove("open");
-}
-document.addEventListener("click", (e) => {
-  const dd = document.getElementById("profDropdown");
-  const btn = document.getElementById("topMenuBtn");
-  if (dd && dd.classList.contains("open") && !dd.contains(e.target) && (!btn || !btn.contains(e.target))) {
-    dd.classList.remove("open");
-  }
-});
+
 
 function hideAllProfileViews() {
   const ids = ["profMainView", "profSub_account", "profSub_goal", "profSub_prefs", "profSub_links", "profSub_backup"];
@@ -3160,7 +3195,6 @@ function backToProfileMain() {
   renderProfileUI();
 }
 function openProfileSubpage(page) {
-  closeTopMenu();
   // Ensure Profile tab is active
   document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
   document.getElementById("tab-settings").classList.add("active");

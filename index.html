@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ViswaFit">
-<title>ViswaFit • Solar Clay v11</title>
+<title>ViswaFit • Solar Clay v12</title>
 <style>
   :root {
     --bg: #F6F5F2;
@@ -820,6 +820,53 @@
     font-weight: 800;
     letter-spacing: -0.02em;
   }
+
+  /* v12: Onboarding Wizard & Plan Generator */
+  .ob-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 95;
+    overflow-y: auto;
+    padding: 20px 16px 40px;
+    display: none;
+  }
+  .ob-overlay.open { display: block; animation: fadeSlide 0.22s ease; }
+  .ob-card {
+    max-width: 520px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 22px 18px;
+    box-shadow: var(--shadow-lg);
+  }
+  .ob-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 14px 0 6px;
+    display: block;
+  }
+  .day-chip {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    min-width: 44px;
+    text-align: center;
+  }
+  .day-chip.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: transparent;
+  }
 </style>
 </head>
 <body>
@@ -854,6 +901,10 @@
       <label for="authPhone">Phone (Optional)</label>
       <input type="tel" id="authPhone" placeholder="+1 (555) 000-0000">
     </div>
+    <div id="authDobWrap" class="auth-field" style="display:none;">
+      <label for="authDob">Date of Birth (Auto-calculates Age)</label>
+      <input type="date" id="authDob">
+    </div>
     <div class="auth-field">
       <label for="authPass">Password</label>
       <input type="password" id="authPass" placeholder="Min 8 chars, A-Z, 0-9, !@#$" oninput="updatePwRules()">
@@ -871,12 +922,115 @@
   </div>
 </div>
 
+
+<!-- STEP 2: ONBOARDING SETUP WIZARD & PLAN GENERATOR (v12) -->
+<div id="onboardingOverlay" class="ob-overlay">
+  <div class="ob-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div style="font-size:1.28rem;font-weight:800;letter-spacing:-0.02em;">Initial Setup</div>
+      <span class="badge">Step 2</span>
+    </div>
+    <div class="small-note" style="margin-bottom:10px;">Tell us about your goals and schedule to generate your tailored Diet &amp; Workout plans.</div>
+
+    <span class="ob-label">a. Primary Goal</span>
+    <select id="obGoal">
+      <option value="bulk">Build Muscle &amp; Gain Weight</option>
+      <option value="cut">Get Lean &amp; Weight Loss</option>
+      <option value="recomp">Body Recomp (Maintain Weight)</option>
+    </select>
+
+    <span class="ob-label">b. Training Preference</span>
+    <select id="obMode">
+      <option value="gym">Gym</option>
+      <option value="home">Home Workout</option>
+      <option value="bodyweight">Bodyweight Only</option>
+      <option value="mix">Mix (Gym + Home)</option>
+    </select>
+
+    <span class="ob-label">c. Workouts Per Week &amp; Specific Days</span>
+    <select id="obDaysCount" onchange="syncObDaysLimit()" style="margin-bottom:8px;">
+      <option value="1">1 day / week</option>
+      <option value="2">2 days / week</option>
+      <option value="3">3 days / week</option>
+      <option value="4">4 days / week</option>
+      <option value="5" selected>5 days / week</option>
+      <option value="6">6 days / week</option>
+      <option value="7">7 days / week</option>
+    </select>
+    <div class="pill-group" id="obDaysChips">
+      <button type="button" class="day-chip active" data-day="Mon" onclick="toggleObDay(this)">Mon</button>
+      <button type="button" class="day-chip active" data-day="Tue" onclick="toggleObDay(this)">Tue</button>
+      <button type="button" class="day-chip active" data-day="Wed" onclick="toggleObDay(this)">Wed</button>
+      <button type="button" class="day-chip active" data-day="Thu" onclick="toggleObDay(this)">Thu</button>
+      <button type="button" class="day-chip active" data-day="Fri" onclick="toggleObDay(this)">Fri</button>
+      <button type="button" class="day-chip" data-day="Sat" onclick="toggleObDay(this)">Sat</button>
+      <button type="button" class="day-chip" data-day="Sun" onclick="toggleObDay(this)">Sun</button>
+    </div>
+
+    <div class="meas-grid" style="margin-top:6px;">
+      <div>
+        <span class="ob-label">d. Duration</span>
+        <select id="obDuration">
+          <option value="30">30 min</option>
+          <option value="45">45 min</option>
+          <option value="60" selected>60 min</option>
+          <option value="75">75+ min</option>
+        </select>
+      </div>
+      <div>
+        <span class="ob-label">e. Experience</span>
+        <select id="obExp">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+    </div>
+
+    <span class="ob-label">f. Training Split</span>
+    <select id="obSplit">
+      <option value="full">Full Body</option>
+      <option value="upper_lower">Upper / Lower</option>
+      <option value="ppl">Push / Pull / Legs</option>
+      <option value="specific">Specific Focus Areas</option>
+    </select>
+
+    <span class="ob-label">g. Equipment Preference</span>
+    <div class="pill-group" id="obEquipChips">
+      <button type="button" class="chip-btn active" data-eq="ALL" onclick="selectObEquip(this)">All Equipment</button>
+      <button type="button" class="chip-btn" data-eq="DUMBBELL" onclick="selectObEquip(this)">Dumbbell</button>
+      <button type="button" class="chip-btn" data-eq="MACHINE" onclick="selectObEquip(this)">Machine</button>
+      <button type="button" class="chip-btn" data-eq="CARDIO" onclick="selectObEquip(this)">Cardio</button>
+    </div>
+
+    <span class="ob-label">Personal Details</span>
+    <div class="meas-grid">
+      <div><label>Weight (kg)</label><input type="number" step="0.5" id="obWeight" placeholder="73.5" value="73.5"></div>
+      <div><label>Age</label><input type="number" id="obAge" placeholder="28" value="28"></div>
+      <div><label>Height (cm)</label><input type="number" id="obHeight" placeholder="175" value="175"></div>
+      <div><label>Gender</label>
+        <select id="obGender">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;">
+      <button type="button" class="btn btn-green" onclick="generateDietPlanFromOb()">Generate Diet Plan</button>
+      <button type="button" class="btn" onclick="generateWorkoutPlanFromOb()">Generate Workout Plan</button>
+    </div>
+    <button type="button" id="obContinueBtn" class="btn btn-dark" style="width:100%;margin-top:10px;display:none;" onclick="finishOnboarding()">Go to My Plan →</button>
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="skipOnboarding()">Keep Existing / Skip</button>
+  </div>
+</div>
+
 <header>
   <div class="brand-row">
     <div class="brand-mark">VF</div>
     <div>
       <h1>ViswaFit</h1>
-      <span class="sub">73–74 kg Recomp • v11 Solar Clay</span>
+      <span class="sub">73–74 kg Recomp • v12 Solar Clay</span>
     </div>
   </div>
   <div class="header-actions">
@@ -1305,6 +1459,8 @@
           <span style="color:var(--ink-muted);font-size:1.2rem;">›</span>
         </div>
       </div>
+
+      <button class="btn btn-outline" style="width:100%;margin-top:4px;padding:13px;color:var(--red);border-color:rgba(201,58,58,0.28);background:var(--red-soft);" onclick="signOutUser()">Sign Out</button>
     </div>
 
     <!-- SUB-PAGE: ACCOUNT -->
@@ -1317,8 +1473,8 @@
         <div class="auth-field"><label for="acctName">Full Name</label><input type="text" id="acctName" placeholder="Your name"></div>
         <div class="auth-field"><label for="acctEmail">Email</label><input type="email" id="acctEmail" disabled style="opacity:0.7;"></div>
         <div class="auth-field"><label for="acctPhone">Phone (Optional)</label><input type="tel" id="acctPhone" placeholder="+1 (555) 000-0000"></div>
+        <div class="auth-field"><label for="acctDob">Date of Birth</label><input type="date" id="acctDob"></div>
         <button class="btn" style="width:100%;margin-top:4px;" onclick="saveAccountDetails()">Save Account</button>
-        <button class="btn btn-outline" style="width:100%;margin-top:10px;color:var(--red);" onclick="signOutUser()">Sign Out</button>
       </div>
     </div>
 
@@ -2718,6 +2874,7 @@ function renderProfileUI() {
   if (document.getElementById("acctName")) document.getElementById("acctName").value = u.name || "";
   if (document.getElementById("acctEmail")) document.getElementById("acctEmail").value = u.email || "";
   if (document.getElementById("acctPhone")) document.getElementById("acctPhone").value = u.phone || "";
+  if (document.getElementById("acctDob")) document.getElementById("acctDob").value = u.dob || "";
   if (document.getElementById("profGoalType")) document.getElementById("profGoalType").value = state.profile.goalType || "recomp";
 }
 function saveProfile() {
@@ -2855,6 +3012,7 @@ function setAuthMode(mode) {
   document.getElementById("authTabSignup").classList.toggle("active", mode === "signup");
   document.getElementById("authNameWrap").style.display = mode === "signup" ? "block" : "none";
   document.getElementById("authPhoneWrap").style.display = mode === "signup" ? "block" : "none";
+  if (document.getElementById("authDobWrap")) document.getElementById("authDobWrap").style.display = mode === "signup" ? "block" : "none";
   document.getElementById("pwRulesBox").style.display = mode === "signup" ? "grid" : "none";
   document.getElementById("authSubmitBtn").textContent = mode === "signup" ? "Create Account" : "Log In";
   const err = document.getElementById("authError");
@@ -2910,12 +3068,17 @@ function handleAuthSubmit() {
     }
     if (reg[email]) { showAuthError("An account with this email already exists. Please Log In."); return; }
 
-    reg[email] = { name, email, phone, pwHash: hashPw(pw), createdAt: Date.now() };
+    const dob = (document.getElementById("authDob") && document.getElementById("authDob").value) || "";
+    const calcAge = calcAgeFromDob(dob) || 28;
+    reg[email] = { name, email, phone, dob, pwHash: hashPw(pw), createdAt: Date.now() };
     saveUsersRegistry(reg);
     try { localStorage.setItem(SESSION_KEY, email); } catch (e) {}
     loadActiveUserState();
+    state.profile.age = calcAge;
+    saveState();
     checkAuthGate();
     renderAllViews();
+    openOnboarding();
     showToast(`Account created! Welcome, ${name}`);
   } else {
     const user = reg[email];
@@ -3018,10 +3181,150 @@ function saveAccountDetails() {
   const phone = (document.getElementById("acctPhone").value || "").trim();
   reg[email].name = name;
   reg[email].phone = phone;
+  const dobVal = (document.getElementById("acctDob") && document.getElementById("acctDob").value) || "";
+  if (dobVal) { reg[email].dob = dobVal; const a = calcAgeFromDob(dobVal); if (a) state.profile.age = a; saveState(); }
   saveUsersRegistry(reg);
   renderProfileUI();
   checkAuthGate();
   showToast("Account details saved");
+}
+
+
+// ===== v12: DOB AGE CALCULATOR & STEP 2 ONBOARDING WIZARD =====
+let obSelectedEquip = "ALL";
+let obDietGenerated = false;
+let obWorkoutGenerated = false;
+
+function calcAgeFromDob(dobStr) {
+  if (!dobStr) return null;
+  const dob = new Date(dobStr);
+  if (isNaN(dob.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  return Math.max(10, Math.min(100, age));
+}
+
+function openOnboarding() {
+  obDietGenerated = false;
+  obWorkoutGenerated = false;
+  const email = getActiveEmail();
+  const reg = getUsersRegistry();
+  const dob = (email && reg[email] && reg[email].dob) || "";
+  const age = calcAgeFromDob(dob) || (state.profile && state.profile.age) || 28;
+  if (document.getElementById("obAge")) document.getElementById("obAge").value = age;
+  if (document.getElementById("obContinueBtn")) document.getElementById("obContinueBtn").style.display = "none";
+  document.getElementById("onboardingOverlay").classList.add("open");
+}
+
+function skipOnboarding() {
+  state.onboardingDone = true;
+  saveState();
+  document.getElementById("onboardingOverlay").classList.remove("open");
+}
+
+function finishOnboarding() {
+  state.onboardingDone = true;
+  saveState();
+  document.getElementById("onboardingOverlay").classList.remove("open");
+  renderAllViews();
+  showToast("Your custom plans are ready!");
+}
+
+function toggleObDay(btn) {
+  btn.classList.toggle("active");
+}
+function syncObDaysLimit() {
+  const n = parseInt(document.getElementById("obDaysCount").value, 10) || 5;
+  const chips = document.querySelectorAll("#obDaysChips .day-chip");
+  chips.forEach((c, i) => c.classList.toggle("active", i < n));
+}
+function selectObEquip(btn) {
+  document.querySelectorAll("#obEquipChips .chip-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  obSelectedEquip = btn.getAttribute("data-eq") || "ALL";
+}
+
+function generateDietPlanFromOb() {
+  const goal = document.getElementById("obGoal").value;
+  const weight = parseFloat(document.getElementById("obWeight").value) || 73.5;
+  const age = parseInt(document.getElementById("obAge").value, 10) || 28;
+  const height = parseFloat(document.getElementById("obHeight").value) || 175;
+  const gender = document.getElementById("obGender").value;
+  const days = parseInt(document.getElementById("obDaysCount").value, 10) || 5;
+
+  // Mifflin-St Jeor BMR
+  const bmr = 10 * weight + 6.25 * height - 5 * age + (gender === "male" ? 5 : -161);
+  const mult = days >= 6 ? 1.65 : (days >= 4 ? 1.52 : (days >= 2 ? 1.38 : 1.25));
+  let tdee = Math.round(bmr * mult);
+  if (goal === "bulk") tdee += 300;
+  else if (goal === "cut") tdee -= 400;
+
+  const prot = Math.round(weight * 2.1); // ~2.1g/kg bodyweight
+  state.profile = Object.assign(state.profile || {}, {
+    age, gender, height, goalType: goal, targetWeight: weight,
+    targetKcal: tdee, targetProt: prot,
+    level: document.getElementById("obExp").value,
+    equip: obSelectedEquip === "DUMBBELL" ? "DUMBBELL" : (obSelectedEquip === "MACHINE" ? "PLANET" : "ALL")
+  });
+  saveState();
+  obDietGenerated = true;
+  document.getElementById("obContinueBtn").style.display = "block";
+  showToast(`Diet generated: ${tdee} kcal • ${prot}g protein`);
+}
+
+function generateWorkoutPlanFromOb() {
+  const days = parseInt(document.getElementById("obDaysCount").value, 10) || 5;
+  const selectedDayNames = Array.from(document.querySelectorAll("#obDaysChips .day-chip.active")).map(b => b.getAttribute("data-day"));
+  const exp = document.getElementById("obExp").value;
+  const mode = document.getElementById("obMode").value;
+  const dur = parseInt(document.getElementById("obDuration").value, 10) || 60;
+  const maxEx = dur <= 30 ? 4 : (dur <= 45 ? 5 : (dur <= 60 ? 6 : 8));
+  const split = document.getElementById("obSplit").value;
+
+  const pool = GYM_WORKOUTS_DB.filter(e => {
+    if (mode === "bodyweight") return e.equip === "Bodyweight";
+    if (obSelectedEquip === "DUMBBELL") return e.equip === "Dumbbell" || e.equip === "Bodyweight";
+    if (obSelectedEquip === "MACHINE") return e.equip === "Machine" || e.equip === "Cable" || e.equip === "Smith";
+    return true;
+  });
+  const pickFrom = (muscles, count) => {
+    const out = [];
+    muscles.forEach(m => {
+      const mList = pool.filter(e => e.muscle === m);
+      mList.slice(0, Math.max(1, Math.ceil(count / muscles.length))).forEach(item => {
+        if (out.length < count && !out.some(x => x.name === item.name)) {
+          out.push({ id: `${item.id}_${Date.now().toString(36)}_${out.length}`, name: item.name, sets: exp === "beginner" ? "3 x 10–15" : item.sets, note: `${item.equip} • ${item.note}` });
+        }
+      });
+    });
+    return out.length ? out : [{ id: "bw_push_" + Date.now(), name: "Push-Ups", sets: "3 x 10–15", note: "Controlled tempo" }];
+  };
+
+  const templates = split === "full"
+    ? [["Full Body A", ["Chest","Back","Quads","Shoulders","Abs"]], ["Full Body B", ["Back","Glutes","Chest","Biceps","Triceps"]]]
+    : split === "ppl"
+      ? [["Push (Chest/Delts/Tri)", ["Chest","Shoulders","Triceps"]], ["Pull (Back/Bi)", ["Back","Biceps","Forearms"]], ["Legs (Quads/Glutes/Ham)", ["Quads","Glutes","Hamstrings","Calves"]]]
+      : [["Upper Body", ["Chest","Back","Shoulders","Biceps","Triceps"]], ["Lower Body + Core", ["Quads","Glutes","Hamstrings","Calves","Abs"]]];
+
+  const newPlan = [];
+  for (let i = 0; i < days; i++) {
+    const tpl = templates[i % templates.length];
+    const dayLabel = selectedDayNames[i] ? `Day ${i+1} (${selectedDayNames[i]})` : `Day ${i+1}`;
+    newPlan.push({
+      day: dayLabel,
+      focus: tpl[0],
+      warmup: "5 min light cardio + dynamic joint mobility",
+      stretch: "5 min static stretching for trained muscles",
+      exercises: pickFrom(tpl[1], maxEx)
+    });
+  }
+  state.userPlan = newPlan;
+  saveState();
+  obWorkoutGenerated = true;
+  document.getElementById("obContinueBtn").style.display = "block";
+  showToast(`Workout plan generated (${days} days)`);
 }
 
 function init() {

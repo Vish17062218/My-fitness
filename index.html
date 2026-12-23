@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ViswaFit">
-<title>ViswaFit • Solar Clay v8</title>
+<title>ViswaFit • Solar Clay v9</title>
 <style>
   :root {
     --bg: #F6F5F2;
@@ -683,16 +683,94 @@
     padding: 18px;
     box-shadow: var(--shadow-lg);
   }
+
+  /* v9: Login Overlay & Home Muscle Dropdown Highlight */
+  .auth-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .auth-overlay.hidden { display: none; }
+  .auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 28px 22px;
+    box-shadow: var(--shadow-lg);
+  }
+  .auth-field { margin-bottom: 12px; }
+  .auth-field label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .map-legend {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-top: 8px;
+  }
+  .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot-sw { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+  .home-filter-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
 </style>
 </head>
 <body>
+
+<!-- LOCAL LOGIN / PROFILE GATE (v9) -->
+<div id="authOverlay" class="auth-overlay hidden">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+      <div class="brand-mark" style="width:42px;height:42px;font-size:1.1rem;border-radius:13px;">VF</div>
+      <div>
+        <div style="font-size:1.35rem;font-weight:800;letter-spacing:-0.025em;">ViswaFit</div>
+        <div class="small-note">Sign in to sync your targets &amp; progress</div>
+      </div>
+    </div>
+    <div class="auth-field">
+      <label for="authName">Your Name</label>
+      <input type="text" id="authName" placeholder="e.g. Viswanath">
+    </div>
+    <div class="auth-field">
+      <label for="authEmail">Email</label>
+      <input type="email" id="authEmail" placeholder="you@example.com">
+    </div>
+    <div class="auth-field">
+      <label for="authPin">4-Digit PIN (Optional)</label>
+      <input type="password" inputmode="numeric" maxlength="4" id="authPin" placeholder="••••">
+    </div>
+    <button class="btn" style="width:100%;padding:13px;margin-top:6px;font-size:0.94rem;" onclick="loginUser()">Continue to Home</button>
+    <div class="small-note" style="text-align:center;margin-top:12px;">Stored locally on this device. No cloud password required.</div>
+  </div>
+</div>
+
 
 <header>
   <div class="brand-row">
     <div class="brand-mark">VF</div>
     <div>
       <h1>ViswaFit</h1>
-      <span class="sub">73–74 kg Recomp • v8 Solar Clay</span>
+      <span class="sub">73–74 kg Recomp • v9 Solar Clay</span>
     </div>
   </div>
   <div class="header-actions">
@@ -706,7 +784,7 @@
 <div class="container">
 
   <!-- TRAIN TAB -->
-  <div id="tab-workout" class="section active">
+  <div id="tab-workout" class="section">
     <div class="timer-bar">
       <div>
         <div style="font-size:0.68rem;color:var(--ink-muted);font-weight:700;letter-spacing:0.05em;">PLANK &amp; HOLD</div>
@@ -751,7 +829,7 @@
   </div>
 
   <!-- BODY & RECOVERY TAB -->
-  <div id="tab-body" class="section">
+  <div id="tab-body" class="section active">
     <div class="seg-ctrl">
       <button class="seg-btn active" id="segBodyRec" onclick="switchBodySub('recovery')">Recovery Map</button>
       <button class="seg-btn" id="segBodyRes" onclick="switchBodySub('results')">Strength &amp; PRs</button>
@@ -759,6 +837,29 @@
 
     <div id="bodySubRecovery">
       <div class="card">
+        <label class="dropdown-label" for="homeMuscleSelect">Select Workout / Muscle Group</label>
+        <div class="home-filter-row">
+          <div class="select-wrap" style="margin-bottom:0;">
+            <select id="homeMuscleSelect" class="meal-select" onchange="selectMapMuscle(this.value)">
+              <option value="ALL">All Workouts (Entire Body)</option>
+              <option value="Chest">Chest Workouts</option>
+              <option value="Shoulders">Shoulders &amp; Delts</option>
+              <option value="Back">Back &amp; Lats</option>
+              <option value="Biceps">Biceps</option>
+              <option value="Triceps">Triceps</option>
+              <option value="Forearms">Forearms</option>
+              <option value="Quads">Quads</option>
+              <option value="Glutes">Glutes &amp; Hips</option>
+              <option value="Hamstrings">Hamstrings</option>
+              <option value="Calves">Calves</option>
+              <option value="Abs">Abs / Core</option>
+            </select>
+            <span class="select-arrow">▼</span>
+          </div>
+          <button class="btn btn-sm btn-soft" style="height:44px;padding:0 12px;" onclick="flipBodyMap()">
+            <span id="flipLabelTop">Back</span>
+          </button>
+        </div>
         <div class="anatomy-stats">
           <div class="stat-tile">
             <div class="stat-num" id="statDaysSince">-</div>
@@ -811,6 +912,10 @@
             <span id="flipLabel">Show Back View</span>
           </button>
         </div>
+        <div class="map-legend">
+            <span><i class="dot-sw" style="background:var(--green);"></i>Fresh / Ready (≥70%)</span>
+            <span><i class="dot-sw" style="background:var(--red);"></i>Recovering (&lt;70%)</span>
+          </div>
         <div id="mapMuscleStatus" class="smart-banner" style="margin-top:10px;margin-bottom:0;"></div>
       </div>
       <div id="mapExercisesContainer"></div>
@@ -1037,7 +1142,7 @@
   <div id="tab-settings" class="section">
     <div class="card">
       <div class="card-title">
-        <span>Athlete Profile &amp; Priorities</span>
+        <span>Account, Goals &amp; Preferences</span>
         <span class="badge green">Active</span>
       </div>
       <div class="meas-grid" style="margin-bottom:10px;">
@@ -1062,6 +1167,10 @@
             <option value="DUMBBELL">Dumbbells Only</option>
           </select>
         </div>
+        <div><label>Target Weight (kg)</label><input type="number" step="0.5" id="profTargetW" placeholder="73.5" onchange="saveProfile()"></div>
+        <div><label>Daily Calories</label><input type="number" step="50" id="profTargetKcal" placeholder="2350" onchange="saveProfile()"></div>
+        <div><label>Daily Protein (g)</label><input type="number" step="5" id="profTargetProt" placeholder="160" onchange="saveProfile()"></div>
+        <div><label>Account</label><button class="btn btn-sm btn-soft" style="width:100%;height:42px;" onclick="logoutUser()">Switch Account</button></div>
       </div>
       <label style="font-size:0.75rem;color:var(--ink-muted);font-weight:700;">Priority Muscles (Pick up to 2):</label>
       <div class="pill-group" id="priorityChips"></div>
@@ -1105,13 +1214,13 @@
 
 <!-- FLOATING DOCK (Monochrome SVG Icons) -->
 <nav>
-  <button class="active" onclick="switchTab('workout', this)">
+  <button class="active" onclick="switchTab('body', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path></svg>
+    <span>Home</span>
+  </button>
+  <button onclick="switchTab('workout', this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"></path><path d="M6.5 17.5h11"></path><rect x="2" y="8" width="4" height="8" rx="1"></rect><rect x="18" y="8" width="4" height="8" rx="1"></rect><line x1="6" y1="12" x2="18" y2="12"></line></svg>
     <span>Train</span>
-  </button>
-  <button onclick="switchTab('body', this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"></circle><path d="M12 22V8"></path><path d="M5 12H2a10 10 0 0 0 20 0h-3"></path></svg>
-    <span>Body</span>
   </button>
   <button onclick="switchTab('fuel', this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"></path><path d="M5 12a7 7 0 0 0 14 0H5z"></path><path d="M8 21h8"></path></svg>
@@ -1691,7 +1800,7 @@ if (!state.theme) state.theme = "light";
 
 let currentDayIdx = 0;
 let editPlanMode = false;
-let selectedMapMuscle = "Chest";
+let selectedMapMuscle = "ALL";
 let bodyMapSide = "front";
 let timerInterval = null;
 let toastTimer = null;
@@ -2108,37 +2217,66 @@ function flipBodyMap() {
   bodyMapSide = bodyMapSide === "front" ? "back" : "front";
   document.getElementById("mapFrontWrap").style.display = bodyMapSide === "front" ? "block" : "none";
   document.getElementById("mapBackWrap").style.display = bodyMapSide === "back" ? "block" : "none";
-  document.getElementById("flipLabel").textContent = bodyMapSide === "front" ? "Show Back View" : "Show Front View";
+  const lbl = bodyMapSide === "front" ? "Show Back View" : "Show Front View";
+  const fl = document.getElementById("flipLabel");
+  if (fl) fl.textContent = lbl;
+  const flt = document.getElementById("flipLabelTop");
+  if (flt) flt.textContent = bodyMapSide === "front" ? "Back" : "Front";
 }
 function selectMapMuscle(m) {
   selectedMapMuscle = m;
+  const sel = document.getElementById("homeMuscleSelect");
+  if (sel && sel.value !== m) sel.value = m;
   renderMuscleMap();
 }
 function renderMuscleMap() {
   const muscles = ["Shoulders","Chest","Back","Biceps","Triceps","Forearms","Quads","Glutes","Hamstrings","Calves","Abs"];
   let freshCount = 0;
-  muscles.forEach(m => { if (getMuscleRecoveryPct(m) >= 85) freshCount++; });
+  muscles.forEach(m => { if (getMuscleRecoveryPct(m) >= 70) freshCount++; });
   document.getElementById("statFreshCount").textContent = freshCount;
   if (state.lastWorkoutTs) {
     const days = Math.floor((Date.now() - state.lastWorkoutTs) / 86400000);
     document.getElementById("statDaysSince").textContent = days === 0 ? "0" : days;
   }
+  const sel = document.getElementById("homeMuscleSelect");
+  if (sel && sel.value !== selectedMapMuscle) sel.value = selectedMapMuscle;
+
   document.querySelectorAll(".muscle-svg [data-muscle]").forEach(el => {
     const m = el.getAttribute("data-muscle");
     const pct = getMuscleRecoveryPct(m);
-    const col = pct >= 85 ? "#1E8E68" : (pct >= 55 ? "#C97A10" : "#C93A3A");
-    el.setAttribute("fill", m === selectedMapMuscle ? "#E05A2B" : col);
-    el.classList.toggle("m-active", m === selectedMapMuscle);
+    const isFresh = pct >= 70;
+    const statusCol = isFresh ? "#1E8E68" : "#C93A3A";
+    const isHighlighted = selectedMapMuscle === "ALL" || m === selectedMapMuscle;
+    if (isHighlighted) {
+      el.setAttribute("fill", statusCol);
+      el.style.opacity = "1";
+      el.classList.toggle("m-active", selectedMapMuscle !== "ALL" && m === selectedMapMuscle);
+    } else {
+      el.setAttribute("fill", state.theme === "dark" ? "#3A3834" : "#D5D0C5");
+      el.style.opacity = "0.45";
+      el.classList.remove("m-active");
+    }
   });
-  const pct = getMuscleRecoveryPct(selectedMapMuscle);
-  document.getElementById("mapMuscleStatus").innerHTML = `<strong>${selectedMapMuscle}</strong> • Recovery: <strong>${pct}%</strong> — Tap any exercise below to add it to <strong>${state.userPlan[currentDayIdx].day}</strong>:`;
+
+  const statusEl = document.getElementById("mapMuscleStatus");
+  if (selectedMapMuscle === "ALL") {
+    statusEl.innerHTML = `<strong>All Workouts (Entire Body)</strong> • <strong>${freshCount}/11</strong> muscles fresh (green) — Showing full Gym Workouts library:`;
+  } else {
+    const pct = getMuscleRecoveryPct(selectedMapMuscle);
+    const label = pct >= 70 ? "Fresh / Ready" : "Recovering";
+    statusEl.innerHTML = `<strong>${selectedMapMuscle}</strong> • <strong style="color:${pct >= 70 ? 'var(--green)' : 'var(--red)'};">${pct}% (${label})</strong> — Tap any exercise below to add it to <strong>${state.userPlan[currentDayIdx].day}</strong>:`;
+  }
+
   const eq = (state.profile && state.profile.equip) || "ALL";
-  const items = GYM_WORKOUTS_DB.filter(e => e.muscle === selectedMapMuscle && (eq === "ALL" || (eq === "PLANET" && e.equip !== "Barbell") || (eq === "DUMBBELL" && e.equip === "Dumbbell")));
+  const items = GYM_WORKOUTS_DB.filter(e =>
+    (selectedMapMuscle === "ALL" || e.muscle === selectedMapMuscle) &&
+    (eq === "ALL" || (eq === "PLANET" && e.equip !== "Barbell") || (eq === "DUMBBELL" && e.equip === "Dumbbell"))
+  );
   document.getElementById("mapExercisesContainer").innerHTML = items.map(item => `
     <div class="ex-compact" style="cursor:default;">
       <div class="ex-meta">
         <div class="ex-name" style="font-size:0.9rem;">${item.name}</div>
-        <div class="ex-sub">${item.equip} • ${item.sets}</div>
+        <div class="ex-sub">${item.muscle} • ${item.equip} • ${item.sets}</div>
       </div>
       <button class="btn btn-sm" onclick="addExerciseToDay(${currentDayIdx}, '${item.id}')">+ ${state.userPlan[currentDayIdx].day}</button>
     </div>
@@ -2343,6 +2481,9 @@ function renderProfileUI() {
   document.getElementById("profGender").value = state.profile.gender || "male";
   document.getElementById("profLevel").value = state.profile.level || "intermediate";
   document.getElementById("profEquip").value = state.profile.equip || "ALL";
+  if (document.getElementById("profTargetW")) document.getElementById("profTargetW").value = state.profile.targetWeight || 73.5;
+  if (document.getElementById("profTargetKcal")) document.getElementById("profTargetKcal").value = state.profile.targetKcal || 2350;
+  if (document.getElementById("profTargetProt")) document.getElementById("profTargetProt").value = state.profile.targetProt || 160;
   document.getElementById("priorityChips").innerHTML = PRIORITY_LIST.map(m => `<button class="chip-btn ${(state.profile.priorities||[]).includes(m)?'active':''}" onclick="togglePriority('${m}')">${m}</button>`).join("");
   const txt = state.profile.level === "beginner" ? "Beginner: 10–15 reps, 3 controlled sets." : state.profile.level === "advanced" ? "Advanced: Heavy 6–10 compounds + higher intensity." : "Intermediate: Balanced 8–12 / 12–15 hypertrophy.";
   document.getElementById("profileCoachNote").textContent = txt + (state.profile.age >= 40 ? " • Recovery extended +14h (40+)." : "");
@@ -2352,6 +2493,9 @@ function saveProfile() {
   state.profile.gender = document.getElementById("profGender").value;
   state.profile.level = document.getElementById("profLevel").value;
   state.profile.equip = document.getElementById("profEquip").value;
+  if (document.getElementById("profTargetW")) state.profile.targetWeight = parseFloat(document.getElementById("profTargetW").value) || 73.5;
+  if (document.getElementById("profTargetKcal")) state.profile.targetKcal = parseInt(document.getElementById("profTargetKcal").value, 10) || 2350;
+  if (document.getElementById("profTargetProt")) state.profile.targetProt = parseInt(document.getElementById("profTargetProt").value, 10) || 160;
   saveState(); renderProfileUI(); showToast("Profile saved");
 }
 function togglePriority(m) {
@@ -2387,11 +2531,41 @@ function importData() {
   catch (e) { showToast("Invalid JSON"); }
 }
 
+
+// Local Login / Account Management (v9)
+function checkAuthGate() {
+  const ov = document.getElementById("authOverlay");
+  if (!ov) return;
+  if (!state.user || !state.user.name) {
+    ov.classList.remove("hidden");
+  } else {
+    ov.classList.add("hidden");
+    const sub = document.querySelector("header span.sub");
+    if (sub) sub.textContent = `${state.user.name} • ${(state.profile && state.profile.targetWeight) || 73.5} kg Goal`;
+  }
+}
+function loginUser() {
+  const name = (document.getElementById("authName").value || "").trim() || "Viswanath";
+  const email = (document.getElementById("authEmail").value || "").trim();
+  const pin = (document.getElementById("authPin").value || "").trim();
+  state.user = { name, email, pin, joinedAt: Date.now() };
+  saveState();
+  checkAuthGate();
+  showToast(`Welcome, ${name}`);
+}
+function logoutUser() {
+  document.getElementById("authName").value = (state.user && state.user.name) || "";
+  document.getElementById("authEmail").value = (state.user && state.user.email) || "";
+  document.getElementById("authOverlay").classList.remove("hidden");
+}
+
 function init() {
   applyTheme();
   document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  checkAuthGate();
   renderDayTabs();
   renderWorkoutDay(0);
+  renderMuscleMap();
   renderFoodPrefs();
   syncDietUI();
   renderRecipes("bf_1");

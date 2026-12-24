@@ -744,7 +744,7 @@
     </div>
     <div id="fuelSubRecipes" style="display:none;">
       <div class="card">
-        <div class="card-title"><span>Macro-Matched Recipes</span><span class="badge green">Multi-Cuisine</span></div>
+        <div class="card-title"><span>Macro-Matched Recipes</span><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn btn-sm" onclick="openAddRecipeModal()">+ Add Recipe</button><span class="badge green">Multi-Cuisine</span></div></div>
         <div class="pill-group" style="margin-bottom:10px;">
           <button type="button" class="chip-btn active" id="rSlot_breakfast" onclick="selectRecipeSlot('breakfast')">Breakfast</button>
           <button type="button" class="chip-btn" id="rSlot_snack" onclick="selectRecipeSlot('snack')">Snack</button>
@@ -1597,6 +1597,7 @@ function defaultUserState(email) {
   return {
     logs: {}, measurements: [], ytLinks: {}, mealsDone: {},
     selectedMeals: { breakfast: "bf_1", snack: "sn_1", lunch: "lu_1", dinner: "dn_1" },
+    customRecipes: {},
     userPlan: isDemo ? JSON.parse(JSON.stringify(PLAN)) : [],
     workoutGenerated: isDemo,
     dietGenerated: isDemo,
@@ -1621,6 +1622,7 @@ function loadActiveUserState() {
   try {
     state = Object.assign(defaultUserState(email), JSON.parse(localStorage.getItem("sf_data_" + email.toLowerCase()) || "{}"));
     if (isDefault && (!state.userPlan || !state.userPlan.length)) state.userPlan = JSON.parse(JSON.stringify(PLAN));
+    if (!state.customRecipes || typeof state.customRecipes !== "object") state.customRecipes = {};
   } catch (e) { state = defaultUserState(email); }
 }
 function saveState() {
@@ -1744,10 +1746,39 @@ function toggleFocusMuscle(m) {
 }
 function clearFocusMuscles() { selectedFocusMuscles = []; renderMuscleMap(); }
 function handleMuscleTap(m) { if (homeMode === "recovery") { homeMode = "focus"; selectedFocusMuscles = [m]; switchBodySub("focus"); } else toggleFocusMuscle(m); }
+function inferMusclesFromExName(name) {
+  const n = (name || "").toLowerCase();
+  const out = [];
+  if (/bench|pec|chest|fly|dip/.test(n)) out.push("Chest");
+  if (/lateral|shoulder|arnold|face pull|rear delt|shrug|ohp/.test(n)) out.push("Shoulders");
+  if (/lat|row|pulldown|pull-up|chin-up|deadlift|hyper/.test(n)) out.push("Back");
+  if (/bicep|curl|hammer|preacher|spider/.test(n)) out.push("Biceps");
+  if (/tricep|pushdown|skull|extension|kickback/.test(n)) out.push("Triceps");
+  if (/wrist|farmer|hang|forearm/.test(n)) out.push("Forearms");
+  if (/squat|leg press|lunge|leg ext|quad/.test(n)) out.push("Quads");
+  if (/thrust|glute|abduct|adduct|hip/.test(n)) out.push("Glutes");
+  if (/rdl|romanian|leg curl|hamstring/.test(n)) out.push("Hamstrings");
+  if (/calf|calves/.test(n)) out.push("Calves");
+  if (/crunch|plank|ab |twist|raise|core/.test(n)) out.push("Abs");
+  return out;
+}
 function getMuscleRecoveryPct(m) {
-  const ts = (state.muscleTrainedAt || {})[m];
-  if (!ts) return 100;
-  const hrs = (Date.now() - ts) / 3600000;
+  let lastTs = (state.muscleTrainedAt && state.muscleTrainedAt[m]) || 0;
+  const logs = state.logs || {};
+  (state.userPlan || []).forEach(day => {
+    (day.exercises || []).forEach(ex => {
+      const entries = logs[ex.id] || [];
+      if (!entries.length) return;
+      const hit = inferMusclesFromExName(ex.name).includes(m) || (day.focus || "").toLowerCase().includes(m.toLowerCase());
+      if (!hit) return;
+      entries.forEach(s => {
+        const t = s.ts || Date.now();
+        if (t > lastTs) lastTs = t;
+      });
+    });
+  });
+  if (!lastTs) return 100;
+  const hrs = (Date.now() - lastTs) / 3600000;
   const need = ["Quads","Glutes","Hamstrings","Back","Chest"].includes(m) ? 68 : 48;
   return Math.min(100, Math.max(15, Math.round((hrs / need) * 100)));
 }
@@ -1812,10 +1843,11 @@ function renderWorkoutDay(idx) {
     const hist = state.logs[ex.id] || [];
     const uDone = new Set(hist.filter(h => h.date === dateStr).map(h => h.set || 1)).size;
     totalSets += sc; doneSets += Math.min(sc, uDone);
-    return `<div class="ex-compact ${uDone>=sc?'done':''}" onclick="openFocusSheet(${currentDayIdx}, ${exIdx})"><div class="ex-thumb">${uDone>=sc?'✓':'SET'}</div><div class="ex-meta"><div class="ex-name">${ex.name}</div><div class="ex-sub">${ex.sets} • ${ex.note || 'Tap to log'}</div></div><span>›</span></div>`;
+    const ytUrl = (state.ytLinks && state.ytLinks[ex.id]) || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(ex.name + " proper form"));
+    return `<div class="ex-compact ${uDone>=sc?'done':''}" onclick="${editPlanMode ? '' : `openFocusSheet(${currentDayIdx}, ${exIdx})`}"><div class="ex-thumb">${uDone>=sc?'✓':'SET'}</div><div class="ex-meta"><div class="ex-name">${ex.name}</div><div class="ex-sub">${ex.sets} • ${ex.note || 'Tap to log'}</div></div><div style="display:flex;align-items:center;gap:6px;" onclick="event.stopPropagation()"><a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ Video</a>${editPlanMode ? `<button type="button" class="btn btn-sm" style="background:var(--red);color:#fff;" onclick="removeExerciseFromDay(${currentDayIdx}, ${exIdx})">✕</button>` : `<span>›</span>`}</div></div>`;
   }).join("") + `<button type="button" class="btn btn-outline" style="width:100%;margin-bottom:14px;" onclick="openExercisePicker(${currentDayIdx})">+ Add Exercise</button>`;
   const pct = totalSets ? Math.round((doneSets/totalSets)*100) : 0;
-  document.getElementById("workoutProgressWrap").innerHTML = `<div class="prog-wrap"><div class="prog-head"><span>${day.day}: <span style="color:var(--accent);">${day.focus}</span></span><span>${doneSets}/${totalSets} (${pct}%)</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div></div>`;
+  document.getElementById("workoutProgressWrap").innerHTML = `<div class="prog-wrap"><div class="prog-head"><span>${day.day}: <span style="color:var(--accent);">${day.focus}</span></span><div style="display:flex;align-items:center;gap:6px;"><span>${doneSets}/${totalSets} (${pct}%)</span><button type="button" class="btn btn-sm btn-soft" onclick="toggleEditPlan()">${editPlanMode ? "Done" : "Edit"}</button></div></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div></div>`;
 }
 function openFocusSheet(dIdx, eIdx) {
   const ex = state.userPlan[dIdx].exercises[eIdx], dateStr = formatShortDate(getLogDateObj());
@@ -1843,6 +1875,11 @@ function saveFocusSets(exId, sc, defaultRestSec) {
   }
   if (saved > 0) {
     state.lastWorkoutTs = Math.max(state.lastWorkoutTs || 0, dObj.getTime());
+    if (!state.muscleTrainedAt) state.muscleTrainedAt = {};
+    const curDayObj = (state.userPlan || [])[currentDayIdx];
+    const curExObj = curDayObj && (curDayObj.exercises || []).find(e => e.id === exId);
+    const hitMuscles = inferMusclesFromExName((curExObj && curExObj.name) || exId);
+    hitMuscles.forEach(mu => { state.muscleTrainedAt[mu] = Math.max(state.muscleTrainedAt[mu] || 0, dObj.getTime()); });
     saveState(); closeFocusSheet(); renderWorkoutDay(currentDayIdx);
     if (workoutLogOffsetDays === 0) startRestTimer(defaultRestSec);
     showToast(`Saved ${saved} set(s) • Smart rest started`);
@@ -1870,6 +1907,20 @@ function openExercisePicker(dIdx) {
   document.getElementById("exPickerCard").innerHTML = `<div class="card-title"><span>Add Exercise</span><button type="button" class="btn btn-sm btn-soft" onclick="closeExercisePicker()">Close</button></div>` + pool.map(it => `<div class="ex-compact" style="cursor:default;"><div class="ex-meta"><div class="ex-name">${it.name}</div><div class="ex-sub">${it.muscle} • ${it.equip} • ${it.sets}</div></div><button type="button" class="btn btn-sm" onclick="addExToDay(${dIdx}, '${it.name.replace(/'/g,"\\'")}', '${it.sets}')">+ Add</button></div>`).join("");
 }
 function closeExercisePicker() { document.getElementById("exPickerModal").classList.remove("open"); }
+function toggleEditPlan() {
+  editPlanMode = !editPlanMode;
+  renderWorkoutDay(currentDayIdx);
+  showToast(editPlanMode ? "Edit mode: tap ✕ to remove" : "Edit mode off");
+}
+function removeExerciseFromDay(dIdx, eIdx) {
+  const day = state.userPlan[dIdx];
+  if (!day || !day.exercises) return;
+  if (day.exercises.length <= 1) return showToast("Keep at least 1 exercise");
+  const removed = day.exercises.splice(eIdx, 1)[0];
+  saveState();
+  renderWorkoutDay(dIdx);
+  showToast("Removed " + (removed ? removed.name : "exercise"));
+}
 function addExToDay(dIdx, name, sets) { state.userPlan[dIdx].exercises.push({ id: "ex_" + Date.now(), name, sets, note: "Custom add", restSec: 90 }); saveState(); closeExercisePicker(); renderWorkoutDay(dIdx); showToast("Added " + name); }
 
 // Fuel (Daily Diet & Recipes)
@@ -1912,9 +1963,57 @@ function selectRecipeSlot(slot) {
   sel.innerHTML = opts.map(o => `<option value="${o.key}">${o.label}</option>`).join("");
   renderRecipes(opts[0]?.key || "");
 }
-function renderRecipes(key) {
+function getRecipesForKey(key) {
   const opts = RECIPES_BY_SLOT[currentRecipeSlot] || [], grp = opts.find(o => o.key === key) || opts[0];
-  const list = (typeof RECIPES_DATA !== "undefined" && RECIPES_DATA[key]) ? RECIPES_DATA[key] : (grp ? grp.recipes : []);
+  const builtIn = (typeof RECIPES_DATA !== "undefined" && Array.isArray(RECIPES_DATA[key])) ? RECIPES_DATA[key] : (grp ? grp.recipes : []);
+  const custom = (state && state.customRecipes && Array.isArray(state.customRecipes[key])) ? state.customRecipes[key] : [];
+  return [...builtIn, ...custom];
+}
+function openAddRecipeModal() {
+  const slot = currentRecipeSlot || "breakfast";
+  const opts = RECIPES_BY_SLOT[slot] || [];
+  const body = document.getElementById("focusSheetBody");
+  if (!body) return showToast("Sheet not available");
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:1.12rem;font-weight:800;">Add Custom Recipe</div>
+      <button type="button" class="icon-btn" onclick="closeFocusSheet()">✕</button>
+    </div>
+    <div class="auth-field"><label for="crSlot">Meal Slot</label><select id="crSlot" onchange="syncCustomRecipeKeyOptions()"><option value="breakfast" ${slot==="breakfast"?"selected":""}>Breakfast</option><option value="snack" ${slot==="snack"?"selected":""}>Snack</option><option value="lunch" ${slot==="lunch"?"selected":""}>Lunch</option><option value="dinner" ${slot==="dinner"?"selected":""}>Dinner</option></select></div>
+    <div class="auth-field"><label for="crKeySelect">Option Key</label><select id="crKeySelect">${opts.map(o=>`<option value="${o.key}">${o.label}</option>`).join("")}</select></div>
+    <div class="auth-field"><label for="crTitle">Title</label><input id="crTitle" placeholder="e.g. 3. High-Protein Bowl"></div>
+    <div class="auth-field"><label for="crTime">Time</label><input id="crTime" placeholder="e.g. 15 min"></div>
+    <div class="auth-field"><label for="crIngredients">Ingredients</label><input id="crIngredients" placeholder="e.g. 150g paneer, 60g oats"></div>
+    <div class="auth-field"><label for="crSteps">Steps</label><input id="crSteps" placeholder="e.g. 1. Sear. 2. Serve."></div>
+    <button type="button" class="btn btn-green" style="width:100%;" onclick="saveCustomRecipe()">Save Recipe</button>
+  `;
+  document.getElementById("focusSheet").classList.add("open");
+}
+function syncCustomRecipeKeyOptions() {
+  const slot = document.getElementById("crSlot")?.value || "breakfast";
+  const sel = document.getElementById("crKeySelect");
+  if (!sel) return;
+  const opts = RECIPES_BY_SLOT[slot] || [];
+  sel.innerHTML = opts.map(o => `<option value="${o.key}">${o.label}</option>`).join("");
+}
+function saveCustomRecipe() {
+  const slot = document.getElementById("crSlot")?.value || "breakfast";
+  const key = document.getElementById("crKeySelect")?.value || "bf_1";
+  const title = (document.getElementById("crTitle")?.value || "").trim();
+  const time = (document.getElementById("crTime")?.value || "15 min").trim();
+  const ingredients = (document.getElementById("crIngredients")?.value || "").trim();
+  const steps = (document.getElementById("crSteps")?.value || "").trim();
+  if (!title) return showToast("Enter a recipe title");
+  if (!state.customRecipes) state.customRecipes = {};
+  if (!Array.isArray(state.customRecipes[key])) state.customRecipes[key] = [];
+  state.customRecipes[key].push({ title, time, ingredients, steps, custom: true });
+  saveState(); closeFocusSheet(); currentRecipeSlot = slot; selectRecipeSlot(slot);
+  const mealSel = document.getElementById("sel_recipe_meal");
+  if (mealSel) mealSel.value = key;
+  renderRecipes(key); showToast("Recipe added");
+}
+function renderRecipes(key) {
+  const list = getRecipesForKey(key);
   if (!list || !list.length) return;
   document.getElementById("recipeCardsContainer").innerHTML = list.map(r => {
     const yt = state.ytLinks["recipe_" + key] || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(r.title + " recipe"));

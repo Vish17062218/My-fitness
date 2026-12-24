@@ -1160,10 +1160,418 @@ const RECIPES_BY_SLOT = {
   ]
 };
 
+const PLAN = [
+  {
+    day: "Day 1",
+    focus: "Shoulders (Width) + Chest",
+    warmup: "5 min incline treadmill walk + 2x15 band/cable internal & external rotations + arm circles",
+    stretch: "Doorway pec stretch (2x30s) + cross-body rear delt stretch (2x30s)",
+    exercises: [
+      { id: "d1_1", name: "Dumbbell Lateral Raises", sets: "4 x 12–15", note: "Lead with elbows, control descent" },
+      { id: "d1_2", name: "Seated DB or Smith Shoulder Press", sets: "4 x 8–10", note: "Progressive overload priority" },
+      { id: "d1_3", name: "Smith Machine Incline Bench Press", sets: "3 x 8–10", note: "Upper chest focus" },
+      { id: "d1_flat_db", name: "Flat Dumbbell Bench Press", sets: "3 x 8–12", note: "Full pec stretch at bottom, press strong" },
+      { id: "d1_4", name: "Cable Lateral Raises (Single Arm)", sets: "3 x 12–15", note: "Constant tension on side delts" },
+      { id: "d1_5", name: "Pec Deck / Machine Chest Fly", sets: "3 x 12–15", note: "Full stretch and squeeze" },
+      { id: "d1_6", name: "Reverse Pec Deck (Rear Delts)", sets: "3 x 12–15", note: "3D shoulder cap balance" },
+      { id: "d1_tri", name: "Cable Rope Tricep Pushdown", sets: "3 x 10–12", note: "Lock elbows at sides, flare rope at bottom" }
+
+    ]
+  },
+  {
+    day: "Day 2",
+    focus: "Legs (Quad Focus) + Abs",
+    warmup: "5 min stationary bike + 15 bodyweight squats + 10 walking lunges/leg",
+    stretch: "Couch/quad stretch (2x30s) + hamstring fold (2x30s) + calf wall stretch",
+    exercises: [
+      { id: "d2_1", name: "Smith Machine Squat or Hack Squat", sets: "4 x 8–10", note: "Feet slightly forward for quads" },
+      { id: "d2_2", name: "45° Leg Press", sets: "4 x 10–12", note: "Mid-low foot placement" },
+      { id: "d2_3", name: "Seated Leg Extension", sets: "3 x 12–15", note: "1s pause at top" },
+      { id: "d2_4", name: "Seated or Lying Leg Curl", sets: "3 x 10–12", note: "Hamstring balance" },
+      { id: "d2_adduct", name: "Seated Hip Adduction Machine", sets: "3 x 12–15", note: "Inner thigh sweep & squat stability, 1s squeeze" },
+      { id: "d2_abduct", name: "Seated Hip Abduction Machine", sets: "3 x 12–15", note: "Upper/side glute shelf, lean slightly forward" },
+      { id: "d2_5", name: "Standing/Leg Press Calf Raises", sets: "4 x 12–15", note: "Full stretch at bottom" },
+      { id: "d2_6", name: "Cable Crunch + Hanging Knee Raise", sets: "3 x 12–15", note: "Weighted abs for six-pack depth" }
+    ]
+  },
+  {
+    day: "Day 3",
+    focus: "Back + Rear Delts",
+    warmup: "5 min rower + 2x15 scapular pull-ups/lat pulldowns + thoracic rotations",
+    stretch: "Child's pose lat stretch (2x30s) + doorway bicep/shoulder stretch",
+    exercises: [
+      { id: "d3_1", name: "Wide-Grip Lat Pulldown", sets: "4 x 8–12", note: "V-taper width" },
+      { id: "d3_2", name: "Chest-Supported Machine Row", sets: "4 x 8–10", note: "Upper back thickness" },
+      { id: "d3_3", name: "Seated Cable Row (Neutral Grip)", sets: "3 x 10–12", note: "Drive elbows to hips" },
+      { id: "d3_4", name: "Straight-Arm Cable Pulldown", sets: "3 x 12–15", note: "Isolate lats" },
+      { id: "d3_single_row", name: "Single-Arm Dumbbell Row (Bench Supported)", sets: "3 x 10–12/arm", note: "Brace hand on bench, pull dumbbell toward hip for deep lat stretch" },
+      { id: "d3_5", name: "Cable Face Pulls", sets: "4 x 15", note: "Rear delts & rotator cuff health" },
+      { id: "d3_shrugs", name: "Dumbbell or Smith Machine Shrugs", sets: "3 x 12–15", note: "Elevate straight up toward ears, 2s pause at top, no rolling" },
+      { id: "d3_arm", name: "Standing Cable Bicep Curl (Straight or EZ-Bar)", sets: "3 x 10–12", note: "Keep elbows pinned at sides, 2s controlled negative" }
+    ]
+  },
+  {
+    day: "Day 4",
+    focus: "Shoulders (Volume) + Arms",
+    warmup: "5 min elliptical + light DB front/lateral raises (2x15) + wrist/elbow circles",
+    stretch: "Overhead tricep stretch (2x30s) + forearm wall stretch (2x30s)",
+    exercises: [
+      { id: "d4_1", name: "Machine Lateral Raise", sets: "4 x 12–15", note: "Push close to failure" },
+      { id: "d4_2", name: "Dumbbell Arnold Press", sets: "3 x 10–12", note: "Smooth rotation" },
+      { id: "d4_inc_db", name: "Incline Dumbbell Bench Press", sets: "3 x 8–12", note: "30° incline • Upper chest thickness" },
+      { id: "d4_low_fly", name: "Low-to-High Cable Chest Fly", sets: "3 x 12–15", note: "Sweep up & together for upper/inner pecs" },
+      { id: "d4_3", name: "Incline Dumbbell Bicep Curl", sets: "3 x 10–12", note: "Long head bicep stretch" },
+      { id: "d4_4", name: "Cable Rope Tricep Pushdown", sets: "3 x 10–12", note: "Lock elbows at sides" },
+      { id: "d4_5", name: "EZ-Bar or Cable Hammer Curls", sets: "3 x 10–12", note: "Brachialis & forearm thickness" },
+      { id: "d4_6", name: "Overhead Cable Tricep Extension", sets: "3 x 12–15", note: "Long head tricep mass" },
+      { id: "d4_forearm", name: "Cable Reverse Curl + Wrist Curl Superset", sets: "3 x 12–15", note: "Thickens forearms & grip strength" }
+
+    ]
+  },
+  {
+    day: "Day 5",
+    focus: "Lower Body (Posterior) + Upper Chest + Abs",
+    warmup: "5 min incline walk + 2x12 glute bridges + leg swings",
+    stretch: "Pigeon glute stretch (2x30s) + cobra ab stretch (2x30s)",
+    exercises: [
+      { id: "d5_1", name: "Smith Machine Romanian Deadlift", sets: "4 x 8–10", note: "Hinge hips back, feel hamstrings" },
+      { id: "d5_2", name: "Bulgarian Split Squats (DB)", sets: "3 x 10/leg", note: "Quad & glute builder" },
+      { id: "d5_3", name: "Incline Dumbbell Chest Press", sets: "3 x 10–12", note: "Upper shelf chest" },
+      { id: "d5_4", name: "Dumbbell Lateral Raise Drop Set", sets: "3 x 12 + 10", note: "Final weekly side-delt pump" },
+      { id: "d5_5", name: "Ab Crunch Machine + Plank", sets: "3 x 15 + 45s", note: "Core stability & definition" },
+      { id: "d5_thrust", name: "Smith Machine or Barbell Hip Thrust", sets: "4 x 8–12", note: "Tuck chin, drive through heels, 1s glute lockout at top" },
+      { id: "d5_6", name: "Cable Face Pulls or Rear Delt Fly", sets: "3 x 15", note: "3D shoulder cap & posture balance" },
+      { id: "d5_7", name: "Standing Calf Raises + Barbell/Cable Curl Superset", sets: "3 x 12–15", note: "Lower leg & extra arm pump" }
+    ]
+  },
+  {
+    day: "Day 6",
+    focus: "Zone 2 Cardio + Core Conditioning",
+    warmup: "5 min easy walk + dynamic hip & ankle mobility",
+    stretch: "Hip flexor stretch (2x30s) + hamstring & calf stretch (2x30s)",
+    exercises: [
+      { id: "d6_1", name: "Incline Treadmill Walk or StairMaster", sets: "30–40 min", note: "Zone 2 pace (125–140 BPM) • Fat burn without leg fatigue" },
+      { id: "d6_2", name: "Hanging Leg Raises + Side Planks", sets: "3 x 12–15 + 30s/side", note: "Lower abs & oblique definition" }
+    ]
+  },
+  {
+    day: "Day 7",
+    focus: "Active Recovery + Light Cardio",
+    warmup: "5 min gentle stationary bike + shoulder dislocations",
+    stretch: "Full-body foam roll & static stretching (10–15 min)",
+    exercises: [
+      { id: "d7_1", name: "Easy Stationary Bike or Outdoor Walk", sets: "20–30 min", note: "Light blood flow for muscle recovery" }
+    ]
+  }
+];
+
+const MEAL_DATA = {
+  bf_1: {
+    slot: "breakfast", kcal: 560, protein: 32, whey: 0,
+    items: [
+      { food: "Rolled Oats (dry weight)", qty: "60g" },
+      { food: "Whole Milk (for oats)", qty: "200ml" },
+      { food: "Natural Peanut Butter", qty: "15g (1 tbsp)" },
+      { food: "Whole Eggs (boiled/scrambled)", qty: "3 large (150g)" },
+      { food: "Rotated Fruit (Banana/Apple/Orange)", qty: "120–150g" }
+    ]
+  },
+  bf_2: {
+    slot: "breakfast", kcal: 540, protein: 36, whey: 0,
+    items: [
+      { food: "Whole Wheat Bread / English Muffin", qty: "2 slices (80g)" },
+      { food: "Whole Eggs", qty: "2 large (100g)" },
+      { food: "Chicken Sausage Patty/Links", qty: "85g (2 links)" },
+      { food: "Low-Fat Cheese Slice (optional)", qty: "20g (1 slice)" },
+      { food: "Orange or Melon", qty: "150g" }
+    ]
+  },
+  bf_3: {
+    slot: "breakfast", kcal: 510, protein: 34, whey: 0,
+    items: [
+      { food: "Plain Non-Fat / Low-Fat Greek Yogurt", qty: "250g" },
+      { food: "Peanut Butter or Mixed Nuts", qty: "20g" },
+      { food: "Rotated Fruit (Banana/Melon/Apple)", qty: "150g" },
+      { food: "Honey or Granola topper", qty: "25g" }
+    ]
+  },
+  bf_4: {
+    slot: "breakfast", kcal: 580, protein: 30, whey: 0,
+    items: [
+      { food: "Oat / Whole Wheat Pancake Mix (dry)", qty: "75g" },
+      { food: "Egg Whites + 1 Whole Egg", qty: "100g + 50g" },
+      { food: "Baked/Air-Fried Hash Browns", qty: "100g" },
+      { food: "Whole Milk", qty: "150ml" }
+    ]
+  },
+  bf_5: {
+    slot: "breakfast", kcal: 570, protein: 38, whey: 1,
+    items: [
+      { food: "Chocolate Whey Protein (1 Scoop Max)", qty: "32g (1 scoop)" },
+      { food: "Whole or 2% Milk", qty: "250ml" },
+      { food: "Rolled Oats (blended or soaked)", qty: "50g" },
+      { food: "Natural Peanut Butter", qty: "15g (1 tbsp)" },
+      { food: "Banana (fresh or frozen)", qty: "120g (1 medium)" }
+    ]
+  },
+  sn_1: {
+    slot: "snack", kcal: 330, protein: 32, whey: 1,
+    items: [
+      { food: "Chocolate Whey Protein (1 Scoop Max)", qty: "32g (1 scoop)" },
+      { food: "Whole or 2% Milk", qty: "250ml" },
+      { food: "Banana or Apple", qty: "120g" }
+    ]
+  },
+  sn_2: {
+    slot: "snack", kcal: 280, protein: 28, whey: 1,
+    items: [
+      { food: "Chocolate Whey Protein (1 Scoop Max)", qty: "32g (1 scoop)" },
+      { food: "Chilled Water", qty: "300ml" },
+      { food: "Almonds / Walnuts (skin & hair health)", qty: "20g (~15 nuts)" }
+    ]
+  },
+  sn_3: {
+    slot: "snack", kcal: 310, protein: 24, whey: 0,
+    items: [
+      { food: "Boiled Whole Eggs", qty: "2 large (100g)" },
+      { food: "Plain Greek Yogurt or Milk", qty: "150g / 200ml" },
+      { food: "Almonds / Walnuts", qty: "15g" }
+    ]
+  },
+  lu_1: {
+    slot: "lunch", kcal: 730, protein: 50, whey: 0,
+    items: [
+      { food: "Chicken Breast/Thigh (raw: 170g / cooked)", qty: "125g cooked" },
+      { food: "Cooked White/Basmati Rice (raw: 65g)", qty: "180g cooked" },
+      { food: "Cooked Toor Dal (raw: 40g)", qty: "120g cooked" },
+      { food: "Mixed Vegetables (sabzi/stir-fry)", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" },
+      { food: "Cooking Oil / Ghee", qty: "8g (1.5 tsp)" }
+    ]
+  },
+  lu_2: {
+    slot: "lunch", kcal: 750, protein: 48, whey: 0,
+    items: [
+      { food: "Atlantic Salmon Fillet (raw: 160g / cooked)", qty: "125g cooked" },
+      { food: "Whole Wheat Roti / Chapati (2 medium)", qty: "80g (2 rotis)" },
+      { food: "Cooked Toor Dal", qty: "100g cooked" },
+      { food: "Mixed Vegetables", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" }
+    ]
+  },
+  lu_3: {
+    slot: "lunch", kcal: 740, protein: 47, whey: 0,
+    items: [
+      { food: "Lean Goat Meat (raw: 170g / cooked)", qty: "120g cooked" },
+      { food: "Cooked Rice (raw: 60g)", qty: "170g cooked" },
+      { food: "Mixed Vegetables", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" },
+      { food: "Cooking Oil / Ghee", qty: "7g (1.5 tsp)" }
+    ]
+  },
+  dn_1: {
+    slot: "dinner", kcal: 710, protein: 48, whey: 0,
+    items: [
+      { food: "Cooked Chicken (from afternoon prep)", qty: "130g cooked" },
+      { food: "Whole Wheat Roti / Tortilla (2 medium)", qty: "85g" },
+      { food: "Low-Cal Sauce (Mint chutney / Greek yogurt garlic / hot sauce)", qty: "30g (2 tbsp)" },
+      { food: "Onions, Bell Peppers & Mixed Veggies", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" }
+    ]
+  },
+  dn_2: {
+    slot: "dinner", kcal: 720, protein: 49, whey: 0,
+    items: [
+      { food: "Cooked Chicken or Lean Goat (portion 2)", qty: "125g cooked" },
+      { food: "Whole Wheat Roti / Chapati (2 medium)", qty: "80g (2 rotis)" },
+      { food: "Cooked Toor Dal (portion 2)", qty: "120g cooked" },
+      { food: "Mixed Vegetables", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" }
+    ]
+  },
+  dn_3: {
+    slot: "dinner", kcal: 720, protein: 46, whey: 0,
+    items: [
+      { food: "Cooked Salmon (portion 2)", qty: "125g cooked" },
+      { food: "Cooked Rice", qty: "150g cooked" },
+      { food: "Mixed Vegetables", qty: "150g" },
+      { food: "Whole Milk Curd (Dahi)", qty: "150g" }
+    ]
+  }
+};
+
+const RECIPES_DATA = {
+    bf_1: [
+    {
+      title: "1. Warm Cinnamon PB Banana Oats + Masala Scrambled Eggs",
+      time: "10 min",
+      ingredients: "60g rolled oats, 200ml whole milk, 15g natural peanut butter, 120g sliced banana, pinch of cinnamon, 3 whole eggs (150g), chopped onion/chili/coriander.",
+      steps: "1. Simmer 60g oats in 200ml milk for 4 min until creamy; stir in 15g peanut butter, cinnamon, and sliced banana. 2. Whisk 3 eggs with diced onion, green chili, turmeric, and salt; scramble in a non-stick pan for 2–3 min and serve alongside."
+    },
+    {
+      title: "2. Chilled Overnight PB & Apple Oats + Hard-Boiled Eggs",
+      time: "5 min (Prep Night Before)",
+      ingredients: "60g rolled oats, 200ml milk, 15g peanut butter, 150g diced apple, 3 boiled eggs (150g), pinch of chaat masala or black pepper.",
+      steps: "1. Mix oats, milk, peanut butter, and diced apple in a jar the night before and refrigerate. 2. In the morning, top with remaining apple slices and eat alongside 3 peeled hard-boiled eggs seasoned with pepper."
+    }
+  ],
+  bf_2: [
+    {
+      title: "1. Crispy Chicken Sausage & Melted Egg Breakfast Toast",
+      time: "10 min",
+      ingredients: "2 slices whole wheat bread/English muffin (80g), 2 whole eggs (100g), 85g chicken sausage links/patty, 20g low-fat cheese slice, 150g orange wedges.",
+      steps: "1. Slice chicken sausage lengthwise and sear in a non-stick skillet 3 min until browned; push aside and cook 2 eggs over-medium or scrambled. 2. Toast bread, layer sausage, eggs, and 1 slice low-fat cheese to melt, and serve with fresh orange."
+    },
+    {
+      title: "2. Spicy Indian-Style Anda & Chicken Sausage Bhurji Roll",
+      time: "12 min",
+      ingredients: "2 whole wheat bread slices (80g), 2 eggs, 85g diced chicken sausage, 20g cheese, 1/4 tsp cumin & garam masala, 150g melon.",
+      steps: "1. Sauté diced chicken sausage with cumin and garam masala for 2 min; pour in beaten eggs and scramble soft. 2. Spoon onto toasted bread with melted cheese and pair with chilled melon."
+    }
+  ],
+  bf_3: [
+    {
+      title: "1. Crunchy Honey-Nut & Banana Greek Yogurt Parfait",
+      time: "5 min",
+      ingredients: "250g plain Greek yogurt, 20g crushed almonds/walnuts (or peanut butter), 150g sliced banana/apple, 25g granola or honey drizzle.",
+      steps: "1. Spoon 250g chilled Greek yogurt into a bowl and swirl in peanut butter or honey. 2. Top with sliced fruit, crushed nuts, and 25g crunchy granola right before eating."
+    },
+    {
+      title: "2. Cinnamon Apple Pie Yogurt Bowl",
+      time: "7 min",
+      ingredients: "250g plain Greek yogurt, 150g diced apple, 20g walnuts/peanut butter, 25g granola, 1/2 tsp cinnamon.",
+      steps: "1. Microwave diced apple with a sprinkle of cinnamon and 1 tbsp water for 60–90 sec until warm and tender. 2. Spoon warm apples over cold Greek yogurt and top with walnuts and granola."
+    }
+  ],
+  bf_4: [
+    {
+      title: "1. Fluffy High-Protein Oat Pancakes + Crispy Air-Fried Hash Browns",
+      time: "15 min",
+      ingredients: "75g oat/whole wheat pancake mix, 100g egg whites + 1 whole egg, 150ml whole milk, 100g shredded hash browns.",
+      steps: "1. Air-fry or bake 100g hash browns at 400°F (200°C) for 12 min until golden. 2. Whisk pancake mix, egg whites, whole egg, and milk into a thick batter; cook 3–4 pancakes on a non-stick griddle 2 min per side."
+    },
+    {
+      title: "2. Banana Cinnamon Protein Waffle / Griddle Cakes",
+      time: "15 min",
+      ingredients: "75g dry pancake mix, 100g egg whites + 1 whole egg, 150ml milk, 100g hash browns, pinch of vanilla & cinnamon.",
+      steps: "1. Fold vanilla and cinnamon into the pancake/egg batter and cook on a waffle iron or non-stick pan until crisp. 2. Serve hot with crispy hash browns on the side."
+    }
+  ],
+  bf_5: [
+    {
+      title: "1. Thick Chocolate PB Banana & Almond Smoothie (Hair/Skin Boost)",
+      time: "5 min",
+      ingredients: "32g chocolate whey (1 scoop max), 250ml cold milk, 50g rolled oats, 120g frozen banana, 7g peanut butter + 6 almonds (7g) + 30g blueberries.",
+      steps: "1. Blend 50g dry oats and 6 almonds first for 10 sec into a fine powder so the shake is silky smooth. 2. Add cold milk, frozen banana, blueberries, 7g PB, and 1 scoop chocolate whey; blend 30 sec and serve immediately."
+    },
+    {
+      title: "2. Creamy Chocolate-Avocado & Mango Power Shake",
+      time: "5 min",
+      ingredients: "32g chocolate whey (1 scoop max), 250ml milk, 50g rolled oats, 1/4 ripe avocado (38g), 30g mango chunks, 90g banana, ice cubes.",
+      steps: "1. Blend oats and milk for 10 sec. 2. Add 1/4 avocado (swap out peanut butter on avocado days to keep calories locked), mango, banana, ice, and 1 scoop chocolate whey; blend until thick and mousse-like."
+    }
+  ],
+  lu_1: [
+    {
+      title: "1. Dhaba-Style Pepper Chicken & Tadka Dal",
+      time: "25 min (Batch)",
+      ingredients: "170g raw chicken, 8g oil/ghee, 1 tsp ginger-garlic paste, 1 tsp crushed black pepper, 1/2 tsp turmeric, 1 tsp garam masala, 40g raw toor dal, 65g raw rice, 150g curd.",
+      steps: "1. Marinate chicken with ginger-garlic, turmeric, pepper, and salt for 10 min. 2. Sear in 1 tsp oil on high heat for 4 min, add 1/4 cup water + garam masala, and simmer covered 12 min. 3. Pressure-cook toor dal with turmeric and cumin tempering. Serve with 180g cooked rice, sautéed veggies, and 150g chilled curd."
+    },
+    {
+      title: "2. Hyderabadi Hariyali (Green) Chicken Curry",
+      time: "25 min (Batch)",
+      ingredients: "170g raw chicken, handful coriander & mint leaves, 1 green chili, 2 tbsp curd (taken from your 150g curd portion), 1 tsp coriander powder, 8g oil.",
+      steps: "1. Blend coriander, mint, green chili, ginger-garlic, and 2 tbsp curd into a smooth green paste. 2. Sauté chicken in 8g oil for 3 min, pour in green paste + coriander powder, and simmer 12–15 min until tender. 3. Plate with 180g cooked rice, 120g dal, veggies, and remaining curd."
+    },
+    {
+      title: "3. Chettinad Roast Chicken + Jeera Rice",
+      time: "30 min (Batch)",
+      ingredients: "170g raw chicken, 1/2 sliced onion, 1/2 chopped tomato, 1 tsp fennel seeds, 1 tsp chili powder, curry leaves, 8g oil.",
+      steps: "1. Temper fennel seeds and curry leaves in oil; sauté onions and tomatoes until soft. 2. Add chicken, chili powder, and salt; roast on medium heat 15 min until gravy thickens. 3. Serve with cumin-tempered basmati rice (180g cooked), dal, veggies, and curd."
+    }
+  ],
+  lu_2: [
+    {
+      title: "1. Malabar Tawa-Seared Salmon Masala",
+      time: "18 min",
+      ingredients: "160g raw salmon fillet, 1/2 tsp Kashmiri chili powder, 1/4 tsp turmeric, 1/2 tsp black pepper, lemon juice, curry leaves, 1 tsp oil.",
+      steps: "1. Rub salmon with chili powder, turmeric, pepper, lemon juice, and salt; rest 10 min. 2. Pan-sear skin-side down on medium heat 4 min, flip and cook 3 min with curry leaves. 3. Serve with 2 whole wheat rotis, 100g dal, veggies, and 150g curd."
+    },
+    {
+      title: "2. Tandoori Baked Salmon & Methi Dal",
+      time: "20 min",
+      ingredients: "160g raw salmon, 2 tbsp curd, 1 tsp tandoori masala, 1/2 tsp kasuri methi (dried fenugreek), ginger-garlic paste.",
+      steps: "1. Coat salmon in spiced curd + kasuri methi marinade. 2. Air-fry or bake at 400°F (200°C) for 10–12 min until flaky. 3. Pair with 2 soft rotis, dal, stir-fried veggies, and chilled curd."
+    }
+  ],
+  lu_3: [
+    {
+      title: "1. Homestyle Pressure-Cooker Mutton Sukka",
+      time: "35 min (Batch)",
+      ingredients: "170g lean goat meat, 1 small onion, 1/2 tomato, 1 tsp ginger-garlic paste, 1 tsp meat masala, 1/2 tsp black pepper, 7g oil/ghee.",
+      steps: "1. Sauté onions and ginger-garlic in 7g oil/ghee; add lean goat pieces, meat masala, tomato, and 1/2 cup water. 2. Pressure cook for 4–5 whistles until tender, then simmer uncovered 5 min to thicken. 3. Serve with 170g cooked rice, 150g veggies, and 150g curd."
+    },
+    {
+      title: "2. Andhra Gongura / Pepper Goat Curry",
+      time: "35 min (Batch)",
+      ingredients: "170g lean goat meat, 1 tsp crushed pepper, 1/2 tsp cumin powder, curry leaves, green chili, 7g oil.",
+      steps: "1. Pressure cook goat with turmeric, ginger-garlic, and salt until tender. 2. Finish in a pan with 7g oil, curry leaves, cumin, and cracked black pepper for 5 min. 3. Serve with rice, sautéed veggies, and curd."
+    }
+  ],
+  dn_1: [
+    {
+      title: "1. Street-Style Chicken Tikka Kathi Roll",
+      time: "12 min",
+      ingredients: "130g cooked chicken (from afternoon batch), 2 whole wheat rotis (85g), 30g mint-coriander Greek yogurt chutney, 150g sliced onions & bell peppers.",
+      steps: "1. Toss pre-cooked chicken strips with sliced onions, bell peppers, and a pinch of chaat masala in a hot pan for 3 min. 2. Warm 2 rotis, spread 30g mint-yogurt chutney, load chicken and veggies, and roll tight. 3. Serve with 150g curd on the side."
+    },
+    {
+      title: "2. Peri-Peri / Garlic Yogurt Chicken Shawarma Wrap",
+      time: "10 min",
+      ingredients: "130g cooked chicken, 2 whole wheat rotis, 30g garlic-lemon Greek yogurt sauce + hot sauce, 150g crunchy cabbage/onion/pepper mix.",
+      steps: "1. Reheat sliced chicken in a dry skillet with 1 tsp peri-peri or paprika seasoning. 2. Layer rotis with garlic yogurt sauce, hot sauce, spiced chicken, and crunchy veggies. 3. Roll and toast 1 min per side; pair with 150g curd."
+    },
+    {
+      title: "3. Achari Chicken & Crunch Veggie Roti Wrap",
+      time: "10 min",
+      ingredients: "130g cooked chicken, 2 rotis, 1 tsp pickle masala (achari spice) mixed into 30g curd/yogurt, 150g sautéed peppers & onions.",
+      steps: "1. Warm chicken with a splash of water and 1 tsp achari spice mix. 2. Spread spiced yogurt sauce over 2 warm rotis, top with chicken and veggies, and roll up. 3. Serve alongside remaining curd."
+    }
+  ],
+  dn_2: [
+    {
+      title: "1. Garlic-Ginger Chicken Bhuna + Phulka Rotis",
+      time: "12 min",
+      ingredients: "125g cooked chicken/goat (portion 2), 2 whole wheat rotis (80g), 120g cooked dal, 150g veggies, 150g curd.",
+      steps: "1. Reheat portion 2 of your afternoon chicken/goat in a pan with extra chopped garlic, ginger juliennes, and fresh coriander for 4 min. 2. Warm dal and 2 rotis; plate with veggies and 150g curd."
+    },
+    {
+      title: "2. Kadai Chicken & Palak/Veggie Stir-Fry",
+      time: "15 min",
+      ingredients: "125g cooked chicken, 150g bell peppers/spinach/mixed veggies, 1/2 tsp crushed coriander & cumin seeds, 2 rotis, 120g dal, 150g curd.",
+      steps: "1. Toss veggies in a hot non-stick pan with crushed coriander-cumin seeds; fold in pre-cooked chicken until hot. 2. Serve with 2 rotis, warmed dal, and curd."
+    }
+  ],
+  dn_3: [
+    {
+      title: "1. Lemon-Herb Garlic Salmon Bowl",
+      time: "12 min",
+      ingredients: "125g cooked salmon (portion 2), 150g cooked rice, 150g steamed/sautéed broccoli & beans, 150g curd.",
+      steps: "1. Warm salmon gently in a covered non-stick pan with lemon juice, garlic powder, and black pepper for 3 min so it stays moist. 2. Serve over 150g warm rice with veggies and 150g curd."
+    },
+    {
+      title: "2. Bengali Mustard (Kasundi) Salmon + Rice",
+      time: "12 min",
+      ingredients: "125g cooked salmon, 1 tsp mustard paste/powder, 1/4 tsp turmeric, 150g cooked rice, 150g veggies, 150g curd.",
+      steps: "1. Simmer 1 tsp mustard paste + turmeric with 2 tbsp water in a skillet; warm salmon pieces in the sauce for 3 min. 2. Plate with rice, sautéed veggies, and curd."
+    }
+  ]
+};
+
+const DEFAULT_EMAIL = "vvissu55@gmail.com";
 const USERS_KEY = "superfit_users_v23";
 const SESSION_KEY = "superfit_session_v23";
-const DEFAULT_EMAIL = "demo@superfit.app";
-
 let authMode = "login", state = null, currentDayIdx = 0, editPlanMode = false;
 let homeMode = "recovery", selectedFocusMuscles = [], bodyMapSide = "front";
 let currentRecipeSlot = "breakfast", currentLibCat = "gym", currentLibMuscle = "ALL";
@@ -1175,7 +1583,10 @@ function hashPw(pw) { let h = 2166136261; for (let i = 0; i < pw.length; i++) { 
 function getUsersRegistry() {
   try {
     const reg = JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
-    if (!reg[DEFAULT_EMAIL]) { reg[DEFAULT_EMAIL] = { name: "Viswanath", email: DEFAULT_EMAIL, phone: "", dob: "1993-08-06", pwHash: hashPw("SuperFit@123") }; localStorage.setItem(USERS_KEY, JSON.stringify(reg)); }
+    if (!reg[DEFAULT_EMAIL]) {
+      reg[DEFAULT_EMAIL] = { name: "Viswanath", email: DEFAULT_EMAIL, phone: "", dob: "1993-08-06", pwHash: hashPw("Tangotour@123"), isDefault: true };
+      localStorage.setItem(USERS_KEY, JSON.stringify(reg));
+    }
     return reg;
   } catch (e) { return {}; }
 }
@@ -1186,18 +1597,7 @@ function defaultUserState(email) {
   return {
     logs: {}, measurements: [], ytLinks: {}, mealsDone: {},
     selectedMeals: { breakfast: "bf_1", snack: "sn_1", lunch: "lu_1", dinner: "dn_1" },
-    userPlan: isDemo ? [
-      { day: "Day 1 (Mon)", focus: "Upper Push + Delts", warmup: "5 min walk + band pull-aparts", stretch: "Pec & shoulder stretch", exercises: [
-        { id: "d1_1", name: "Dumbbell Lateral Raises", sets: "4 x 12–15", note: "Isolation • 60s rest", restSec: 60 },
-        { id: "d1_2", name: "Incline Dumbbell Bench Press (30°)", sets: "4 x 8–12", note: "Compound • 90s rest", restSec: 90 },
-        { id: "d1_3", name: "Cable Rope Tricep Pushdown", sets: "3 x 10–12", note: "Isolation • 60s rest", restSec: 60 }
-      ]},
-      { day: "Day 2 (Tue)", focus: "Lower Body + Core", warmup: "5 min bike + hip openers", stretch: "Quad & hamstring stretch", exercises: [
-        { id: "d2_1", name: "Hack Squat Machine", sets: "4 x 8–10", note: "Compound • 120s rest", restSec: 120 },
-        { id: "d2_2", name: "Barbell Romanian Deadlift", sets: "3 x 8–10", note: "Compound • 90s rest", restSec: 90 },
-        { id: "d2_3", name: "Hanging Leg Raises", sets: "3 x 12–15", note: "Core • 60s rest", restSec: 60 }
-      ]}
-    ] : [],
+    userPlan: isDemo ? JSON.parse(JSON.stringify(PLAN)) : [],
     workoutGenerated: isDemo,
     dietGenerated: isDemo,
     activityDays: 5,
@@ -1217,8 +1617,11 @@ function defaultUserState(email) {
 }
 function loadActiveUserState() {
   const email = getActiveEmail() || DEFAULT_EMAIL;
-  try { state = Object.assign(defaultUserState(email), JSON.parse(localStorage.getItem("sf_data_" + email.toLowerCase()) || "{}")); }
-  catch (e) { state = defaultUserState(email); }
+  const isDefault = email === DEFAULT_EMAIL;
+  try {
+    state = Object.assign(defaultUserState(email), JSON.parse(localStorage.getItem("sf_data_" + email.toLowerCase()) || "{}"));
+    if (isDefault && (!state.userPlan || !state.userPlan.length)) state.userPlan = JSON.parse(JSON.stringify(PLAN));
+  } catch (e) { state = defaultUserState(email); }
 }
 function saveState() {
   const email = getActiveEmail();
@@ -1487,8 +1890,10 @@ function syncDietUI() {
   let tk = 0, tp = 0, tw = 0;
   wrap.innerHTML = slots.map(([slot, title]) => {
     const opts = MEAL_OPTIONS[slot], curId = state.selectedMeals[slot] || opts[0].id, cur = opts.find(o => o.id === curId) || opts[0];
-    tk += cur.kcal; tp += cur.protein; tw += cur.whey;
-    return `<div class="meal-slot"><div class="meal-slot-header"><label class="meal-slot-title"><input type="checkbox" ${state.mealsDone[slot]?'checked':''} onchange="state.mealsDone['${slot}']=this.checked;saveState()"><span>${title}</span></label><span class="badge green">${cur.kcal} kcal • ${cur.protein}g P</span></div><div class="select-wrap"><select class="meal-select" onchange="state.selectedMeals['${slot}']=this.value;saveState();syncDietUI()">${opts.map(o => `<option value="${o.id}" ${o.id===cur.id?'selected':''}>${o.label}</option>`).join("")}</select><span class="select-arrow">▼</span></div><ul class="gram-list">${cur.items.map(([f,q]) => `<li><span>${f}</span><span class="gram-qty">${q}</span></li>`).join("")}</ul></div>`;
+    const mData = MEAL_DATA[curId] || cur;
+    tk += mData.kcal; tp += mData.protein; tw += (mData.whey || 0);
+    const rows = (mData.items || []).map(it => Array.isArray(it) ? `<li><span>${it[0]}</span><span class="gram-qty">${it[1]}</span></li>` : `<li><span>${it.food}</span><span class="gram-qty">${it.qty}</span></li>`).join("");
+    return `<div class="meal-slot"><div class="meal-slot-header"><label class="meal-slot-title"><input type="checkbox" ${state.mealsDone[slot]?'checked':''} onchange="state.mealsDone['${slot}']=this.checked;saveState()"><span>${title}</span></label><span class="badge green">${mData.kcal} kcal • ${mData.protein}g P</span></div><div class="select-wrap"><select class="meal-select" onchange="state.selectedMeals['${slot}']=this.value;saveState();syncDietUI()">${opts.map(o => `<option value="${o.id}" ${o.id===cur.id?'selected':''}>${o.label}</option>`).join("")}</select><span class="select-arrow">▼</span></div><ul class="gram-list">${rows}</ul></div>`;
   }).join("");
   document.getElementById("liveKcal").textContent = `${tk.toLocaleString()} kcal`;
   document.getElementById("liveProt").textContent = `${tp}g`;
@@ -1509,8 +1914,9 @@ function selectRecipeSlot(slot) {
 }
 function renderRecipes(key) {
   const opts = RECIPES_BY_SLOT[currentRecipeSlot] || [], grp = opts.find(o => o.key === key) || opts[0];
-  if (!grp) return;
-  document.getElementById("recipeCardsContainer").innerHTML = grp.recipes.map(r => {
+  const list = (typeof RECIPES_DATA !== "undefined" && RECIPES_DATA[key]) ? RECIPES_DATA[key] : (grp ? grp.recipes : []);
+  if (!list || !list.length) return;
+  document.getElementById("recipeCardsContainer").innerHTML = list.map(r => {
     const yt = state.ytLinks["recipe_" + key] || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(r.title + " recipe"));
     return `<div class="card"><div class="card-title"><span>${r.title}</span><div style="display:flex;gap:6px;"><a class="yt-btn" href="${yt}" target="_blank" rel="noopener">▶ Video</a><span class="badge amber">${r.time}</span></div></div><div class="small-note" style="color:var(--ink);margin-bottom:6px;"><strong>Ingredients:</strong> ${r.ingredients}</div><div class="small-note"><strong>Steps:</strong> ${r.steps}</div></div>`;
   }).join("");

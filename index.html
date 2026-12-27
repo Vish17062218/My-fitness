@@ -1095,6 +1095,8 @@
         </div>
         <div class="recipe-chip-scroll" id="recipeCatChips">
           <button type="button" class="chip-btn active" data-rcat="all" onclick="setRecipeCategory('all', this)">All</button>
+          <button type="button" class="chip-btn" data-rcat="indian_bf" onclick="setRecipeCategory('indian_bf', this)">Indian Breakfast</button>
+          <button type="button" class="chip-btn" data-rcat="american_bf" onclick="setRecipeCategory('american_bf', this)">American Breakfast</button>
           <button type="button" class="chip-btn" data-rcat="shakes" onclick="setRecipeCategory('shakes', this)">Protein Shakes</button>
           <button type="button" class="chip-btn" data-rcat="yogurt" onclick="setRecipeCategory('yogurt', this)">Yogurt Bowls</button>
           <button type="button" class="chip-btn" data-rcat="eggs" onclick="setRecipeCategory('eggs', this)">Eggs &amp; Breakfast</button>
@@ -1877,7 +1879,25 @@ const MEAL_OPTIONS = {
   breakfast: [
     { id: "bf_1", label: "Nut-Butter Oats and Eggs", kcal: 580, protein: 32, whey: 0, items: [["Rolled Oats", "60g"], ["Milk / Curd", "200ml"], ["Peanut Butter", "15g"], ["Whole Eggs", "150g"], ["Banana and Blueberries", "120g"], ["Medjool Date (1 pitted)", "18g"]] },
     { id: "bf_2", label: "Protein Yogurt Bowl", kcal: 460, protein: 30, whey: 0, items: [["Greek Yogurt", "250g"], ["Banana and Blueberries", "120g"], ["Mixed Nuts", "15g"], ["Chia Seeds", "10g"], ["Medjool Date (1 pitted)", "18g"]] },
-    { id: "bf_5", label: "Oats and Whey Protein Shake", kcal: 540, protein: 38, whey: 1, items: [["Whey Protein", "32g (1 scoop)"], ["Milk / Curd", "250ml"], ["Rolled Oats", "50g"], ["Banana and Blueberries", "120g"], ["Medjool Date (1 pitted)", "18g"], ["Chia Seeds", "10g"]] }
+    { id: "bf_5", label: "Oats and Whey Protein Shake", kcal: 540, protein: 38, whey: 1, items: [["Whey Protein", "32g (1 scoop)"], ["Milk / Curd", "250ml"], ["Rolled Oats", "50g"], ["Banana and Blueberries", "120g"], ["Medjool Date (1 pitted)", "18g"], ["Chia Seeds", "10g"]] },
+    {"id": "bf_in_1", "label": "Idly with Peanut Chutney", "kcal": 512, "protein": 17, "whey": 0, "keto": false, "items": [{"food": "Steamed Idly (4 pcs)", "qty": "200g", "p": 6, "c": 56, "f": 1, "kcal": 257}, {"food": "Roasted Peanut Chutney", "qty": "50g", "p": 7, "c": 7, "f": 13, "kcal": 173}, {"food": "Tiffin Sambar", "qty": "100g", "p": 4, "c": 12, "f": 2, "kcal": 82}]},
+    {"id": "bf_in_2", "label": "Dosa with Peanut Chutney", "kcal": 565, "protein": 17, "whey": 0, "keto": false, "items": [{"food": "Plain Dosa (2 medium)", "qty": "180g", "p": 6, "c": 58, "f": 6, "kcal": 310}, {"food": "Roasted Peanut Chutney", "qty": "50g", "p": 7, "c": 7, "f": 13, "kcal": 173}, {"food": "Tiffin Sambar", "qty": "100g", "p": 4, "c": 12, "f": 2, "kcal": 82}]},
+    {"id": "bf_in_3", "label": "Dosa with Chicken Curry", "kcal": 506, "protein": 37, "whey": 0, "keto": false, "items": [{"food": "Plain Dosa (2 medium)", "qty": "160g", "p": 5, "c": 52, "f": 5, "kcal": 273}, {"food": "Homestyle Chicken Curry", "qty": "180g", "p": 32, "c": 6, "f": 9, "kcal": 233}]},
+    {"id": "bf_in_4", "label": "Egg Dosa with Peanut Chutney", "kcal": 541, "protein": 24, "whey": 0, "keto": false, "items": [{"food": "Dosa (2 medium)", "qty": "150g", "p": 5, "c": 48, "f": 5, "kcal": 257}, {"food": "Whole Eggs (2 large)", "qty": "100g", "p": 13, "c": 1, "f": 10, "kcal": 146}, {"food": "Roasted Peanut Chutney", "qty": "40g", "p": 6, "c": 6, "f": 10, "kcal": 138}]},
+    {"id": "bf_in_5", "label": "Ven Pongal with Peanut Chutney", "kcal": 494, "protein": 16, "whey": 0, "keto": false, "items": [{"food": "Ven Pongal (rice and moong dal)", "qty": "250g", "p": 10, "c": 52, "f": 12, "kcal": 356}, {"food": "Roasted Peanut Chutney", "qty": "40g", "p": 6, "c": 6, "f": 10, "kcal": 138}]},
+    {"id": "bf_in_6", "label": "Multigrain Dosa with Peanut Chutney", "kcal": 475, "protein": 19, "whey": 0, "keto": false, "items": [{"food": "Multigrain / Millet Dosa (2 medium)", "qty": "180g", "p": 12, "c": 50, "f": 6, "kcal": 302}, {"food": "Roasted Peanut Chutney", "qty": "50g", "p": 7, "c": 7, "f": 13, "kcal": 173}]},
+    {"id": "bf_in_7", "label": "Pesarattu (Green Moong Dosa) with Ginger Chutney", "kcal": 451, "protein": 20, "whey": 0, "keto": false, "items": [{"food": "Pesarattu Dosa (2 medium)", "qty": "180g", "p": 16, "c": 40, "f": 6, "kcal": 278}, {"food": "Ginger Chutney (Allam)", "qty": "30g", "p": 1, "c": 10, "f": 2, "kcal": 62}, {"food": "Rava Upma (side)", "qty": "80g", "p": 3, "c": 18, "f": 3, "kcal": 111}]},
+    {"id": "bf_in_8", "label": "Rava Upma with Roasted Peanuts", "kcal": 497, "protein": 14, "whey": 0, "keto": false, "items": [{"food": "Vegetable Rava Upma", "qty": "240g", "p": 7, "c": 48, "f": 9, "kcal": 301}, {"food": "Roasted Peanuts", "qty": "20g", "p": 5, "c": 3, "f": 10, "kcal": 122}, {"food": "Coconut / Peanut Chutney", "qty": "30g", "p": 2, "c": 3, "f": 6, "kcal": 74}]},
+    {"id": "bf_in_9", "label": "Kanda Poha with Peanuts and Curd", "kcal": 455, "protein": 13, "whey": 0, "keto": false, "items": [{"food": "Kanda Poha (cooked)", "qty": "220g", "p": 5, "c": 50, "f": 6, "kcal": 274}, {"food": "Roasted Peanuts", "qty": "20g", "p": 5, "c": 3, "f": 10, "kcal": 122}, {"food": "Plain Curd (Dahi)", "qty": "100g", "p": 3, "c": 5, "f": 3, "kcal": 59}]},
+    {"id": "bf_in_10", "label": "Paneer-Stuffed Besan Chilla with Mint Chutney", "kcal": 458, "protein": 29, "whey": 0, "keto": false, "items": [{"food": "Besan Chilla (2 large)", "qty": "160g", "p": 14, "c": 32, "f": 6, "kcal": 238}, {"food": "Grated Paneer Filling", "qty": "80g", "p": 14, "c": 1, "f": 16, "kcal": 204}, {"food": "Mint-Coriander Chutney", "qty": "30g", "p": 1, "c": 3, "f": 0, "kcal": 16}]},
+    {"id": "bf_us_1", "label": "Avocado Toast with Poached Eggs", "kcal": 492, "protein": 23, "whey": 0, "keto": false, "items": [{"food": "Whole-Grain / Sourdough Toast (2 slices)", "qty": "80g", "p": 8, "c": 38, "f": 2, "kcal": 202}, {"food": "Mashed Avocado", "qty": "80g", "p": 2, "c": 7, "f": 12, "kcal": 144}, {"food": "Whole Eggs (2 large)", "qty": "100g", "p": 13, "c": 1, "f": 10, "kcal": 146}]},
+    {"id": "bf_us_2", "label": "Scrambled Eggs, Turkey Bacon and Hash Browns", "kcal": 470, "protein": 33, "whey": 0, "keto": false, "items": [{"food": "Whole Eggs (3 large, scrambled)", "qty": "150g", "p": 19, "c": 1, "f": 14, "kcal": 206}, {"food": "Turkey Bacon (3 strips)", "qty": "45g", "p": 12, "c": 1, "f": 6, "kcal": 106}, {"food": "Crispy Hash Browns", "qty": "100g", "p": 2, "c": 24, "f": 6, "kcal": 158}]},
+    {"id": "bf_us_3", "label": "High-Protein Breakfast Burrito", "kcal": 582, "protein": 37, "whey": 0, "keto": false, "items": [{"food": "Whole-Wheat Tortilla (1 large)", "qty": "65g", "p": 6, "c": 32, "f": 4, "kcal": 188}, {"food": "Whole Eggs (3 large)", "qty": "150g", "p": 19, "c": 1, "f": 14, "kcal": 206}, {"food": "Black Beans (cooked)", "qty": "60g", "p": 5, "c": 14, "f": 0, "kcal": 76}, {"food": "Cheddar Cheese (shredded)", "qty": "25g", "p": 6, "c": 0, "f": 8, "kcal": 96}, {"food": "Fresh Salsa", "qty": "40g", "p": 1, "c": 3, "f": 0, "kcal": 16}]},
+    {"id": "bf_us_4", "label": "Buttermilk Pancakes with Eggs and Berries", "kcal": 472, "protein": 23, "whey": 0, "keto": false, "items": [{"food": "Buttermilk Pancakes (3 medium)", "qty": "150g", "p": 9, "c": 42, "f": 6, "kcal": 258}, {"food": "Whole Eggs (2 large)", "qty": "100g", "p": 13, "c": 1, "f": 10, "kcal": 146}, {"food": "Mixed Berries", "qty": "60g", "p": 1, "c": 6, "f": 0, "kcal": 28}, {"food": "Maple Syrup (1 tbsp)", "qty": "15g", "p": 0, "c": 10, "f": 0, "kcal": 40}]},
+    {"id": "bf_us_5", "label": "Chicken Sausage, Egg and Cheese English Muffin", "kcal": 393, "protein": 33, "whey": 0, "keto": false, "items": [{"food": "Whole-Wheat English Muffin", "qty": "60g", "p": 5, "c": 25, "f": 1, "kcal": 129}, {"food": "Chicken Sausage Patty", "qty": "60g", "p": 10, "c": 1, "f": 5, "kcal": 89}, {"food": "Egg and Egg Whites (1 whole + 2 whites)", "qty": "110g", "p": 13, "c": 1, "f": 5, "kcal": 101}, {"food": "Cheddar Cheese Slice", "qty": "20g", "p": 5, "c": 0, "f": 6, "kcal": 74}]},
+    {"id": "bf_us_6", "label": "Cinnamon French Toast with Greek Yogurt and Banana", "kcal": 504, "protein": 32, "whey": 0, "keto": false, "items": [{"food": "Whole-Wheat Bread (2 slices)", "qty": "80g", "p": 8, "c": 38, "f": 2, "kcal": 202}, {"food": "Egg and Cinnamon Batter (2 eggs)", "qty": "100g", "p": 13, "c": 1, "f": 10, "kcal": 146}, {"food": "Greek Yogurt (plain)", "qty": "100g", "p": 10, "c": 4, "f": 0, "kcal": 56}, {"food": "Banana (sliced)", "qty": "60g", "p": 1, "c": 14, "f": 0, "kcal": 60}, {"food": "Maple Syrup (1 tbsp)", "qty": "15g", "p": 0, "c": 10, "f": 0, "kcal": 40}]},
+    {"id": "bf_us_7", "label": "Smoked Salmon and Cream Cheese Bagel", "kcal": 414, "protein": 31, "whey": 0, "keto": false, "items": [{"food": "Whole-Wheat Bagel", "qty": "95g", "p": 10, "c": 48, "f": 1, "kcal": 241}, {"food": "Smoked Salmon", "qty": "80g", "p": 18, "c": 0, "f": 4, "kcal": 108}, {"food": "Light Cream Cheese", "qty": "30g", "p": 3, "c": 2, "f": 5, "kcal": 65}]},
+    {"id": "bf_us_8", "label": "Western Veggie and Chicken Sausage Omelette", "kcal": 411, "protein": 36, "whey": 0, "keto": true, "items": [{"food": "Whole Eggs (3 large)", "qty": "150g", "p": 19, "c": 1, "f": 14, "kcal": 206}, {"food": "Chicken Sausage (diced)", "qty": "60g", "p": 10, "c": 1, "f": 5, "kcal": 89}, {"food": "Bell Peppers and Onions", "qty": "60g", "p": 1, "c": 4, "f": 0, "kcal": 20}, {"food": "Cheddar Cheese (shredded)", "qty": "25g", "p": 6, "c": 0, "f": 8, "kcal": 96}]}
   ],
   snack: [
     { id: "sn_1", label: "Post-Workout Protein Shake", kcal: 360, protein: 32, whey: 1, items: [["Whey Protein", "32g (1 scoop)"], ["Milk / Curd", "250ml"], ["Banana and Blueberries", "100g"], ["Medjool Date (1 pitted)", "18g"], ["Flax Seeds (Ground)", "10g"]] },
@@ -1894,11 +1914,29 @@ const MEAL_OPTIONS = {
   ]
 };
 const RECIPE_CATEGORIES = {
-  all: "All", shakes: "Protein Shakes", yogurt: "Yogurt Bowls", eggs: "Eggs & Breakfast",
+  all: "All", indian_bf: "Indian Breakfast", american_bf: "American Breakfast", shakes: "Protein Shakes", yogurt: "Yogurt Bowls", eggs: "Eggs & Breakfast",
   chicken: "Chicken & Turkey", seafood: "Seafood", redmeat: "Red Meat",
   vegprotein: "Paneer, Tofu & Dal", wraps: "Burgers & Wraps", snacks: "Quick Snacks"
 };
 const RECIPES_CATALOG = [
+  {"id": "ib_1", "category": "indian_bf", "dietTags": ["mix", "nonveg", "eggetarian", "veg", "vegan"], "styles": ["regular"], "title": "Idly with Roasted Peanut Chutney", "time": "20 min", "kcal": 512, "protein": 17, "ingredients": "200g fermented idly batter (4 idlies), 35g roasted peanuts, 1 green chili, 1 garlic clove, 1/2 tsp tamarind, salt, 100g sambar (optional), 1/2 tsp oil, mustard seeds, curry leaves", "steps": "Steam greased idly molds filled with batter for 10–12 min until fluffy. Blend roasted peanuts, green chili, garlic, tamarind, salt, and water into a smooth chutney. Temper mustard seeds and curry leaves in 1/2 tsp oil and pour over chutney. Serve hot with idlies and sambar."},
+  {"id": "ib_2", "category": "indian_bf", "dietTags": ["mix", "nonveg", "eggetarian", "veg", "vegan"], "styles": ["regular"], "title": "Crisp Dosa with Peanut Chutney", "time": "15 min", "kcal": 565, "protein": 17, "ingredients": "180g dosa batter (2 dosas), 1 tsp oil or ghee, 50g roasted peanut chutney, 100g tiffin sambar", "steps": "Heat a cast-iron or non-stick tawa and ladle batter into a thin circle. Drizzle a few drops of oil around the edges and cook until golden and crisp. Fold and serve with peanut chutney and hot sambar."},
+  {"id": "ib_3", "category": "indian_bf", "dietTags": ["mix", "nonveg"], "styles": ["regular"], "title": "Dosa with Homestyle Chicken Curry", "time": "25 min", "kcal": 506, "protein": 37, "ingredients": "160g dosa batter (2 dosas), 180g cooked homestyle spicy chicken curry (or batch-prepped chicken simmered with onion, tomato, ginger-garlic, chili powder, garam masala), 1 tsp oil", "steps": "Warm or simmer the chicken curry until thick enough to scoop. Spread two crisp dosas on a hot tawa with light oil. Serve dosas hot alongside the spicy chicken curry."},
+  {"id": "ib_4", "category": "indian_bf", "dietTags": ["mix", "nonveg", "eggetarian"], "styles": ["regular"], "title": "Egg Dosa with Peanut Chutney", "time": "15 min", "kcal": 541, "protein": 24, "ingredients": "150g dosa batter (2 dosas), 2 whole eggs, pinch of chili powder, black pepper, salt, 1 tbsp finely chopped onion & coriander, 1 tsp oil, 40g peanut chutney", "steps": "Spread dosa batter onto a hot tawa. Crack 1 egg directly onto the dosa, spread evenly with a spatula, and sprinkle onion, chili powder, pepper, and salt. Drizzle oil, flip briefly until egg sets, and repeat. Serve hot with peanut chutney."},
+  {"id": "ib_5", "category": "indian_bf", "dietTags": ["mix", "nonveg", "eggetarian", "veg"], "styles": ["regular"], "title": "Ven Pongal with Peanut Chutney", "time": "25 min", "kcal": 494, "protein": 16, "ingredients": "50g raw rice, 30g split yellow moong dal, 1.5 tsp ghee, 1/2 tsp cumin seeds, 1/2 tsp crushed black pepper, pinch asafoetida, grated ginger, curry leaves, salt, 40g peanut chutney", "steps": "Dry-roast moong dal lightly, wash with rice, and pressure-cook with 3.5x water and salt for 4 whistles until soft and mushy. In a small pan, temper cumin, pepper, ginger, curry leaves, and asafoetida in ghee. Fold tempering into hot pongal and serve with peanut chutney."},
+  {"id": "ib_6", "category": "indian_bf", "dietTags": ["mix", "nonveg", "eggetarian", "veg", "vegan"], "styles": ["regular"], "title": "Multigrain / Millet Dosa with Peanut Chutney", "time": "15 min", "kcal": 475, "protein": 19, "ingredients": "180g multigrain dosa batter (ragi, jowar, oats, or mixed dal batter), 1 tsp oil, 50g roasted peanut chutney", "steps": "Stir batter to a pouring consistency with a pinch of salt. Spread thinly on a medium-hot tawa and drizzle 1/2 tsp oil per dosa. Cook until crisp and golden on both sides. Serve with peanut chutney."},
+  {"id": "ib_7", "category": "indian_bf", "dietTags": ["mix", "nonveg", "eggetarian", "veg", "vegan"], "styles": ["regular"], "title": "Pesarattu (Green Moong Dosa) with Ginger Chutney", "time": "20 min", "kcal": 451, "protein": 20, "ingredients": "180g soaked whole green moong batter (blended with ginger, green chili, cumin), 1 tbsp chopped onion, 1 tsp oil, 30g allam (ginger) chutney, 80g upma (optional side)", "steps": "Spread soaked green moong batter onto a hot tawa and scatter chopped onions. Drizzle oil around the edges and cook until crisp. Flip for 30s and serve with tangy-sweet ginger chutney and optional upma."},
+  {"id": "ib_8", "category": "indian_bf", "dietTags": ["mix", "nonveg", "eggetarian", "veg", "vegan"], "styles": ["regular"], "title": "Vegetable Rava Upma with Roasted Peanuts", "time": "15 min", "kcal": 497, "protein": 14, "ingredients": "70g roasted sooji (rava/semolina), 1.5 tsp oil or ghee, mustard seeds, urad dal, curry leaves, chopped onion, carrot, peas, green chili, 20g roasted peanuts, 30g chutney", "steps": "Temper mustard seeds, urad dal, curry leaves, and green chili in oil. Sauté onion and veggies 3 min, then add 2.5x boiling water and salt. Slowly pour in roasted rava while stirring continuously to avoid lumps. Cover 3 min, top with roasted peanuts, and serve with chutney."},
+  {"id": "ib_9", "category": "indian_bf", "dietTags": ["mix", "nonveg", "eggetarian", "veg"], "styles": ["regular"], "title": "Kanda Poha with Peanuts and Curd", "time": "15 min", "kcal": 455, "protein": 13, "ingredients": "70g thick poha (flattened rice), 1 tsp oil, mustard seeds, curry leaves, 1/2 sliced onion, green chili, 1/4 tsp turmeric, lemon juice, coriander, 20g roasted peanuts, 100g plain curd", "steps": "Rinse poha in a strainer and let soften 5 min. Temper mustard seeds, curry leaves, and chili in oil; sauté onions until translucent and add turmeric. Fold in poha, salt, and roasted peanuts; cover 2 min. Finish with lemon juice and serve with curd."},
+  {"id": "ib_10", "category": "indian_bf", "dietTags": ["mix", "nonveg", "eggetarian", "veg"], "styles": ["regular", "lowcarb"], "title": "Paneer-Stuffed Besan Chilla", "time": "15 min", "kcal": 458, "protein": 29, "ingredients": "70g besan (chickpea flour), turmeric, cumin, ajwain, chopped onion, coriander, 80g grated paneer (seasoned with chaat masala & chili), 1 tsp oil, 30g mint chutney", "steps": "Whisk besan with water, spices, onion, and coriander into a smooth batter. Pour onto a greased non-stick pan and cook 2 min per side. Spread seasoned grated paneer in the center, fold over, and serve hot with mint chutney."},
+  {"id": "ab_1", "category": "american_bf", "dietTags": ["mix", "nonveg", "eggetarian"], "styles": ["regular", "mediterranean"], "title": "Avocado Toast with Poached Eggs", "time": "10 min", "kcal": 492, "protein": 23, "ingredients": "2 slices whole-grain or sourdough bread (80g), 80g ripe avocado, 2 whole eggs, lemon juice, chili flakes, salt, black pepper", "steps": "Toast bread until crisp. Mash avocado with lemon juice, salt, and pepper, then spread generously over toast. Top with 2 poached or over-easy eggs and sprinkle with chili flakes."},
+  {"id": "ab_2", "category": "american_bf", "dietTags": ["mix", "nonveg"], "styles": ["regular"], "title": "Scrambled Eggs, Turkey Bacon and Hash Browns", "time": "15 min", "kcal": 470, "protein": 33, "ingredients": "3 whole eggs, 3 strips turkey bacon (45g), 100g frozen shredded hash browns, 1 tsp oil or cooking spray, salt, pepper", "steps": "Air-fry or pan-crisp hash browns until golden. Crisp turkey bacon strips in a skillet 2–3 min per side. Whisk eggs with salt and pepper and scramble softly in the same pan. Plate together hot."},
+  {"id": "ab_3", "category": "american_bf", "dietTags": ["mix", "nonveg", "eggetarian"], "styles": ["regular"], "title": "High-Protein Breakfast Burrito", "time": "12 min", "kcal": 582, "protein": 37, "ingredients": "1 large whole-wheat tortilla (65g), 3 whole eggs, 60g cooked black beans, 25g shredded cheddar cheese, 40g fresh salsa, 1/2 tsp oil", "steps": "Scramble 3 eggs with salt and pepper; warm black beans alongside. Layer eggs, beans, cheddar, and salsa down the center of the warm tortilla. Roll tightly and toast seam-side down for 1 min."},
+  {"id": "ab_4", "category": "american_bf", "dietTags": ["mix", "nonveg", "eggetarian"], "styles": ["regular"], "title": "Buttermilk Pancakes with Eggs and Berries", "time": "15 min", "kcal": 472, "protein": 23, "ingredients": "3 medium buttermilk pancakes (150g cooked), 2 whole eggs, 60g mixed berries, 1 tbsp maple syrup (15g)", "steps": "Cook pancakes on a lightly greased griddle 2 min per side until golden. Scramble or fry 2 eggs in a separate pan. Top pancakes with berries and maple syrup and serve with eggs on the side."},
+  {"id": "ab_5", "category": "american_bf", "dietTags": ["mix", "nonveg"], "styles": ["regular", "lowcarb"], "title": "Chicken Sausage, Egg and Cheese English Muffin", "time": "10 min", "kcal": 393, "protein": 33, "ingredients": "1 whole-wheat English muffin (60g), 1 chicken sausage patty (60g), 1 whole egg + 2 egg whites, 1 slice cheddar cheese (20g)", "steps": "Sear chicken sausage patty in a non-stick skillet 2–3 min per side. Cook whisked egg and egg whites in a small ring or folded omelet. Toast English muffin, stack patty, egg, and cheddar cheese, and serve warm."},
+  {"id": "ab_6", "category": "american_bf", "dietTags": ["mix", "nonveg", "eggetarian"], "styles": ["regular"], "title": "Cinnamon French Toast with Greek Yogurt", "time": "12 min", "kcal": 504, "protein": 32, "ingredients": "2 slices whole-wheat bread (80g), 2 whole eggs, splash of milk, 1/2 tsp cinnamon, vanilla extract, 100g plain Greek yogurt, 60g sliced banana, 1 tbsp maple syrup", "steps": "Whisk eggs, cinnamon, vanilla, and a splash of milk. Dip bread slices until coated and sear on a lightly greased pan 2–3 min per side until golden. Top with chilled Greek yogurt, banana slices, and maple syrup."},
+  {"id": "ab_7", "category": "american_bf", "dietTags": ["mix", "nonveg"], "styles": ["regular", "mediterranean"], "title": "Smoked Salmon and Cream Cheese Bagel", "time": "5 min", "kcal": 414, "protein": 31, "ingredients": "1 whole-wheat or everything bagel (95g), 80g smoked salmon, 30g light cream cheese, thinly sliced red onion, capers, dill, black pepper", "steps": "Slice and toast bagel until lightly golden. Spread light cream cheese on both halves. Layer smoked salmon, red onion, capers, dill, and cracked black pepper."},
+  {"id": "ab_8", "category": "american_bf", "dietTags": ["mix", "nonveg"], "styles": ["regular", "lowcarb", "keto"], "title": "Western Veggie and Chicken Sausage Omelette", "time": "10 min", "kcal": 411, "protein": 36, "ingredients": "3 whole eggs, 60g diced chicken sausage, 60g diced bell peppers & onions, 25g shredded cheddar cheese, 1/2 tsp oil, salt, pepper", "steps": "Sauté diced chicken sausage, bell peppers, and onions in oil for 3 min. Pour in whisked eggs and tilt pan to spread evenly. Sprinkle cheddar over one half, fold when edges set, and cook 1 more minute."},
   { id: "sh_1", category: "shakes", dietTags: ["mix","nonveg","eggetarian","veg"], styles: ["regular","mediterranean"], title: "Blueberry Banana Whey and Date Shake", time: "3 min", kcal: 440, protein: 35, ingredients: "1 scoop whey (32g), 250ml cow milk, 1/2 banana, 60g blueberries, 1 pitted Medjool date, 1 tbsp chia or flax seeds, 1 tsp peanut butter, ice", steps: "Add milk, banana, blueberries, pitted date, and whey to a blender. Blend on high for 30s until smooth. Add chia or flax seeds and ice, then pulse 10s. No added sugar needed." },
   { id: "sh_2", category: "shakes", dietTags: ["mix","nonveg","eggetarian","veg"], styles: ["regular","lowcarb"], title: "Almond Milk Berry and Flax Shake", time: "3 min", kcal: 300, protein: 28, ingredients: "1 scoop whey, 250ml unsweetened almond milk, 80g mixed berries, 1 pitted date (optional), 1 tbsp ground flax seeds, ice", steps: "Blend almond milk, berries, date, and whey until creamy. Stir or pulse in ground flax seeds for omega-3s and fiber." },
   { id: "sh_3", category: "shakes", dietTags: ["mix","nonveg","eggetarian","veg"], styles: ["regular"], title: "Oats, Almond Butter and Chia Shake", time: "4 min", kcal: 500, protein: 36, ingredients: "1 scoop whey, 40g rolled oats, 250ml milk, 1 tbsp almond butter, 1/2 banana, 1 pitted Medjool date, 1 tbsp chia seeds, ice", steps: "Pulse rolled oats into a fine powder first. Add remaining ingredients and blend 45s until silky." },
@@ -2702,11 +2740,13 @@ function renderWorkoutDay(idx) {
   }
   currentDayIdx = Math.min(idx, state.userPlan.length - 1);
   const dayTabsEl = document.getElementById("dayTabs");
+  const defaultWeekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   dayTabsEl.innerHTML = state.userPlan.map((d, i) => {
     const raw = String(d.day || `Day ${i+1}`);
     const m = raw.match(/^(Day\s*\d+)\s*\(([^)]+)\)$/i);
-    const inner = m ? `<span>${escHtml(m[1])}</span><span class="dt-sub">${escHtml(m[2])}</span>` : `<span>${escHtml(raw)}</span>`;
-    return `<div class="day-tab ${i===currentDayIdx?'active':''}" onclick="editPlanMode=false;renderWorkoutDay(${i})">${inner}</div>`;
+    const title = m ? m[1] : raw;
+    const weekday = m ? m[2] : defaultWeekdays[i % 7];
+    return `<div class="day-tab ${i===currentDayIdx?'active':''}" onclick="editPlanMode=false;renderWorkoutDay(${i})"><span>${escHtml(title)}</span><span class="dt-sub">${escHtml(weekday)}</span></div>`;
   }).join("");
   const activeTab = dayTabsEl.querySelector(".day-tab.active");
   if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
@@ -2990,9 +3030,9 @@ function isFallbackMealAllowed(meal, dietType) {
   const dt = dietType || "mix";
   if (dt === "mix" || dt === "nonveg") return true;
   const txt = (meal.label + " " + (meal.items||[]).map(i => Array.isArray(i)?i[0]:i.food).join(" ")).toLowerCase();
-  const hasMeat = /\b(chicken|fish|salmon|tuna|goat|mutton|beef|pork|turkey|shrimp|seafood|fillet)\b/.test(txt);
+  const hasMeat = /\b(chicken|fish|salmon|tuna|goat|mutton|beef|pork|turkey|bacon|shrimp|seafood|fillet)\b/.test(txt);
   const hasEgg = /\b(egg|eggs)\b/.test(txt);
-  const hasDairy = /\b(milk|curd|yogurt|paneer|cheese|feta|ghee|whey)\b/.test(txt);
+  const hasDairy = /\b(milk|buttermilk|cream|curd|yogurt|paneer|cheese|feta|ghee|whey)\b/.test(txt);
   if (dt === "eggetarian") return !hasMeat;
   if (dt === "veg") return !hasMeat && !hasEgg;
   if (dt === "vegan") return !hasMeat && !hasEgg && !hasDairy;
@@ -3016,22 +3056,57 @@ function syncDietUI() {
   if (ab) ab.innerHTML = `<strong>${info.label}</strong> (${info.split})<div class="di-warn">⚠️ ${info.warn}${dt==="vegan"?" • Monitor B12, Iron, Omega-3 &amp; Zinc.":""}</div>`;
   const slots = [["breakfast","1. Breakfast"],["lunch","2. Lunch"],["snack","3. Post-Workout / Snack"],["dinner","4. Dinner"]];
   const maxWhey = typeof state.profile?.wheyScoopsPerDay === "number" ? state.profile.wheyScoopsPerDay : (state.profile?.useWhey ? 1 : 0);
-  let tk = 0, tp = 0, tc = 0, tf = 0, tw = 0;
-  wrap.innerHTML = slots.map(([slot, title]) => {
-    const cacheOpts = state.dietPlanCache?.optionsBySlot?.[slot];
-    const rawOpts = (cacheOpts && cacheOpts.length) ? cacheOpts : (MEAL_OPTIONS[slot] || []).filter(m => isFallbackMealAllowed(m, dt));
-    const opts = maxWhey === 0 ? rawOpts.filter(o => !(o.whey > 0)) : rawOpts;
-    const safeOpts = opts.length ? opts : rawOpts;
-    if (!safeOpts.length) return "";
-    let curId = state.selectedMeals[slot] || safeOpts[0].id;
-    let cur = safeOpts.find(o => o.id === curId) || safeOpts[0];
-    state.selectedMeals[slot] = cur.id;
-    let mk = 0, mp = 0, mc = 0, mf = 0;
-    const rows = (cur.items || []).map(it => {
+  const tKcalGoal = state.profile.targetKcal || 2000;
+  const safeOptsBySlot = {};
+  const curBySlot = {};
+  slots.forEach(([slot]) => {
+    const cacheOpts = state.dietPlanCache?.optionsBySlot?.[slot] || [];
+    const curatedOpts = (MEAL_OPTIONS[slot] || []).filter(m => {
+      if (!isFallbackMealAllowed(m, dt)) return false;
+      if (style === "keto" && m.keto !== true) return false;
+      return true;
+    });
+    const mergedOpts = [...cacheOpts];
+    const seenLabels = new Set(mergedOpts.map(o => cleanMealLabel(o.label).toLowerCase()));
+    if (slot === "breakfast" || !cacheOpts.length) {
+      curatedOpts.forEach(m => {
+        const lbl = cleanMealLabel(m.label).toLowerCase();
+        if (!seenLabels.has(lbl)) {
+          seenLabels.add(lbl);
+          mergedOpts.push(m);
+        }
+      });
+    }
+    const opts = maxWhey === 0 ? mergedOpts.filter(o => !(o.whey > 0)) : mergedOpts;
+    const safeOpts = opts.length ? opts : mergedOpts;
+    safeOptsBySlot[slot] = safeOpts;
+    if (!safeOpts.length) return;
+    const curId = state.selectedMeals[slot] || safeOpts[0].id;
+    const base = safeOpts.find(o => o.id === curId) || safeOpts[0];
+    state.selectedMeals[slot] = base.id;
+    const normItems = (base.items || []).map(it => {
       const food = Array.isArray(it) ? it[0] : it.food, qty = Array.isArray(it) ? it[1] : it.qty;
       const mac = (it && typeof it.p === "number") ? it : estimateItemMacros(food, qty);
-      mp += mac.p; mc += mac.c; mf += mac.f; mk += mac.kcal;
-      return `<li class="macro-row"><span>${escHtml(food)}</span><span class="gram-qty">${escHtml(qty)}</span><span class="macro-cell p">${mac.p}g</span><span class="macro-cell c">${mac.c}g</span><span class="macro-cell f">${mac.f}g</span></li>`;
+      return { food, qty, p: mac.p || 0, c: mac.c || 0, f: mac.f || 0, kcal: mac.kcal || 0 };
+    });
+    const mk = normItems.reduce((a, x) => a + x.kcal, 0);
+    const mp = normItems.reduce((a, x) => a + x.p, 0);
+    curBySlot[slot] = { ...base, items: normItems, kcal: mk > 0 ? mk : (base.kcal || 0), protein: mp > 0 ? mp : (base.protein || 0) };
+  });
+  const lastSwapped = window.__vishfitLastSwappedSlot || "breakfast";
+  const lockedSlots = curBySlot[lastSwapped] ? [lastSwapped] : ["breakfast"];
+  reconcileMealsToTargetKcal(curBySlot, tKcalGoal, style, 30, lockedSlots);
+  window.__vishfitRebalancedMeals = curBySlot;
+
+  let tk = 0, tp = 0, tc = 0, tf = 0, tw = 0;
+  wrap.innerHTML = slots.map(([slot, title]) => {
+    const safeOpts = safeOptsBySlot[slot] || [];
+    const cur = curBySlot[slot];
+    if (!safeOpts.length || !cur) return "";
+    let mk = 0, mp = 0, mc = 0, mf = 0;
+    const rows = (cur.items || []).map(it => {
+      mp += it.p; mc += it.c; mf += it.f; mk += it.kcal;
+      return `<li class="macro-row"><span>${escHtml(it.food)}</span><span class="gram-qty">${escHtml(it.qty)}</span><span class="macro-cell p">${it.p}g</span><span class="macro-cell c">${it.c}g</span><span class="macro-cell f">${it.f}g</span></li>`;
     }).join("");
     const dispKcal = mk > 0 ? mk : (cur.kcal || 0), dispProt = mp > 0 ? mp : (cur.protein || 0);
     tk += dispKcal; tp += dispProt; tc += mc; tf += mf; tw += (cur.whey || 0);
@@ -3049,6 +3124,7 @@ function syncDietUI() {
   renderGroceryList();
 }
 function handleMealSelectChange(slot, val, selIdx) {
+  window.__vishfitLastSwappedSlot = slot;
   state.selectedMeals[slot] = val;
   if (slot === "lunch" || slot === "dinner") {
     const otherSlot = slot === "lunch" ? "dinner" : "lunch";
@@ -4327,68 +4403,99 @@ function formatMealLabel(tpl, combo) {
   else if (tpl.id === "dn_shake_reg" || tpl.id === "dn_shake") lbl = p ? `${p} and Greens with Whey Shake` : tpl.name;
   return cleanMealLabel(lbl);
 }
-function reconcileMealsToTargetKcal(selectedMeals, targetKcal, dietStyle, tolerance = 30) {
+function reconcileMealsToTargetKcal(selectedMeals, targetKcal, dietStyle, tolerance = 30, lockedSlots = []) {
   const slots = ["breakfast", "snack", "lunch", "dinner"];
+  const lockSet = new Set(Array.isArray(lockedSlots) ? lockedSlots : []);
   const active = slots.map((s) => selectedMeals[s]).filter(Boolean);
   if (!active.length || !targetKcal) return;
 
-  const sumKcal = () =>
-    active.reduce(
-      (sum, m) => sum + (m.items || []).reduce((acc, it) => acc + (it.kcal || 0), 0),
-      0
-    );
+  const isLockedItem = (it) => /scoop|date/i.test(it.qty || "") || /whey|date/i.test(it.food || "");
+  const mealKcal = (m) => (m?.items || []).reduce((acc, it) => acc + (it.kcal || 0), 0);
+  const sumKcal = (list = active) => list.reduce((sum, m) => sum + mealKcal(m), 0);
 
   let current = sumKcal();
   if (!current || Math.abs(targetKcal - current) <= tolerance) return;
 
-  // 1. Proportional scaling across scalable items (skip whey scoops & fixed dates)
-  const rawFactor = targetKcal / current;
-  const factor = Math.min(1.35, Math.max(0.7, rawFactor));
+  const scaleMeals = (pool, desiredPoolKcal, minF, maxF) => {
+    const fixedInPool = pool.reduce(
+      (sum, m) => sum + (m.items || []).reduce((acc, it) => acc + (isLockedItem(it) ? (it.kcal || 0) : 0), 0),
+      0
+    );
+    const scalableInPool = sumKcal(pool) - fixedInPool;
+    if (scalableInPool <= 0) return;
+    const rawFactor = Math.max(20, desiredPoolKcal - fixedInPool) / scalableInPool;
+    const factor = Math.min(maxF, Math.max(minF, rawFactor));
 
-  for (const meal of active) {
-    let mk = 0;
-    let mp = 0;
-    for (const it of meal.items || []) {
-      const locked = /scoop|date/i.test(it.qty || "") || /whey|date/i.test(it.food || "");
-      const baseKcal = it.kcal || 0;
-      if (!locked && baseKcal > 0) {
-        const nextKcal = Math.round(baseKcal * factor);
-        const ratio = nextKcal / baseKcal;
-        it.kcal = nextKcal;
-        it.p = Math.round((it.p || 0) * ratio);
-        it.c = Math.round((it.c || 0) * ratio);
-        it.f = Math.round((it.f || 0) * ratio);
-
-        const qtyMatch = String(it.qty || "").match(/^(\d+(?:\.\d+)?)(ml|g)\b/i);
-        if (qtyMatch) {
-          const unit = qtyMatch[2].toLowerCase();
-          const scaledQty = Math.max(5, Math.round((parseFloat(qtyMatch[1]) * ratio) / 5) * 5);
-          it.qty = `${scaledQty}${unit}`;
+    for (const meal of pool) {
+      let mk = 0, mp = 0;
+      for (const it of meal.items || []) {
+        const baseKcal = it.kcal || 0;
+        if (!isLockedItem(it) && baseKcal > 0) {
+          const nextKcal = Math.max(10, Math.round(baseKcal * factor));
+          const ratio = nextKcal / baseKcal;
+          it.kcal = nextKcal;
+          it.p = Math.round((it.p || 0) * ratio);
+          it.c = Math.round((it.c || 0) * ratio);
+          it.f = Math.round((it.f || 0) * ratio);
+          const qtyMatch = String(it.qty || "").match(/^(\d+(?:\.\d+)?)(ml|g)\b/i);
+          if (qtyMatch) {
+            const unit = qtyMatch[2].toLowerCase();
+            const scaledQty = Math.max(5, Math.round((parseFloat(qtyMatch[1]) * ratio) / 5) * 5);
+            it.qty = `${scaledQty}${unit}`;
+          }
         }
+        mk += it.kcal || 0;
+        mp += it.p || 0;
       }
-      mk += it.kcal || 0;
-      mp += it.p || 0;
+      meal.kcal = mk;
+      meal.protein = mp;
     }
-    meal.kcal = mk;
-    meal.protein = mp;
+  };
+
+  const adjustable = slots.filter((s) => !lockSet.has(s) && selectedMeals[s]).map((s) => selectedMeals[s]);
+  const locked = slots.filter((s) => lockSet.has(s) && selectedMeals[s]).map((s) => selectedMeals[s]);
+
+  // 1. Scale unlocked meals first (e.g. keep swapped breakfast at natural portion, rebalance lunch/snack/dinner)
+  if (adjustable.length) {
+    scaleMeals(adjustable, targetKcal - sumKcal(locked), 0.65, 1.45);
+  } else {
+    scaleMeals(active, targetKcal, 0.7, 1.35);
   }
 
-  // 2. Fine top-off / trim on the largest scalable item if still outside ±30 kcal
+  // 2. Fine top-off / trim on the largest scalable item if still outside ±tolerance
   current = sumKcal();
-  const diff = targetKcal - current;
+  let diff = targetKcal - current;
   if (Math.abs(diff) > tolerance) {
-    const donorMeal = active.reduce((best, m) => (m.kcal > (best?.kcal || 0) ? m : best), active[0]);
-    const targetItem = (donorMeal?.items || []).find(
-      (it) => !/scoop|date/i.test(it.qty || "") && (dietStyle !== "keto" || (it.c || 0) <= 2)
-    );
-    if (targetItem) {
-      targetItem.kcal = Math.max(20, (targetItem.kcal || 0) + diff);
-      if (dietStyle === "keto") {
-        targetItem.f = Math.max(0, Math.round(targetItem.kcal / 9));
-      } else {
-        targetItem.c = Math.max(0, (targetItem.c || 0) + Math.round(diff / 4));
+    const pickPool = adjustable.length ? adjustable : active;
+    const candidates = [];
+    for (const meal of pickPool) {
+      for (const it of meal.items || []) {
+        if (!isLockedItem(it) && (it.kcal || 0) > 0 && (dietStyle !== "keto" || (it.c || 0) <= 2)) {
+          candidates.push({ meal, it });
+        }
       }
-      donorMeal.kcal = (donorMeal.items || []).reduce((acc, it) => acc + (it.kcal || 0), 0);
+    }
+    candidates.sort((a, b) => (b.it.kcal || 0) - (a.it.kcal || 0));
+    for (const { meal, it } of candidates) {
+      if (Math.abs(diff) <= tolerance) break;
+      const baseKcal = it.kcal || 0;
+      const nextKcal = Math.max(20, baseKcal + diff);
+      const applied = nextKcal - baseKcal;
+      if (applied === 0) continue;
+      const ratio = nextKcal / baseKcal;
+      it.kcal = nextKcal;
+      it.p = Math.max(0, Math.round((it.p || 0) * ratio));
+      it.c = Math.max(0, Math.round((it.c || 0) * ratio));
+      it.f = Math.max(0, Math.round((it.f || 0) * ratio));
+      const qtyMatch = String(it.qty || "").match(/^(\d+(?:\.\d+)?)(ml|g)\b/i);
+      if (qtyMatch) {
+        const unit = qtyMatch[2].toLowerCase();
+        const scaledQty = Math.max(5, Math.round((parseFloat(qtyMatch[1]) * ratio) / 5) * 5);
+        it.qty = `${scaledQty}${unit}`;
+      }
+      meal.kcal = mealKcal(meal);
+      meal.protein = (meal.items || []).reduce((acc, x) => acc + (x.p || 0), 0);
+      diff -= applied;
     }
   }
 }
@@ -4479,8 +4586,12 @@ function buildGroceryAgg() {
   const agg = new Map();
   if (!state.dietGenerated) return agg;
   ["breakfast","snack","lunch","dinner"].forEach(slot => {
-    const cacheOpt = state.dietPlanCache?.optionsBySlot?.[slot]?.find(o => o.id === state.selectedMeals[slot]) || state.dietPlanCache?.selectedMeals?.[slot];
-    const mData = cacheOpt || MEAL_DATA[state.selectedMeals[slot]];
+    const selId = state.selectedMeals[slot];
+    const cacheOpt = window.__vishfitRebalancedMeals?.[slot]
+      || state.dietPlanCache?.optionsBySlot?.[slot]?.find(o => o.id === selId)
+      || (MEAL_OPTIONS[slot] || []).find(o => o.id === selId)
+      || state.dietPlanCache?.selectedMeals?.[slot];
+    const mData = cacheOpt || MEAL_DATA[selId];
     if (!mData || !Array.isArray(mData.items)) return;
     const mult = (slot === "lunch" || slot === "dinner") ? 2 : 1;
     mData.items.forEach(it => agg.set(`${it.food} (${mult}x day)`, it.qty));

@@ -906,6 +906,99 @@
     word-break: break-all;
   }
 
+
+  .ex-gif-toggle {
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .ex-gif-toggle.active {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: rgba(30, 142, 104, 0.45);
+  }
+  .ex-lib-stage img.edb-gif {
+    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+    background: #FFFFFF;
+  }
+  [data-theme="light"] .ex-lib-stage img.edb-gif {
+    background: transparent;
+    mix-blend-mode: multiply;
+  }
+  .ex-det-media.edb-wrap {
+    background: #FFFFFF;
+    padding: 12px;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ex-det-media.edb-wrap img.edb-gif {
+    width: auto;
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 10px;
+  }
+  .ex-det-media-loading {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding: 14px;
+    text-align: center;
+  }
+  .ex-edb-credit {
+    text-align: center;
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    margin: -4px 0 14px;
+  }
+  .ex-edb-credit a { color: var(--ink-muted); text-decoration: underline; }
+
+
+  .ex-source-note {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .ex-det-steps {
+    margin: 6px 0 0 18px;
+    padding: 0;
+    font-size: 0.78rem;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .ex-det-steps li { margin-bottom: 5px; }
+  .ex-det-steps li:last-child { margin-bottom: 0; }
+  .ex-lib-live-pill {
+    position: absolute;
+    bottom: 6px;
+    left: 8px;
+    font-size: 0.56rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(30, 142, 104, 0.88);
+    color: #FFFFFF;
+    z-index: 2;
+  }
+
 </style>
 </head>
 <body>
@@ -1289,14 +1382,21 @@
     </div>
     </div><!-- /trainSubPlan -->
     <div id="trainSubLibrary" style="display:none;">
+      <div class="seg-ctrl" style="margin-bottom:10px;">
+        <button type="button" class="seg-btn active" id="segExSrcCurated" onclick="switchExLibSource('curated')">Curated (263)</button>
+        <button type="button" class="seg-btn" id="segExSrcExplore" onclick="switchExLibSource('explore')">Explore 1,500+</button>
+      </div>
       <div class="card" style="padding:14px;">
         <div class="card-title" style="margin-bottom:8px;">
-          <span>Exercise Explorer</span>
+          <span id="exLibHeading">Exercise Explorer</span>
           <span class="badge green" id="exLibCountBadge">263</span>
         </div>
+        <div id="exLibSourceNote" class="ex-source-note hidden">
+          Live catalog powered by <strong>ExerciseDB V1</strong>. Browse step-by-step form guides and tap <strong>+ Add</strong> to drop any move into your workout. Your <strong>Workout Plan Generator</strong> always uses only the 263 curated exercises.
+        </div>
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px;">
-          <input type="text" id="exLibSearch" placeholder="Search exercises or muscles…" oninput="exLibLimit=48;renderVisualExerciseLibrary()">
-          <select id="exLibEquip" style="width:auto;min-width:112px;font-size:0.78rem;padding:8px 10px;" onchange="exLibLimit=48;renderVisualExerciseLibrary()">
+          <input type="text" id="exLibSearch" placeholder="Search exercises or muscles…" oninput="onExLibFilterInput(true)">
+          <select id="exLibEquip" style="width:auto;min-width:112px;font-size:0.78rem;padding:8px 10px;" onchange="onExLibFilterInput(false)">
             <option value="ALL">All Gear</option>
             <option value="Barbell">Barbell</option>
             <option value="Dumbbell">Dumbbell</option>
@@ -1314,7 +1414,10 @@
             <span>Muscle Palette:</span>
             <span id="exPalName" style="color:var(--ink);">Solar Ember</span>
           </div>
-          <div class="ex-pal-swatches" id="exPalSwatches"></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="ex-pal-swatches" id="exPalSwatches"></div>
+            <button type="button" class="ex-gif-toggle active" id="exGifToggleBtn" onclick="toggleLiveExerciseGifs()">GIFs: ON</button>
+          </div>
         </div>
         <div class="recipe-chip-scroll" id="exLibCatChips" style="margin-bottom:6px;">
           <button type="button" class="chip-btn active" data-cat="all" onclick="setExLibCat('all')">All</button>
@@ -1327,7 +1430,8 @@
         <div class="recipe-chip-scroll" id="exLibMuscleChips" style="margin-bottom:0;"></div>
       </div>
       <div class="ex-lib-grid" id="exLibGrid"></div>
-      <button type="button" class="btn btn-outline hidden" id="exLibLoadMore" style="width:100%;margin-bottom:14px;" onclick="exLibLimit+=48;renderVisualExerciseLibrary()">Load More Exercises</button>
+      <button type="button" class="btn btn-outline hidden" id="exLibLoadMore" style="width:100%;margin-bottom:14px;" onclick="handleExLibLoadMore()">Load More Exercises</button>
+      <div class="ex-edb-credit" id="exEdbCredit">Live 1,500+ exercise dataset &amp; 180p GIFs powered by <a href="https://oss.exercisedb.dev/docs" target="_blank" rel="noopener">ExerciseDB V1 (AscendAPI)</a> • non-commercial</div>
     </div>
   </div>
 
@@ -2739,6 +2843,8 @@ function defaultUserState(email) {
     lastWorkoutTs: 0,
     favoriteExercises: [],
     musclePalette: "ember",
+    liveExerciseGifs: true,
+    savedEdbExercises: {},
     arenaBingo: null,
     arenaChat: isDemo ? [
       { id: "m1", sender: "Alex", text: "Just finished Day 1 Push! Hit a PR on incline DB press 💪", time: "3:42 PM", me: false, type: "msg", reactions: { "🔥": 1 } },
@@ -2772,6 +2878,8 @@ function loadActiveUserState() {
     if (!Array.isArray(state.stories)) state.stories = [];
     if (!Array.isArray(state.favoriteExercises)) state.favoriteExercises = [];
     if (!state.musclePalette) state.musclePalette = "ember";
+    if (typeof state.liveExerciseGifs !== "boolean") state.liveExerciseGifs = true;
+    if (!state.savedEdbExercises || typeof state.savedEdbExercises !== "object") state.savedEdbExercises = {};
     if (raw.storyDraft === undefined) state.storyDraft = null;
     if (typeof state.profile.wheyScoopsPerDay !== "number") state.profile.wheyScoopsPerDay = state.profile.useWhey ? 1 : 0;
     if (!state.profile.dietStyle) state.profile.dietStyle = "regular";
@@ -4636,7 +4744,10 @@ const MUSCLE_PALETTES = [
   { id: "violet", name: "Royal Violet",  primary: "#8B5CF6", secondary: "#F472B6", glow: "rgba(139,92,246,0.16)" }
 ];
 const EX_LIB_CAT_LABELS = { gym: "Gym", home: "Home", bodyweight: "Bodyweight", shaolin: "Shaolin", prepost: "Pre/Post" };
-let trainSubMode = "plan", exLibCat = "all", exLibMuscle = "ALL", exLibLimit = 48;
+let trainSubMode = "plan", exLibSource = "curated", exLibCat = "all", exLibMuscle = "ALL", exLibLimit = 48;
+let edbBrowseItems = [], edbBrowseTotal = 0, edbBrowseOffset = 0, edbBrowseHasMore = false, edbBrowseLoading = false, edbBrowseError = "", edbBrowseKey = "";
+let edbBrowsePageCache = {}, edbSearchDebounce = null;
+const EDB_BROWSE_PAGE_SIZE = 24;
 let exMediaManifest = null, exMediaManifestLoading = false;
 let _svgTemplateCache = null;
 
@@ -4683,6 +4794,185 @@ function getExMediaUrl(slug) {
   if (!exMediaManifest) return "";
   return exMediaManifest[slug] || "";
 }
+
+// --- ExerciseDB V1 Free Live GIFs (with 24h cache, throttled queue & SVG fallback) ---
+const EDB_CACHE_KEY = "sf_edb_cache_v1";
+const EDB_TTL_MS = 24 * 60 * 60 * 1000;
+let edbCache = null, edbSessionFailed = new Set();
+let edbQueue = [], edbInFlight = new Set(), edbTimer = null, edbObserver = null;
+
+function loadEdbCache() {
+  if (edbCache !== null) return edbCache;
+  try {
+    const raw = JSON.parse(localStorage.getItem(EDB_CACHE_KEY) || "{}");
+    const now = Date.now(), clean = {};
+    Object.keys(raw).forEach(k => {
+      if (raw[k] && typeof raw[k].ts === "number" && (now - raw[k].ts) < EDB_TTL_MS) clean[k] = raw[k];
+    });
+    edbCache = clean;
+  } catch (e) { edbCache = {}; }
+  return edbCache;
+}
+function saveEdbCacheEntry(slug, url) {
+  const c = loadEdbCache();
+  c[slug] = { url: url || "", ts: Date.now() };
+  try { localStorage.setItem(EDB_CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+}
+function isLiveGifsEnabled() {
+  return !state || state.liveExerciseGifs !== false;
+}
+function toggleLiveExerciseGifs() {
+  state.liveExerciseGifs = !isLiveGifsEnabled();
+  saveState();
+  haptic(8);
+  renderVisualExerciseLibrary();
+  const det = document.getElementById("exDetailModal");
+  if (det && det.classList.contains("open") && det.dataset.exSlug) {
+    openExerciseDetail(det.dataset.exSlug);
+  }
+}
+function normalizeExQueryForEdb(name) {
+  return String(name || "")
+    .replace(/\([^)]*\)/g, " ")
+    .split("/")[0]
+    .toLowerCase()
+    .replace(/\bdb\b/g, "dumbbell")
+    .replace(/\bbb\b/g, "barbell")
+    .replace(/\bbw\b/g, "bodyweight")
+    .replace(/\bext\b/g, "extension")
+    .replace(/\brdl\b/g, "romanian deadlift")
+    .replace(/\b45°\b/g, "")
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .replace(/-/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function pickBestEdbMatch(query, list) {
+  if (!Array.isArray(list) || !list.length) return "";
+  const qWords = new Set(query.split(" ").filter(w => w.length > 1));
+  let best = null, bestScore = -1;
+  list.forEach(item => {
+    if (!item || !item.gifUrl) return;
+    const nm = String(item.name || "").toLowerCase();
+    const words = nm.split(/\s+/);
+    let score = 0;
+    words.forEach(w => { if (qWords.has(w)) score += 3; });
+    if (nm === query) score += 10;
+    if (nm.includes(query)) score += 5;
+    score -= Math.abs(words.length - qWords.size) * 0.2;
+    if (score > bestScore) { bestScore = score; best = item; }
+  });
+  return (best && bestScore > 0) ? best.gifUrl : (list[0].gifUrl || "");
+}
+function getExMediaInfo(slug) {
+  const local = getExMediaUrl(slug);
+  if (local) return { url: local, source: "local" };
+  if (!isLiveGifsEnabled() || edbSessionFailed.has(slug)) return { url: "", source: "none" };
+  const c = loadEdbCache();
+  if (Object.prototype.hasOwnProperty.call(c, slug)) {
+    return { url: c[slug].url || "", source: c[slug].url ? "edb" : "miss" };
+  }
+  return { url: "", source: "pending" };
+}
+function handleExGifError(imgEl, slug, isDetail) {
+  edbSessionFailed.add(slug);
+  if (isDetail) {
+    const slot = document.getElementById("exDetailMediaSlot");
+    if (slot) slot.innerHTML = "";
+    return;
+  }
+  const it = findAnyExerciseBySlug(slug);
+  if (!it || !imgEl || !imgEl.parentElement) return;
+  const pal = getActiveMusclePalette();
+  const side = BACK_ONLY_MUSCLES.includes(it.muscle) ? "back" : "front";
+  const wrap = imgEl.parentElement;
+  imgEl.remove();
+  wrap.insertAdjacentHTML("beforeend", buildColoredAnatomySvg(side, it.muscle, it.secondary, pal));
+}
+function applyEdbGifToDom(slug, url) {
+  if (!isLiveGifsEnabled()) return;
+  const det = document.getElementById("exDetailModal");
+  if (det && det.classList.contains("open") && det.dataset.exSlug === slug) {
+    const slot = document.getElementById("exDetailMediaSlot");
+    if (slot) {
+      slot.innerHTML = url
+        ? `<div class="ex-det-media edb-wrap"><img class="edb-gif" src="${escHtml(url)}" alt="Exercise demo" onerror="handleExGifError(this,'${slug}',true)"><div style="font-size:0.62rem;color:#6B675E;font-weight:700;">Live 180p demo via ExerciseDB</div></div>`
+        : "";
+    }
+  }
+  if (!url) return;
+  const stage = document.querySelector(`.ex-lib-stage[data-ex-slug="${slug}"]`);
+  if (stage && !stage.querySelector("video") && !stage.querySelector("img")) {
+    const svg = stage.querySelector("svg");
+    if (svg) svg.remove();
+    stage.insertAdjacentHTML("beforeend", `<img class="edb-gif" src="${escHtml(url)}" alt="" loading="lazy" onerror="handleExGifError(this,'${slug}',false)">`);
+  }
+}
+function requestEdbGif(it, priority = false) {
+  if (!it || !isLiveGifsEnabled() || edbSessionFailed.has(it.slug)) return;
+  if (getExMediaUrl(it.slug)) return;
+  const c = loadEdbCache();
+  if (Object.prototype.hasOwnProperty.call(c, it.slug)) return;
+  if (edbInFlight.has(it.slug)) return;
+  const existingIdx = edbQueue.findIndex(x => x.slug === it.slug);
+  if (existingIdx >= 0) {
+    if (priority && existingIdx > 0) {
+      const [item] = edbQueue.splice(existingIdx, 1);
+      edbQueue.unshift(item);
+    }
+    return;
+  }
+  if (priority) edbQueue.unshift(it); else edbQueue.push(it);
+  processEdbQueue();
+}
+function processEdbQueue() {
+  if (edbTimer || !edbQueue.length) return;
+  const it = edbQueue.shift();
+  if (!it || !isLiveGifsEnabled() || edbInFlight.has(it.slug)) {
+    edbTimer = setTimeout(() => { edbTimer = null; processEdbQueue(); }, 60);
+    return;
+  }
+  const q = normalizeExQueryForEdb(it.name);
+  if (!q) {
+    saveEdbCacheEntry(it.slug, "");
+    edbTimer = setTimeout(() => { edbTimer = null; processEdbQueue(); }, 60);
+    return;
+  }
+  edbInFlight.add(it.slug);
+  const url = "https://oss.exercisedb.dev/api/v1/exercises/search?search=" + encodeURIComponent(q) + "&limit=5";
+  fetch(url)
+    .then(r => r.ok ? r.json() : null)
+    .then(json => {
+      const list = Array.isArray(json?.data) ? json.data : (Array.isArray(json) ? json : []);
+      const gifUrl = pickBestEdbMatch(q, list);
+      saveEdbCacheEntry(it.slug, gifUrl);
+      applyEdbGifToDom(it.slug, gifUrl);
+    })
+    .catch(() => {
+      edbSessionFailed.add(it.slug);
+      applyEdbGifToDom(it.slug, "");
+    })
+    .finally(() => {
+      edbInFlight.delete(it.slug);
+      edbTimer = setTimeout(() => { edbTimer = null; processEdbQueue(); }, 320);
+    });
+}
+function observeVisibleExCards(items) {
+  if (edbObserver) { edbObserver.disconnect(); edbObserver = null; }
+  if (!isLiveGifsEnabled() || typeof IntersectionObserver === "undefined") return;
+  const bySlug = {};
+  items.forEach(it => { bySlug[it.slug] = it; });
+  edbObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const slug = en.target.getAttribute("data-ex-slug");
+      edbObserver?.unobserve(en.target);
+      if (slug && bySlug[slug]) requestEdbGif(bySlug[slug], false);
+    });
+  }, { rootMargin: "140px 0px" });
+  document.querySelectorAll(".ex-lib-stage[data-edb-pending='1']").forEach(el => edbObserver.observe(el));
+}
+
 function inferSecondaryMuscles(name, primary) {
   const n = String(name || "").toLowerCase();
   const p = primary || "";
@@ -4780,6 +5070,201 @@ function buildColoredAnatomySvg(side, primary, secondaryList, pal) {
     return `<path data-muscle="${m}" fill="${neutral}"`;
   });
 }
+
+// --- Hybrid Explore 1,500+ (ExerciseDB V1 live browse & search, separate from WORKOUT_LIBRARY) ---
+function mapEdbMuscleToVishFit(raw) {
+  const s = String(raw || "").toLowerCase().trim();
+  if (!s) return "";
+  if (/pectoral|chest|serratus/.test(s)) return "Chest";
+  if (/lat|upper back|traps?|spine|levator|rhomboid|\bback\b/.test(s)) return "Back";
+  if (/delt|shoulder/.test(s)) return "Shoulders";
+  if (/bicep|brachialis/.test(s)) return "Biceps";
+  if (/tricep/.test(s)) return "Triceps";
+  if (/forearm|wrist|lower arm/.test(s)) return "Forearms";
+  if (/quad|adductor/.test(s)) return "Quads";
+  if (/glute|abductor|\bhip/.test(s)) return "Glutes";
+  if (/hamstring/.test(s)) return "Hamstrings";
+  if (/calv|calf|soleus|gastroc|lower leg/.test(s)) return "Calves";
+  if (/\babs\b|abdominal|waist|oblique|core/.test(s)) return "Abs";
+  if (/upper arm/.test(s)) return "Biceps";
+  if (/upper leg/.test(s)) return "Quads";
+  return "";
+}
+function titleCaseEx(str) {
+  return String(str || "").trim().replace(/\b\w/g, c => c.toUpperCase());
+}
+function normalizeEdbBrowseItem(raw) {
+  if (!raw || !raw.name) return null;
+  const exId = raw.exerciseId || raw.id || slugifyEx(raw.name);
+  const slug = "edb-" + slugifyEx(String(exId));
+  const targetArr = Array.isArray(raw.targetMuscles) ? raw.targetMuscles : (raw.target ? [raw.target] : []);
+  const bodyArr = Array.isArray(raw.bodyParts) ? raw.bodyParts : (raw.bodyPart ? [raw.bodyPart] : []);
+  const secArr = Array.isArray(raw.secondaryMuscles) ? raw.secondaryMuscles : [];
+  const eqArr = Array.isArray(raw.equipments) ? raw.equipments : (raw.equipment ? [raw.equipment] : []);
+  let primary = "";
+  for (const m of [...targetArr, ...bodyArr]) {
+    primary = mapEdbMuscleToVishFit(m);
+    if (primary) break;
+  }
+  if (!primary) primary = inferMusclesFromExName(raw.name)[0] || "Abs";
+  const secSet = new Set();
+  secArr.forEach(m => {
+    const mapped = mapEdbMuscleToVishFit(m);
+    if (mapped && mapped !== primary) secSet.add(mapped);
+  });
+  const steps = (Array.isArray(raw.instructions) ? raw.instructions : [])
+    .map(st => String(st || "").replace(/^step\s*:\s*\d+\s*/i, "").trim())
+    .filter(Boolean);
+  const equip = eqArr.length ? titleCaseEx(eqArr[0]) : "Bodyweight";
+  const bodyLabel = bodyArr.length ? titleCaseEx(bodyArr[0]) : "Live";
+  return {
+    slug,
+    exerciseId: String(exId),
+    source: "edb",
+    cat: "explore",
+    catLabel: bodyLabel,
+    name: titleCaseEx(raw.name),
+    muscle: primary,
+    secondary: Array.from(secSet),
+    rawTargets: targetArr.map(titleCaseEx),
+    rawSecondary: secArr.map(titleCaseEx),
+    equip,
+    sets: "3 x 10–12",
+    note: steps.length ? steps[0] : `${equip} • ${primary}`,
+    instructions: steps,
+    gifUrl: raw.gifUrl || ""
+  };
+}
+function findAnyExerciseBySlug(slug) {
+  if (!slug) return null;
+  const curated = getAllLibraryExercises().find(x => x.slug === slug);
+  if (curated) return curated;
+  const inBrowse = edbBrowseItems.find(x => x.slug === slug);
+  if (inBrowse) return inBrowse;
+  if (state && state.savedEdbExercises && state.savedEdbExercises[slug]) return state.savedEdbExercises[slug];
+  return null;
+}
+function switchExLibSource(src) {
+  exLibSource = src === "explore" ? "explore" : "curated";
+  document.getElementById("segExSrcCurated")?.classList.toggle("active", exLibSource === "curated");
+  document.getElementById("segExSrcExplore")?.classList.toggle("active", exLibSource === "explore");
+  document.getElementById("exLibCatChips")?.classList.toggle("hidden", exLibSource === "explore");
+  document.getElementById("exLibSourceNote")?.classList.toggle("hidden", exLibSource !== "explore");
+  const heading = document.getElementById("exLibHeading");
+  if (heading) heading.textContent = exLibSource === "explore" ? "Explore 1,500+ (Live)" : "Exercise Explorer";
+  haptic(8);
+  if (exLibSource === "explore") {
+    if (exLibMuscle === "FAV") renderVisualExerciseLibrary();
+    else if (!edbBrowseItems.length && !edbBrowseLoading) fetchEdbBrowse(true);
+    else renderVisualExerciseLibrary();
+  } else {
+    renderVisualExerciseLibrary();
+  }
+}
+function onExLibFilterInput(isTyping) {
+  exLibLimit = 48;
+  if (exLibSource !== "explore") {
+    renderVisualExerciseLibrary();
+    return;
+  }
+  if (exLibMuscle === "FAV") {
+    renderVisualExerciseLibrary();
+    return;
+  }
+  clearTimeout(edbSearchDebounce);
+  edbSearchDebounce = setTimeout(() => fetchEdbBrowse(true), isTyping ? 420 : 80);
+}
+function handleExLibLoadMore() {
+  if (exLibSource === "explore") {
+    fetchEdbBrowse(false);
+  } else {
+    exLibLimit += 48;
+    renderVisualExerciseLibrary();
+  }
+}
+function buildEdbBrowseUrl(q, muscle, equip, offset) {
+  const parts = [];
+  if (q) parts.push(q);
+  if (muscle && muscle !== "ALL" && muscle !== "FAV") {
+    const mMap = {
+      Chest: "chest", Back: "back", Shoulders: "shoulders", Biceps: "biceps",
+      Triceps: "triceps", Forearms: "forearms", Quads: "quads", Glutes: "glutes",
+      Hamstrings: "hamstrings", Calves: "calves", Abs: "abs"
+    };
+    parts.push(mMap[muscle] || muscle.toLowerCase());
+  }
+  if (equip && equip !== "ALL") parts.push(equip.toLowerCase());
+  const term = parts.join(" ").trim();
+  if (!term) {
+    return `https://oss.exercisedb.dev/api/v1/exercises?offset=${offset}&limit=${EDB_BROWSE_PAGE_SIZE}`;
+  }
+  return `https://oss.exercisedb.dev/api/v1/exercises/search?search=${encodeURIComponent(term)}&offset=${offset}&limit=${EDB_BROWSE_PAGE_SIZE}`;
+}
+function fetchEdbBrowse(reset) {
+  const q = (document.getElementById("exLibSearch")?.value || "").trim().toLowerCase();
+  const eq = document.getElementById("exLibEquip")?.value || "ALL";
+  const key = `${q}|${exLibMuscle}|${eq}`;
+  if (reset) {
+    edbBrowseKey = key;
+    edbBrowseOffset = 0;
+    edbBrowseItems = [];
+    edbBrowseTotal = 0;
+    edbBrowseHasMore = false;
+    edbBrowseError = "";
+  }
+  const offset = edbBrowseOffset;
+  const cacheKey = `${key}|${offset}`;
+  if (edbBrowsePageCache[cacheKey] && (Date.now() - edbBrowsePageCache[cacheKey].ts) < EDB_TTL_MS) {
+    const cached = edbBrowsePageCache[cacheKey];
+    const seen = new Set(edbBrowseItems.map(x => x.slug));
+    cached.items.forEach(it => { if (!seen.has(it.slug)) { seen.add(it.slug); edbBrowseItems.push(it); } });
+    edbBrowseTotal = cached.total || edbBrowseItems.length;
+    edbBrowseHasMore = cached.hasMore;
+    edbBrowseOffset = offset + EDB_BROWSE_PAGE_SIZE;
+    edbBrowseLoading = false;
+    edbBrowseError = "";
+    renderVisualExerciseLibrary();
+    return;
+  }
+  edbBrowseLoading = true;
+  edbBrowseError = "";
+  renderVisualExerciseLibrary();
+  const url = buildEdbBrowseUrl(q, exLibMuscle, eq, offset);
+  fetch(url)
+    .then(r => {
+      if (r.status === 429) throw new Error("Rate limit reached. Please wait a few seconds and tap Retry.");
+      if (!r.ok) throw new Error("Could not load live exercises (HTTP " + r.status + ").");
+      return r.json();
+    })
+    .then(json => {
+      if (edbBrowseKey !== key) return;
+      const rawList = Array.isArray(json?.data) ? json.data : (Array.isArray(json) ? json : []);
+      const normalized = rawList.map(normalizeEdbBrowseItem).filter(Boolean);
+      const seen = new Set(edbBrowseItems.map(x => x.slug));
+      normalized.forEach(it => { if (!seen.has(it.slug)) { seen.add(it.slug); edbBrowseItems.push(it); } });
+      const meta = json?.metadata || {};
+      const total = Number(meta.totalExercises || meta.total || 0);
+      edbBrowseTotal = total || edbBrowseItems.length;
+      if (typeof meta.nextPage === "string" || meta.nextPage === null) {
+        edbBrowseHasMore = Boolean(meta.nextPage);
+      } else if (meta.currentPage && meta.totalPages) {
+        edbBrowseHasMore = meta.currentPage < meta.totalPages;
+      } else {
+        edbBrowseHasMore = rawList.length >= EDB_BROWSE_PAGE_SIZE;
+      }
+      edbBrowsePageCache[cacheKey] = { items: normalized, total: edbBrowseTotal, hasMore: edbBrowseHasMore, ts: Date.now() };
+      edbBrowseOffset = offset + EDB_BROWSE_PAGE_SIZE;
+      edbBrowseLoading = false;
+      renderVisualExerciseLibrary();
+    })
+    .catch(err => {
+      if (edbBrowseKey !== key) return;
+      edbBrowseLoading = false;
+      edbBrowseError = err?.message || "Offline or unable to reach ExerciseDB V1.";
+      renderVisualExerciseLibrary();
+    });
+}
+
 function switchTrainSub(sub) {
   trainSubMode = sub === "library" ? "library" : "plan";
   document.getElementById("segTrainPlan")?.classList.toggle("active", trainSubMode === "plan");
@@ -4810,15 +5295,23 @@ function setExLibCat(cat) {
 function setExLibMuscle(m) {
   exLibMuscle = m || "ALL";
   exLibLimit = 48;
-  renderVisualExerciseLibrary();
+  if (exLibSource === "explore" && exLibMuscle !== "FAV") {
+    fetchEdbBrowse(true);
+  } else {
+    renderVisualExerciseLibrary();
+  }
 }
 function toggleFavoriteExercise(slug, ev) {
   if (ev) ev.stopPropagation();
   if (!Array.isArray(state.favoriteExercises)) state.favoriteExercises = [];
+  if (!state.savedEdbExercises || typeof state.savedEdbExercises !== "object") state.savedEdbExercises = {};
   if (state.favoriteExercises.includes(slug)) {
     state.favoriteExercises = state.favoriteExercises.filter(x => x !== slug);
+    if (state.savedEdbExercises[slug]) delete state.savedEdbExercises[slug];
   } else {
     state.favoriteExercises.push(slug);
+    const found = findAnyExerciseBySlug(slug);
+    if (found && found.source === "edb") state.savedEdbExercises[slug] = found;
   }
   saveState();
   haptic(10);
@@ -4840,6 +5333,18 @@ function renderVisualExerciseLibrary() {
       `<button type="button" class="ex-pal-swatch ${p.id===pal.id?'active':''}" title="${p.name}" aria-label="${p.name}" style="background:linear-gradient(135deg,${p.primary} 50%,${p.secondary} 50%);" onclick="setMusclePalette('${p.id}')"></button>`
     ).join("");
   }
+  const gifBtn = document.getElementById("exGifToggleBtn");
+  if (gifBtn) {
+    const on = isLiveGifsEnabled();
+    gifBtn.classList.toggle("active", on);
+    gifBtn.textContent = on ? "GIFs: ON" : "GIFs: OFF";
+  }
+  const creditEl = document.getElementById("exEdbCredit");
+  if (creditEl) creditEl.classList.toggle("hidden", !isLiveGifsEnabled() && exLibSource !== "explore");
+  document.getElementById("segExSrcCurated")?.classList.toggle("active", exLibSource === "curated");
+  document.getElementById("segExSrcExplore")?.classList.toggle("active", exLibSource === "explore");
+  document.getElementById("exLibCatChips")?.classList.toggle("hidden", exLibSource === "explore");
+  document.getElementById("exLibSourceNote")?.classList.toggle("hidden", exLibSource !== "explore");
   const mWrap = document.getElementById("exLibMuscleChips");
   if (mWrap) {
     const favCount = (state.favoriteExercises || []).length;
@@ -4851,44 +5356,118 @@ function renderVisualExerciseLibrary() {
   const q = (document.getElementById("exLibSearch")?.value || "").trim().toLowerCase();
   const eq = document.getElementById("exLibEquip")?.value || "ALL";
   const favSet = new Set(state.favoriteExercises || []);
-  const all = getAllLibraryExercises();
-  const filtered = all.filter(it => {
-    if (exLibCat !== "all" && it.cat !== exLibCat) return false;
-    if (exLibMuscle === "FAV" && !favSet.has(it.slug)) return false;
-    if (exLibMuscle !== "ALL" && exLibMuscle !== "FAV" && it.muscle !== exLibMuscle && !it.secondary.includes(exLibMuscle)) return false;
-    if (eq !== "ALL" && !it.equip.toLowerCase().includes(eq.toLowerCase())) return false;
-    if (q && !`${it.name} ${it.muscle} ${it.secondary.join(" ")} ${it.equip} ${it.note}`.toLowerCase().includes(q)) return false;
-    return true;
-  });
-  if (exLibMuscle !== "ALL" && exLibMuscle !== "FAV") {
-    filtered.sort((a, b) => (a.muscle === exLibMuscle ? 0 : 1) - (b.muscle === exLibMuscle ? 0 : 1));
-  }
   const badge = document.getElementById("exLibCountBadge");
-  if (badge) badge.textContent = `${filtered.length} exercise${filtered.length===1?'':'s'}`;
-  if (!filtered.length) {
-    grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;"><div style="font-weight:800;margin-bottom:4px;">No matching exercises</div><div class="small-note">Try clearing your search or switching filters.</div></div>`;
-    document.getElementById("exLibLoadMore")?.classList.add("hidden");
-    return;
-  }
-  const slice = filtered.slice(0, exLibLimit);
+  const lm = document.getElementById("exLibLoadMore");
   const stageBg = `radial-gradient(circle at 50% 42%, ${pal.glow}, var(--surface-alt) 72%)`;
+
+  let slice = [];
+  if (exLibMuscle === "FAV") {
+    const savedPool = [...getAllLibraryExercises(), ...Object.values(state.savedEdbExercises || {})];
+    const seen = new Set();
+    const filtered = savedPool.filter(it => {
+      if (!it || !favSet.has(it.slug) || seen.has(it.slug)) return false;
+      seen.add(it.slug);
+      if (eq !== "ALL" && !it.equip.toLowerCase().includes(eq.toLowerCase())) return false;
+      if (q && !`${it.name} ${it.muscle} ${(it.secondary||[]).join(" ")} ${it.equip} ${it.note}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (badge) badge.textContent = `${filtered.length} saved`;
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;"><div style="font-weight:800;margin-bottom:4px;">No saved exercises yet</div><div class="small-note">Tap the ☆ star on any curated or Explore 1,500+ exercise to bookmark it here.</div></div>`;
+      lm?.classList.add("hidden");
+      return;
+    }
+    slice = filtered.slice(0, exLibLimit);
+    if (lm) {
+      const rem = filtered.length - slice.length;
+      lm.classList.toggle("hidden", rem <= 0);
+      lm.disabled = false;
+      if (rem > 0) lm.textContent = `Show More (${rem} remaining)`;
+    }
+  } else if (exLibSource === "explore") {
+    if (edbBrowseLoading && !edbBrowseItems.length) {
+      if (badge) badge.textContent = "Loading…";
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:28px;"><div class="spinner" style="width:32px;height:32px;border-width:3px;margin-bottom:10px;"></div><div style="font-weight:800;">Loading ExerciseDB V1…</div><div class="small-note">Fetching live exercises &amp; 180p GIFs</div></div>`;
+      lm?.classList.add("hidden");
+      return;
+    }
+    if (edbBrowseError && !edbBrowseItems.length) {
+      if (badge) badge.textContent = "Offline";
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;"><div style="font-weight:800;margin-bottom:6px;">Couldn't load live catalog</div><div class="small-note" style="margin-bottom:12px;">${escHtml(edbBrowseError)}</div><div style="display:flex;gap:8px;justify-content:center;"><button type="button" class="btn btn-sm" onclick="fetchEdbBrowse(true)">Retry</button><button type="button" class="btn btn-sm btn-outline" onclick="switchExLibSource('curated')">Use Curated (263)</button></div></div>`;
+      lm?.classList.add("hidden");
+      return;
+    }
+    slice = edbBrowseItems;
+    if (badge) badge.textContent = `${edbBrowseTotal.toLocaleString()} live`;
+    if (!slice.length) {
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;"><div style="font-weight:800;margin-bottom:4px;">No matching exercises</div><div class="small-note">Try a shorter search term or switch muscle/gear filters.</div></div>`;
+      lm?.classList.add("hidden");
+      return;
+    }
+    if (lm) {
+      lm.classList.toggle("hidden", !edbBrowseHasMore && !edbBrowseLoading);
+      lm.disabled = edbBrowseLoading;
+      lm.textContent = edbBrowseLoading ? "Loading more…" : `Load More (${slice.length} of ${edbBrowseTotal.toLocaleString()})`;
+    }
+  } else {
+    const all = getAllLibraryExercises();
+    const filtered = all.filter(it => {
+      if (exLibCat !== "all" && it.cat !== exLibCat) return false;
+      if (exLibMuscle !== "ALL" && it.muscle !== exLibMuscle && !it.secondary.includes(exLibMuscle)) return false;
+      if (eq !== "ALL" && !it.equip.toLowerCase().includes(eq.toLowerCase())) return false;
+      if (q && !`${it.name} ${it.muscle} ${it.secondary.join(" ")} ${it.equip} ${it.note}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (exLibMuscle !== "ALL") {
+      filtered.sort((a, b) => (a.muscle === exLibMuscle ? 0 : 1) - (b.muscle === exLibMuscle ? 0 : 1));
+    }
+    if (badge) badge.textContent = `${filtered.length} exercise${filtered.length===1?'':'s'}`;
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;"><div style="font-weight:800;margin-bottom:4px;">No matching exercises</div><div class="small-note" style="margin-bottom:10px;">Try clearing filters or search the full 1,500+ live catalog.</div><button type="button" class="btn btn-sm btn-green" onclick="switchExLibSource('explore')">Search in Explore 1,500+</button></div>`;
+      lm?.classList.add("hidden");
+      return;
+    }
+    slice = filtered.slice(0, exLibLimit);
+    if (lm) {
+      const rem = filtered.length - slice.length;
+      lm.classList.toggle("hidden", rem <= 0);
+      lm.disabled = false;
+      if (rem > 0) lm.textContent = `Show More (${rem} remaining)`;
+    }
+  }
+
   grid.innerHTML = slice.map(it => {
     const isFav = favSet.has(it.slug);
-    const mediaUrl = getExMediaUrl(it.slug);
+    const isEdbItem = it.source === "edb";
+    let mediaUrl = "", isPendingEdb = "0", isEdbGif = false;
+    if (isEdbItem) {
+      if (isLiveGifsEnabled() && it.gifUrl && !edbSessionFailed.has(it.slug)) {
+        mediaUrl = it.gifUrl;
+        isEdbGif = true;
+      }
+    } else {
+      const info = getExMediaInfo(it.slug);
+      mediaUrl = info.url;
+      isPendingEdb = info.source === "pending" ? "1" : "0";
+      isEdbGif = info.source === "edb";
+    }
     const side = BACK_ONLY_MUSCLES.includes(it.muscle) ? "back" : "front";
     let visualHtml = "";
     if (mediaUrl && /\.(mp4|webm)$/i.test(mediaUrl)) {
       visualHtml = `<video src="${escHtml(mediaUrl)}" autoplay loop muted playsinline preload="metadata"></video>`;
     } else if (mediaUrl) {
-      visualHtml = `<img src="${escHtml(mediaUrl)}" alt="${escHtml(it.name)}" loading="lazy">`;
+      const cls = isEdbGif ? ' class="edb-gif"' : "";
+      visualHtml = `<img${cls} src="${escHtml(mediaUrl)}" alt="${escHtml(it.name)}" loading="lazy" onerror="handleExGifError(this,'${it.slug}',false)">`;
     } else {
-      visualHtml = buildColoredAnatomySvg(side, it.muscle, it.secondary, pal);
+      visualHtml = buildColoredAnatomySvg(side, it.muscle, it.secondary || [], pal);
     }
-    const secText = it.secondary.length ? ` • ${it.secondary[0]}` : "";
+    const secText = (it.secondary && it.secondary.length) ? ` • ${it.secondary[0]}` : "";
+    const livePill = isEdbItem ? `<span class="ex-lib-live-pill">LIVE</span>` : "";
     return `
       <div class="ex-lib-card" onclick="openExerciseDetail('${it.slug}')">
-        <div class="ex-lib-stage" style="background:${stageBg};">
+        <div class="ex-lib-stage" data-ex-slug="${it.slug}" data-edb-pending="${isPendingEdb}" style="background:${stageBg};">
           <span class="ex-lib-cat-pill">${escHtml(it.equip)}</span>
+          ${livePill}
           <button type="button" class="ex-lib-fav ${isFav?'active':''}" aria-label="Save exercise" onclick="toggleFavoriteExercise('${it.slug}', event)">${isFav?'★':'☆'}</button>
           ${visualHtml}
         </div>
@@ -4902,28 +5481,39 @@ function renderVisualExerciseLibrary() {
         </div>
       </div>`;
   }).join("");
-  const lm = document.getElementById("exLibLoadMore");
-  if (lm) {
-    const rem = filtered.length - slice.length;
-    lm.classList.toggle("hidden", rem <= 0);
-    if (rem > 0) lm.textContent = `Show More (${rem} remaining)`;
-  }
+  if (exLibSource !== "explore") observeVisibleExCards(slice);
 }
 function openExerciseDetail(slug) {
-  const it = getAllLibraryExercises().find(x => x.slug === slug);
+  const it = findAnyExerciseBySlug(slug);
   if (!it) return;
   const modal = document.getElementById("exDetailModal"), card = document.getElementById("exDetailCard");
   if (!modal || !card) return;
   modal.dataset.exSlug = slug;
   const pal = getActiveMusclePalette();
   const isFav = (state.favoriteExercises || []).includes(slug);
-  const mediaUrl = getExMediaUrl(slug);
-  let mediaHtml = "";
+  const isEdbItem = it.source === "edb";
+  const info = isEdbItem
+    ? { url: (isLiveGifsEnabled() && !edbSessionFailed.has(slug)) ? (it.gifUrl || "") : "", source: (isLiveGifsEnabled() && it.gifUrl && !edbSessionFailed.has(slug)) ? "edb" : "none" }
+    : getExMediaInfo(slug);
+  const mediaUrl = info.url;
+  let mediaInner = "";
   if (mediaUrl && /\.(mp4|webm)$/i.test(mediaUrl)) {
-    mediaHtml = `<div class="ex-det-media"><video src="${escHtml(mediaUrl)}" autoplay loop muted playsinline controls></video></div>`;
+    mediaInner = `<div class="ex-det-media"><video src="${escHtml(mediaUrl)}" autoplay loop muted playsinline controls></video></div>`;
+  } else if (mediaUrl && info.source === "edb") {
+    mediaInner = `<div class="ex-det-media edb-wrap"><img class="edb-gif" src="${escHtml(mediaUrl)}" alt="${escHtml(it.name)}" onerror="handleExGifError(this,'${slug}',true)"><div style="font-size:0.62rem;color:#6B675E;font-weight:700;">Live 180p demo via ExerciseDB (AscendAPI)</div></div>`;
   } else if (mediaUrl) {
-    mediaHtml = `<div class="ex-det-media"><img src="${escHtml(mediaUrl)}" alt="${escHtml(it.name)}"></div>`;
+    mediaInner = `<div class="ex-det-media"><img src="${escHtml(mediaUrl)}" alt="${escHtml(it.name)}" onerror="handleExGifError(this,'${slug}',true)"></div>`;
+  } else if (info.source === "pending") {
+    mediaInner = `<div class="ex-det-media"><div class="ex-det-media-loading">Loading live demo GIF…</div></div>`;
   }
+  const mediaHtml = `<div id="exDetailMediaSlot">${mediaInner}</div>`;
+  const stepsList = Array.isArray(it.instructions) && it.instructions.length
+    ? `<ol class="ex-det-steps">${it.instructions.map(st => `<li>${escHtml(st)}</li>`).join("")}</ol>`
+    : `<div class="small-note" style="color:var(--ink);">${escHtml(it.note)}. Brace your core, control the lowering phase for 2–3 seconds, and move through a clean, pain-free range of motion.</div>`;
+  const cueTitle = (Array.isArray(it.instructions) && it.instructions.length) ? "How to Perform (Step-by-Step)" : "Form & Execution Cue";
+  const hintHtml = isEdbItem
+    ? `<div class="ex-det-file-hint"><strong>Source:</strong> ExerciseDB V1 (AscendAPI) • Adding this copies it into your active day only; your 263 curated generator pool stays unchanged.</div>`
+    : `<div class="ex-det-file-hint"><strong>GitHub Pages media slot:</strong> <code>media/exercises/${escHtml(it.slug)}.mp4</code> (or <code>.webp</code> / <code>.gif</code>)</div>`;
   const frontSvg = buildColoredAnatomySvg("front", it.muscle, it.secondary, pal);
   const backSvg = buildColoredAnatomySvg("back", it.muscle, it.secondary, pal);
   const ytUrl = (state.ytLinks && state.ytLinks[it.name]) || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(it.name + " proper form tutorial"));
@@ -4964,21 +5554,20 @@ function openExerciseDetail(slug) {
       </div>
     </div>
     <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin-bottom:12px;">
-      <div style="font-size:0.74rem;font-weight:800;color:var(--ink);margin-bottom:4px;">Form &amp; Execution Cue</div>
-      <div class="small-note" style="color:var(--ink);">${escHtml(it.note)}. Brace your core, control the lowering phase for 2–3 seconds, and move through a clean, pain-free range of motion.</div>
+      <div style="font-size:0.74rem;font-weight:800;color:var(--ink);margin-bottom:4px;">${cueTitle}</div>
+      ${stepsList}
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <a class="btn btn-outline" href="${ytUrl}" target="_blank" rel="noopener" style="text-decoration:none;">▶ Watch Video</a>
       <button type="button" class="btn" onclick="addLibraryExToPlan('${it.slug}')">+ Add to ${escHtml(dayLbl)}</button>
     </div>
-    <div class="ex-det-file-hint">
-      <strong>GitHub Pages media slot:</strong> <code>media/exercises/${escHtml(it.slug)}.mp4</code> (or <code>.webp</code> / <code>.gif</code>)
-    </div>`;
+    ${hintHtml}`;
   modal.classList.add("open");
+  if (info.source === "pending") requestEdbGif(it, true);
 }
 function closeExerciseDetail() { document.getElementById("exDetailModal")?.classList.remove("open"); }
 function addLibraryExToPlan(slug) {
-  const it = getAllLibraryExercises().find(x => x.slug === slug);
+  const it = findAnyExerciseBySlug(slug);
   if (!it) return;
   if (!state.userPlan || !state.userPlan.length) {
     closeExerciseDetail();
